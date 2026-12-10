@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Read-only schema/aggregate comparison. Does not verify original predictions or certificates."""
-import argparse, json, math, statistics as st
+import argparse, json, math, statistics as st, sys
 from collections import Counter
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from verify_run import verify, distinct_seeds, digest
 
 STAGES=('support','encoder','transfer','allocation','checking')
@@ -14,9 +15,10 @@ def ratio(n,d): return 100*n/d if d else None
 def quant(x,p):
     if not x:return None
     a=sorted(x); t=(len(a)-1)*p; i=int(t); return a[i]+(a[min(i+1,len(a)-1)]-a[i])*(t-i)
-def read(path, mode="full"):
+def read(path, mode="full", rehearsal=False):
     out=[]; seen=set(); issues=[]
-    for i,line in enumerate(Path(path).open(),1):
+    with Path(path).open() as stream:lines=list(stream)
+    for i,line in enumerate(lines,1):
         if not line.strip():continue
         try:
             r=json.loads(line,parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
@@ -24,7 +26,8 @@ def read(path, mode="full"):
             def check(ok,msg):
                 if not ok:issues.append(f'{i} {id}: {msg}')
             check(id not in seen,'duplicate image ID in file');seen.add(id)
-            check(not (id.startswith(('SCHEMA_EXAMPLE','SYNTHETIC')) or r.get('synthetic') is True or r.get('not_experimental_evidence') is True),'illustrative or synthetic row; not measured evidence')
+            marked=id.startswith(('SCHEMA_EXAMPLE','SYNTHETIC')) or r.get('synthetic') is True or r.get('not_experimental_evidence') is True
+            check(marked if rehearsal else not marked,'rehearsal accepts only rows marked synthetic' if rehearsal else 'illustrative or synthetic row; not measured evidence')
             check(k==100,'expected focal diagnostic K=100')
             check(r['status'] in STATUSES and r['status']==c['status'],'status mismatch')
             n=w['N']; sizes=w['component_sizes']; check(0<=n<=500,'candidate count outside 0..500')
@@ -90,15 +93,16 @@ def compare(actual,target):
     return out
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--rehearsal',action='store_true',help='Form and run-file checks on a run marked synthetic; no comparison with reported values; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
     if any(len(v)!=2 for v in maps):p.error('--path-map needs OLD=NEW')
+    if a.rehearsal and a.schema_only:p.error('--rehearsal checks the run files; do not combine it with --schema-only')
     for path in a.files:
-        rows,errs=read(path, a.mode);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
+        rows,errs=read(path, a.mode, a.rehearsal);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
         if not a.schema_only:
-            info,errs=verify(path,rows,a.mode,maps);provenance.append(info);provenance_issues.extend(errs)
+            info,errs=verify(path,rows,a.mode,maps,rehearsal=a.rehearsal);provenance.append(info);provenance_issues.extend(errs)
     if len(set(digest(path) for path in a.files))!=len(a.files):provenance_issues.append('Repeated input file contents')
     if a.mode=='budgets' and not a.schema_only:provenance_issues.extend(distinct_seeds(provenance))
-    count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n==2370 for n in count)
+    count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n>0 if a.rehearsal else n==2370 for n in count)
     if a.mode=='budgets':
         same_population=all({str(r['image_id']) for r in s}=={str(r['image_id']) for r in sets[0]} for s in sets);complete=complete and same_population
         measured=budget_aggregates([r for s in sets for r in s]); comparison={k:compare(measured[k],t['budgets'][k]) for k in measured}
@@ -120,11 +124,13 @@ def main():
             elif a.mode=='no_transitivity':
                 cor=measured['corruption_misses'];diff={'gamma_zero_bridging@0.3_increase':cor['bridging@0.3']-cor['bridging@0']} if 'bridging@0.3' in cor and 'bridging@0' in cor else {};comparison['corruption_misses']=compare(diff,{'gamma_zero_bridging@0.3_increase':t['corruption_misses']['gamma_zero_bridging@0.3_increase']})
     report={'reference_only':True,'mode':a.mode,'input_checks':issues,'population_count_and_shape_complete':complete,'aggregate_comparison_interpretable':complete and not any(v['issue_count'] for v in issues.values()),'actual_aggregates':measured,'comparison':comparison,'limitations':['Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.','Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.','Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.','Timing comparisons require the same hardware and protocol.','Offline exact-solve rate and repository returned-optimal statistic have different denominators.']}
-    report['provenance']=provenance;report['provenance_issues']=provenance_issues;report['schema_only']=a.schema_only
-    report['aggregate_comparison_interpretable']=report['aggregate_comparison_interpretable'] and not provenance_issues and not a.schema_only
+    report['provenance']=provenance;report['provenance_issues']=provenance_issues;report['schema_only']=a.schema_only;report['rehearsal']=a.rehearsal
+    if a.rehearsal:report['comparison']=comparison={};report['rehearsal_scope']='Synthetic run: row form, run files and hashes only. No comparison with reported values. Never evidence.'
+    report['aggregate_comparison_interpretable']=report['aggregate_comparison_interpretable'] and not provenance_issues and not a.schema_only and not a.rehearsal
     report['provenance_checked_not_authenticity_proven']=not a.schema_only and not provenance_issues
     Path(a.output).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');print(f'Wrote {a.output}; rows per file={count}; issues={sum(v["issue_count"] for v in issues.values())}; expected population complete={complete}')
     if provenance_issues or any(v['issue_count'] for v in issues.values()) or not complete:return 2
+    if a.rehearsal:return 0
     if any(v['status']!='within_display_rounding' for section in comparison.values() for v in section.values()):return 1
     return 0
 if __name__=='__main__':raise SystemExit(main())

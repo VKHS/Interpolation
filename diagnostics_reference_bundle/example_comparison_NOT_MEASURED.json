@@ -2,11 +2,11 @@
   "reference_only": true,
   "mode": "full",
   "input_checks": {
-    "/mnt/data/diagnostics_reference_bundle/diagnostics_SCHEMA_EXAMPLE.jsonl": {
+    "diagnostics_SCHEMA_EXAMPLE.jsonl": {
       "rows": 1,
       "issue_count": 1,
       "issues_first_100": [
-        "1 SCHEMA_EXAMPLE_NOT_A_REAL_IMAGE: illustrative schema row; not measured evidence"
+        "1 SCHEMA_EXAMPLE_NOT_A_REAL_IMAGE: illustrative or synthetic row; not measured evidence"
       ]
     }
   },
@@ -124,7 +124,7 @@
       },
       "merges": {
         "actual": null,
-        "reported": 2.0,
+        "reported": 2,
         "rounding_half_width": 0.050000001,
         "difference": null,
         "status": "unavailable"
@@ -225,7 +225,7 @@
       "true_gap_median": {
         "actual": null,
         "reported": 0,
-        "rounding_half_width": 0.500000001,
+        "rounding_half_width": 0.0050000010000000004,
         "difference": null,
         "status": "unavailable"
       },
@@ -334,5 +334,10 @@
     "Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.",
     "Timing comparisons require the same hardware and protocol.",
     "Offline exact-solve rate and repository returned-optimal statistic have different denominators."
-  ]
+  ],
+  "provenance": [],
+  "provenance_issues": [],
+  "schema_only": true,
+  "rehearsal": false,
+  "provenance_checked_not_authenticity_proven": false
 }

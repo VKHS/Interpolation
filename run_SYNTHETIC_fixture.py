@@ -3,15 +3,24 @@
 No real detector, trained encoder, hardware timing, or reported result is reproduced.
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
-import time
 import numpy as np
 
 PIN = "3957adbaa14c76ccfc11d37abcc5db88c3789d51"
+FOCAL = "crowdhuman_r50_fpn_focal"
+BUDGETS = [10,25,50,100,200]
+CORRUPTION = (0,.05,.1,.2,.3)
+REMOVALS = {"no_rescue":{"beta":.1,"gamma":.05,"use_rescue":False},
+            "no_transitivity":{"beta":.1,"gamma":0,"use_rescue":True},
+            "no_mass_loss":{"beta":0,"gamma":.05,"use_rescue":True}}
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -21,15 +30,16 @@ def main():
     args=p.parse_args()
     repo=args.dialdet.resolve()
     out=args.output.resolve()
-    if args.images<1 or args.images>2370:
-        p.error("images must be 1..2370")
+    if args.images<2 or args.images>2370:
+        p.error("images must be 2..2370")
     if out.exists():
         p.error("use a new output directory")
     actual=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
     if actual!=PIN:
         p.error("checkout must be "+PIN)
-    if subprocess.check_output(["git","-C",str(repo),"status","--porcelain"],text=True).strip():
-        p.error("checkout must be clean")
+    if subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True).strip():
+        p.error("tracked files of the checkout must be unmodified")
+    sys.dont_write_bytecode=True
     sys.path.insert(0,str(repo))
     spec=importlib.util.spec_from_file_location("dialdet_test_fixture",repo/"tests/test_tables.py")
     mod=importlib.util.module_from_spec(spec)
@@ -39,37 +49,72 @@ def main():
     from dialdet.tables import make_tables
     from dialdet.data import atomic_json
     from dialdet.solver import SolverConfig
+    quiet=lambda *a,**k:None
     out.mkdir(parents=True)
-    atomic_json(out/"SYNTHETIC_ONLY.json",{"synthetic_only":True,"not_experimental_evidence":True,"source_commit":PIN,"images":args.images,"note":__doc__})
+    atomic_json(out/"SYNTHETIC_ONLY.json",{"synthetic_only":True,"not_experimental_evidence":True,"source_commit":PIN,"images":args.images,"note":__doc__,
+                "layout":"Folders and run files follow tables/dialdet_tables_arrhenius.sh. Evidence comes from the upstream test helper, not from an encoder.",
+                "stubs":"training_summary.json and calibrated.pt are labelled stand-ins so that the run-file checks can be rehearsed; no model exists.",
+                "removals":"The three removal runs reuse the synthetic evidence generator with other seeds; they exercise layout and modes only.",
+                "timing":"All timing fields are null."})
     rng=np.random.default_rng(20261210)
     study=mod.FakeStudy(out,[mod.crowd_record(rng,f"SYNTHETIC:{i:06d}",int(rng.integers(3,10)),background=int(rng.integers(1,5))) for i in range(args.images)],"crowdhuman")
     doc=json.loads(study.manifest.read_text())
     doc["is_synthetic"]=True
     atomic_json(study.manifest,doc)
-    root=out/"runs"
-    focal=root/"crowdhuman_r50_fpn_focal"
-    budgets=[10,25,50,100,200]
-    # The upstream test helper computes allocations; its hard-coded timings are removed.
-    for seed in range(1,6):
-        base=focal/f"seed{seed}"
-        run=study.infer(base/"inference",seed,("dialdet","local","greedy"),budgets,config=SolverConfig())
+    manifest_sha=digest(study.manifest)
+
+    def training(run,seed,settings,label):
+        folder=run/"training"
+        folder.mkdir(parents=True)
+        checkpoint=folder/"calibrated.pt"
+        checkpoint.write_text(f"SYNTHETIC STUB, no model: {label}, seed {seed}\n")
+        atomic_json(folder/"training_summary.json",{"synthetic_stub":True,"checkpoint":str(checkpoint.resolve()),
+                    "training_config":{"seed":seed,"beta":settings["beta"],"gamma":settings["gamma"]},
+                    "model_config":{"use_rescue":settings["use_rescue"]}})
+        return checkpoint
+
+    def inference(directory,evidence_seed,methods,budgets,checkpoint,precision):
+        run=study.infer(directory,evidence_seed,methods,budgets,config=SolverConfig())
         pred=run/"predictions.jsonl"
         rows=[json.loads(line) for line in pred.read_text().splitlines()]
         for row in rows:
             row.update(stage_seconds=None,evidence_seconds=None,decode_seconds=None,is_synthetic=True)
         pred.write_text("".join(json.dumps(row,allow_nan=False)+"\n" for row in rows))
         inf=json.loads((run/"INFERENCE.json").read_text())
-        inf["is_synthetic"]=True
+        inf.update(is_synthetic=True,images=args.images,budgets=list(budgets),role="audit",precision=precision,
+                   manifest_sha256=manifest_sha,checkpoint_sha256=digest(checkpoint))
         atomic_json(run/"INFERENCE.json",inf)
+        return run
+
+    def diagnose(base,**options):
+        diagnose_run(base/"registered"/"RUN.json",base/"diagnostics",budget=100,log=quiet,**options)
+
+    root=out/"runs"
+    full={"beta":.1,"gamma":.05,"use_rescue":True}
+    deployed=None
+    for seed in range(1,6):
+        base=root/FOCAL/f"seed{seed}"
+        checkpoint=training(base/"run",seed,full,"full model")
+        deployed=deployed or checkpoint
+        run=inference(base/"run"/"inference",seed,("dialdet","local","greedy"),BUDGETS,checkpoint,"fp32")
         register_run(study.manifest,run,base/"registered")
-        diagnose_run(base/"registered",base/"diagnostics",budget=100,exact=(seed==1),oracles=(seed==1),corruption=(0,.05,.1,.2,.3) if seed==1 else ())
-    study.native(focal/"native")
-    # Use the actual table writer, but only the focal synthetic setting.
+        diagnose(base,exact=seed==1,oracles=seed==1,corruption=CORRUPTION if seed==1 else ())
+    for number,(variant,settings) in enumerate(REMOVALS.items()):
+        base=root/"mechanisms"/variant/"seed1"
+        checkpoint=training(base/"run",1,settings,variant)
+        run=inference(base/"run"/"inference",101+10*number,("dialdet","local","greedy"),[100],checkpoint,"fp32")
+        register_run(study.manifest,run,base/"registered")
+        diagnose(base,corruption=CORRUPTION if variant=="no_transitivity" else ())
+    base=root/"timing"/FOCAL
+    run=inference(base/"inference",1,("dialdet",),[100],deployed,"fp16")
+    register_run(study.manifest,run,base/"registered")
+    diagnose(base)
+    study.native(root/FOCAL/"native")
     cfg=json.loads((repo/"configs/tables.json").read_text())
     cfg["bootstrap"].update(repeats=50,regression_repeats=200)
     cfg_path=out/"SYNTHETIC_table_spec.json"
     atomic_json(cfg_path,cfg)
-    make_tables(root,out/"tables",cfg_path,only=["crowdhuman_r50_fpn_focal"])
+    make_tables(root,out/"tables",cfg_path,only=[FOCAL],log=quiet)
     result=out/"tables"/"tables.json"
     values=json.loads(result.read_text())
     values.update(synthetic_only=True,not_experimental_evidence=True)

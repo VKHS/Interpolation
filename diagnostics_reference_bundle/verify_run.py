@@ -22,7 +22,7 @@ def resolve(path, maps):
             return Path(new) / path[len(old):].lstrip("/")
     return Path(path)
 
-def verify(path, rows, mode, maps=(), expected_images=2370):
+def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
     """Check original registered paths, bytes, audit identities and run layout."""
     path = Path(path).resolve()
     errors = []
@@ -33,7 +33,7 @@ def verify(path, rows, mode, maps=(), expected_images=2370):
     try:
         summary = document(path.with_name("DIAGNOSTICS.json"))
         require(summary.get("schema") == "dialdet-diagnostics-v1", "wrong diagnostics summary schema")
-        require(summary.get("images") == len(rows) == expected_images, "population count mismatch")
+        require(summary.get("images") == len(rows) == (len(rows) if rehearsal else expected_images) and len(rows) > 0, "population count mismatch")
         require(summary.get("K") == 100, "wrong primary budget")
         require(resolve(summary["diagnostics"], maps).resolve() == path, "summary names another diagnostics file")
         run_path = resolve(summary["run"], maps).resolve()
@@ -72,9 +72,10 @@ def verify(path, rows, mode, maps=(), expected_images=2370):
         require(m.get("dataset") == "crowdhuman", "wrong dataset")
         require(len(audit) == len(set(audit)), "duplicate audit manifest IDs")
         require(set(audit) == {str(r["image_id"]) for r in rows}, "audit population IDs differ")
-        require(not any(m.get(k) is True for k in ("synthetic","is_synthetic","synthetic_only")), "synthetic manifest")
+        marked = any(m.get(k) is True for k in ("synthetic","is_synthetic","synthetic_only"))
+        require(marked if rehearsal else not marked, "rehearsal needs a manifest marked synthetic" if rehearsal else "synthetic manifest")
         inf = document(prediction_dir / "INFERENCE.json")
-        require(inf.get("is_synthetic") is False, "inference does not explicitly identify a nonsynthetic run")
+        require(inf.get("is_synthetic") is (True if rehearsal else False), "rehearsal needs an inference summary marked synthetic" if rehearsal else "inference does not explicitly identify a nonsynthetic run")
         require(inf.get("manifest_sha256") == info["manifest_sha256"], "inference manifest hash mismatch")
         require(inf.get("role") == "audit", "wrong inference role")
         require(inf.get("solver") == summary.get("solver"), "solver configuration mismatch")
