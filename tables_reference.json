@@ -12,7 +12,7 @@
       "Dial_Det_ICASSP_23 (2).pdf, Tables B1/B2, F1–F6 and Appendix G",
       "VKHS/Dial-Det: dialdet/tables.py and configs/tables.json, inspected 2026-12-10"
     ],
-    "purpose": "Private reference for comparing genuine pipeline output. Not a run artifact, not a reconstruction from predictions, not suitable as proof of empirical execution.",
+    "purpose": "Manuscript-derived comparison reference, not a run artifact or empirical evidence.",
     "null_semantics": "Not stated numerically in supplied paper/supplement or not inferable at the reported precision; must come from genuine runs.",
     "units": "AP, AP50, MR-2, JI and shortfall rates in percentage points unless noted; risk means/bounds and variance in fractions; latency ms; log mass error in nats.",
     "rounding": "All transcribed values are at printed precision. Do not treat equality to these rounded values as evidence of provenance.",
@@ -55,7 +55,7 @@
     "support": {
       "overlap_iou": 0.25,
       "rescue_top_k": 4,
-      "center_gate": 2.0
+      "center_gate": 2
     },
     "encoder": {
       "projection_channels": 128,
@@ -96,10 +96,10 @@
         0.16
       ],
       "lam": [
-        1.0,
+        1,
         1.25,
         1.5,
-        2.0
+        2
       ],
       "hypotheses": 48,
       "alpha": 0.05
@@ -372,7 +372,7 @@
         5
       ],
       "one_to_one": false,
-      "r_N": 6.0,
+      "r_N": 6,
       "native": 40.05,
       "native_invariants": null,
       "budgets": {
@@ -1003,7 +1003,7 @@
           "L": 87.7,
           "S_seeds": null,
           "L_seeds": null,
-          "delta": 1.0,
+          "delta": 1,
           "half_width": 0.42,
           "standard_error": null,
           "p_value": null,
@@ -1555,7 +1555,7 @@
           5
         ],
         "one_to_one": false,
-        "r_N": 6.0,
+        "r_N": 6,
         "native": 40.05,
         "native_invariants": null,
         "budgets": {
@@ -2186,7 +2186,7 @@
             "L": 87.7,
             "S_seeds": null,
             "L_seeds": null,
-            "delta": 1.0,
+            "delta": 1,
             "half_width": 0.42,
             "standard_error": null,
             "p_value": null,
@@ -2540,7 +2540,7 @@
       5.1,
       4.3,
       4.6,
-      6.0,
+      6,
       11.8,
       2.3,
       2.4,
@@ -2641,7 +2641,7 @@
         "AP50": 88.65,
         "own": null,
         "MR-2": 41.15,
-        "JI": 81.0,
+        "JI": 81,
         "ms": 3.8,
         "COCO v8n": 38.1,
         "COCO FR": 40.94
@@ -2696,7 +2696,7 @@
       },
       {
         "method": "soft_nms",
-        "estimate": 1.0,
+        "estimate": 1,
         "estimate_source": "difference of rounded Table 2 entries",
         "half_width": null,
         "standard_error": null,
@@ -2980,7 +2980,7 @@
     "certificates": {
       "images": 2370,
       "status": {
-        "rounded_optimum": 78.0,
+        "rounded_optimum": 78,
         "certified": 20.8,
         "uncertified": 1.16,
         "fallback": 0.04
@@ -2993,8 +2993,8 @@
       "exact_images": null,
       "exact_optimum": null,
       "certified_gap_median": 0.19,
-      "true_gap_median": 0.0,
-      "uncertified_optimal": 61.0,
+      "true_gap_median": 0,
+      "uncertified_optimal": 61,
       "miss_bound_nonvacuous": 91.8,
       "miss_bound_mean": 2.9,
       "realized_misses_mean": 0.71
@@ -3011,7 +3011,7 @@
       "largest_median": 22,
       "largest_p99": 181,
       "enumerated_components": 97.6,
-      "enumerated_candidates": 71.0,
+      "enumerated_candidates": 71,
       "split_images": 0.4,
       "lps_median": 6,
       "lps_p99": 64,
@@ -3035,7 +3035,7 @@
         "pair_recall": 97.8,
         "fragmentation": 0.6,
         "bridging": 0.6,
-        "merges": 2.0,
+        "merges": 2,
         "splits": 1.7,
         "log_mass_p50": 0.09,
         "log_mass_p90": 0.28,
@@ -3048,7 +3048,7 @@
         "pair_recall": 94.1,
         "fragmentation": 1.9,
         "bridging": 0.6,
-        "merges": 2.0,
+        "merges": 2,
         "splits": 1.8,
         "log_mass_p50": 0.1,
         "log_mass_p90": 0.3,
@@ -3078,7 +3078,7 @@
         "splits": 1.7,
         "log_mass_p50": 0.15,
         "log_mass_p90": 0.4,
-        "mass_robust": 88.0,
+        "mass_robust": 88,
         "images": null,
         "pair_recall_object_balanced": null,
         "log_mass_units": null
@@ -3153,7 +3153,12 @@
       "seeds": null
     },
     "no_mass_loss": {
-      "differences": null,
+      "differences": {
+        "1": null,
+        "2": null,
+        "4": null,
+        "8": -0.15
+      },
       "values": null,
       "seeds": null
     },
@@ -3227,7 +3232,7 @@
     "mechanism_holm_survivors_count": 4,
     "exact_optimum_offline_obtained_percent": 99.6,
     "native_focal_allocation_shortfall_thousands": 2.85,
-    "native_focal_total_misses_thousands": 6.0
+    "native_focal_total_misses_thousands": 6
   },
   "reference_checks": {
     "scope": "Arithmetic of printed values only, not a validation of experiments",
@@ -3236,7 +3241,7 @@
         "check": "coco_yolov8n K100 delta",
         "reported": 0.41,
         "recomputed_from_printed_values": 0.41,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3245,7 +3250,7 @@
         "check": "coco_yolov12l K100 delta",
         "reported": 0.4,
         "recomputed_from_printed_values": 0.4,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3254,7 +3259,7 @@
         "check": "coco_yolo26s_o2m K100 delta",
         "reported": 0.33,
         "recomputed_from_printed_values": 0.33,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3263,7 +3268,7 @@
         "check": "coco_faster_rcnn K100 delta",
         "reported": 0.65,
         "recomputed_from_printed_values": 0.65,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3272,7 +3277,7 @@
         "check": "coco_faster_rcnn_hp K100 delta",
         "reported": 1.4,
         "recomputed_from_printed_values": 1.4,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3281,7 +3286,7 @@
         "check": "coco_dfine_l K100 delta",
         "reported": 0.24,
         "recomputed_from_printed_values": 0.24,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3290,7 +3295,7 @@
         "check": "coco_deim_l K100 delta",
         "reported": 0.3,
         "recomputed_from_printed_values": 0.3,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3299,7 +3304,7 @@
         "check": "coco_deimv2_s K100 delta",
         "reported": 0.22,
         "recomputed_from_printed_values": 0.22,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3308,7 +3313,7 @@
         "check": "coco_dino_r50 K100 delta",
         "reported": 0.2,
         "recomputed_from_printed_values": 0.2,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3317,7 +3322,7 @@
         "check": "coco_yolo26s_o2o K100 delta",
         "reported": 0.12,
         "recomputed_from_printed_values": 0.12,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3326,16 +3331,16 @@
         "check": "crowdhuman_r50_fpn_focal K100 delta",
         "reported": 0.95,
         "recomputed_from_printed_values": 0.95,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
       },
       {
         "check": "crowdhuman_r50_fpn_8k K100 delta",
-        "reported": 1.0,
-        "recomputed_from_printed_values": 1.0,
-        "absolute_difference": 0.0,
+        "reported": 1,
+        "recomputed_from_printed_values": 1,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3344,7 +3349,7 @@
         "check": "crowdhuman_dino_r50 K100 delta",
         "reported": 0.39,
         "recomputed_from_printed_values": 0.39,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3353,7 +3358,7 @@
         "check": "crowdhuman_crowddet K100 delta",
         "reported": 0.42,
         "recomputed_from_printed_values": 0.42,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3362,7 +3367,7 @@
         "check": "crowdhuman_ddq_detr K100 delta",
         "reported": 0.25,
         "recomputed_from_printed_values": 0.25,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3371,7 +3376,7 @@
         "check": "citypersons_r50_fpn K100 delta",
         "reported": 0.74,
         "recomputed_from_printed_values": 0.74,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.015,
         "status": "within_tolerance",
         "note": ""
@@ -3380,7 +3385,7 @@
         "check": "F6 L100 mean",
         "reported": 88.25,
         "recomputed_from_printed_values": 88.25,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.005,
         "status": "within_tolerance",
         "note": "Rounded input values; half last displayed digit."
@@ -3398,7 +3403,7 @@
         "check": "F6 S100 mean",
         "reported": 89.2,
         "recomputed_from_printed_values": 89.2,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.005,
         "status": "within_tolerance",
         "note": "Rounded input values; half last displayed digit."
@@ -3416,7 +3421,7 @@
         "check": "F6 delta100 mean",
         "reported": 0.95,
         "recomputed_from_printed_values": 0.95,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.005,
         "status": "within_tolerance",
         "note": "Rounded input values; half last displayed digit."
@@ -3434,7 +3439,7 @@
         "check": "F6 delta10 mean",
         "reported": 1.45,
         "recomputed_from_printed_values": 1.45,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.005,
         "status": "within_tolerance",
         "note": "Rounded input values; half last displayed digit."
@@ -3451,8 +3456,8 @@
       {
         "check": "F2 status sum",
         "reported": 100,
-        "recomputed_from_printed_values": 100.0,
-        "absolute_difference": 0.0,
+        "recomputed_from_printed_values": 100,
+        "absolute_difference": 0,
         "tolerance": 0.1,
         "status": "within_tolerance",
         "note": ""
@@ -3461,7 +3466,7 @@
         "check": "F3 stage time sum",
         "reported": 3.65,
         "recomputed_from_printed_values": 3.65,
-        "absolute_difference": 0.0,
+        "absolute_difference": 0,
         "tolerance": 0.03,
         "status": "within_tolerance",
         "note": ""
@@ -3533,7 +3538,7 @@
         "check": "F1 shortfall_hp bound equation 9",
         "reported": 0.145,
         "recomputed_from_printed_values": 0.1450605683,
-        "absolute_difference": 6.05683e-05,
+        "absolute_difference": 0.0000605683,
         "tolerance": 0.0011,
         "status": "within_tolerance",
         "note": "Calculated from displayed n, mean and sample variance; verify unrounded run values and actual bound implementation."

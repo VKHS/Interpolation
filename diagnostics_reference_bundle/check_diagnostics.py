@@ -3,6 +3,7 @@
 import argparse, json, math, statistics as st
 from collections import Counter
 from pathlib import Path
+from verify_run import verify, distinct_seeds, digest
 
 STAGES=('support','encoder','transfer','allocation','checking')
 STATUSES=('rounded_optimum','certified','uncertified','fallback')
@@ -89,9 +90,14 @@ def compare(actual,target):
     return out
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
+    if any(len(v)!=2 for v in maps):p.error('--path-map needs OLD=NEW')
     for path in a.files:
         rows,errs=read(path, a.mode);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
+        if not a.schema_only:
+            info,errs=verify(path,rows,a.mode,maps);provenance.append(info);provenance_issues.extend(errs)
+    if len(set(digest(path) for path in a.files))!=len(a.files):provenance_issues.append('Repeated input file contents')
+    if a.mode=='budgets' and not a.schema_only:provenance_issues.extend(distinct_seeds(provenance))
     count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n==2370 for n in count)
     if a.mode=='budgets':
         same_population=all({str(r['image_id']) for r in s}=={str(r['image_id']) for r in sets[0]} for s in sets);complete=complete and same_population
@@ -114,5 +120,11 @@ def main():
             elif a.mode=='no_transitivity':
                 cor=measured['corruption_misses'];diff={'gamma_zero_bridging@0.3_increase':cor['bridging@0.3']-cor['bridging@0']} if 'bridging@0.3' in cor and 'bridging@0' in cor else {};comparison['corruption_misses']=compare(diff,{'gamma_zero_bridging@0.3_increase':t['corruption_misses']['gamma_zero_bridging@0.3_increase']})
     report={'reference_only':True,'mode':a.mode,'input_checks':issues,'population_count_and_shape_complete':complete,'aggregate_comparison_interpretable':complete and not any(v['issue_count'] for v in issues.values()),'actual_aggregates':measured,'comparison':comparison,'limitations':['Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.','Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.','Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.','Timing comparisons require the same hardware and protocol.','Offline exact-solve rate and repository returned-optimal statistic have different denominators.']}
+    report['provenance']=provenance;report['provenance_issues']=provenance_issues;report['schema_only']=a.schema_only
+    report['aggregate_comparison_interpretable']=report['aggregate_comparison_interpretable'] and not provenance_issues and not a.schema_only
+    report['provenance_checked_not_authenticity_proven']=not a.schema_only and not provenance_issues
     Path(a.output).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');print(f'Wrote {a.output}; rows per file={count}; issues={sum(v["issue_count"] for v in issues.values())}; expected population complete={complete}')
-if __name__=='__main__':main()
+    if provenance_issues or any(v['issue_count'] for v in issues.values()) or not complete:return 2
+    if any(v['status']!='within_display_rounding' for section in comparison.values() for v in section.values()):return 1
+    return 0
+if __name__=='__main__':raise SystemExit(main())
