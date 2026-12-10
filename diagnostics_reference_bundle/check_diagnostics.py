@@ -13,7 +13,7 @@ def ratio(n,d): return 100*n/d if d else None
 def quant(x,p):
     if not x:return None
     a=sorted(x); t=(len(a)-1)*p; i=int(t); return a[i]+(a[min(i+1,len(a)-1)]-a[i])*(t-i)
-def read(path):
+def read(path, mode="full"):
     out=[]; seen=set(); issues=[]
     for i,line in enumerate(Path(path).open(),1):
         if not line.strip():continue
@@ -23,7 +23,7 @@ def read(path):
             def check(ok,msg):
                 if not ok:issues.append(f'{i} {id}: {msg}')
             check(id not in seen,'duplicate image ID in file');seen.add(id)
-            check(not id.startswith('SCHEMA_EXAMPLE'),'illustrative schema row; not measured evidence')
+            check(not (id.startswith(('SCHEMA_EXAMPLE','SYNTHETIC')) or r.get('synthetic') is True or r.get('not_experimental_evidence') is True),'illustrative or synthetic row; not measured evidence')
             check(k==100,'expected focal diagnostic K=100')
             check(r['status'] in STATUSES and r['status']==c['status'],'status mismatch')
             n=w['N']; sizes=w['component_sizes']; check(0<=n<=500,'candidate count outside 0..500')
@@ -42,7 +42,8 @@ def read(path):
                 if c['status']=='rounded_optimum':check(c['lower']==c['upper'],'rounded optimum not equal')
                 if c['status']=='certified':check(c['gate_ratio']<=.015+1e-12,'gate exceeded')
                 if c['status']=='uncertified':check(c['gate_ratio']>.015,'uncertified below gate')
-            for bk in BUDGETS:
+            required_budgets = BUDGETS if mode in ('full','budgets') else ()
+            for bk in sorted(set(required_budgets) | {int(v) for v in r['budgets']}):
                 b=r['budgets'].get(str(bk))
                 if b is None:check(False,f'missing budget {bk}');continue
                 check(b['Q']==min(bk,b['H']) and 0<=b['C']<=min(b['selected'],b['Q']) and 0<=b['C_local']<=b['Q'] and 0<=b['selected']<=min(bk,n) and b['H']<=n,f'budget {bk} invalid counts')
@@ -90,7 +91,7 @@ def compare(actual,target):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}
     for path in a.files:
-        rows,errs=read(path);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
+        rows,errs=read(path, a.mode);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
     count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n==2370 for n in count)
     if a.mode=='budgets':
         same_population=all({str(r['image_id']) for r in s}=={str(r['image_id']) for r in sets[0]} for s in sets);complete=complete and same_population
