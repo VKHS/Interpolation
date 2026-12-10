@@ -1,0 +1,3589 @@
+{
+  "schema": "dialdet-paper-reference-v1",
+  "reference_only": true,
+  "not_experimental_evidence": true,
+  "expected_run_schema": "dialdet-table-values-v1",
+  "runs": null,
+  "metadata": {
+    "paper": "DIAL-Det: Learning Identity Mass for Budgeted Detection Allocation",
+    "paper_number": 13352,
+    "sources": [
+      "Dial_Det_ICASSP_23 1 (1).pdf, Table 1, Table 2 and Section 3",
+      "Dial_Det_ICASSP_23 (2).pdf, Tables B1/B2, F1–F6 and Appendix G",
+      "VKHS/Dial-Det: dialdet/tables.py and configs/tables.json, inspected 2026-12-10"
+    ],
+    "purpose": "Private reference for comparing genuine pipeline output. Not a run artifact, not a reconstruction from predictions, not suitable as proof of empirical execution.",
+    "null_semantics": "Not stated numerically in supplied paper/supplement or not inferable at the reported precision; must come from genuine runs.",
+    "units": "AP, AP50, MR-2, JI and shortfall rates in percentage points unless noted; risk means/bounds and variance in fractions; latency ms; log mass error in nats.",
+    "rounding": "All transcribed values are at printed precision. Do not treat equality to these rounded values as evidence of provenance.",
+    "schema_note": "Top-level keys and many nested keys follow repository output shape for comparison, but deliberately distinct schema; not intended as input to dial_values.py. Table1 rows are duplicated as in source.",
+    "seed_note": "Seed IDs are from the repository specification and Table F6; presence of IDs does not verify execution."
+  },
+  "configuration": {
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "deployed_seed": 1,
+    "budgets": [
+      10,
+      25,
+      50,
+      100,
+      200
+    ],
+    "primary_budget": 100,
+    "small_budget": 10,
+    "candidate_limit": 500,
+    "iou_matching": 0.5,
+    "high_pressure_fraction": 0.2,
+    "quality_thresholds": [
+      0.5,
+      0.55,
+      0.6,
+      0.65,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "support": {
+      "overlap_iou": 0.25,
+      "rescue_top_k": 4,
+      "center_gate": 2.0
+    },
+    "encoder": {
+      "projection_channels": 128,
+      "class_embedding_channels": 16,
+      "layers": 2,
+      "heads_per_branch": 4,
+      "mass_loss_beta": 0.1,
+      "transitivity_loss_gamma": 0.05,
+      "optimizer": "AdamW",
+      "learning_rate": 0.0003,
+      "weight_decay": 0.0001,
+      "epochs": 30
+    },
+    "objective": {
+      "rho": 0.08,
+      "eta": 0.2,
+      "lam": 1.25,
+      "p": 2,
+      "theta": 0.05
+    },
+    "solver": {
+      "enumeration_max": 12,
+      "beam_width": 64,
+      "component_split_above": 256,
+      "grid_exponent": -30,
+      "gate_fraction": 0.015,
+      "lp_solver": "HiGHS",
+      "clique_cut_threshold": 0.5,
+      "clique_cut_rounds": 3
+    },
+    "risk_grid": {
+      "rho": [
+        0.02,
+        0.04,
+        0.06,
+        0.08,
+        0.12,
+        0.16
+      ],
+      "lam": [
+        1.0,
+        1.25,
+        1.5,
+        2.0
+      ],
+      "hypotheses": 48,
+      "alpha": 0.05
+    },
+    "bootstrap": {
+      "repeats": 2000,
+      "seed": 20261022,
+      "regression_repeats": 20000,
+      "alpha": 0.05,
+      "z": 1.96
+    },
+    "holm_family_sizes": {
+      "allocation": 16,
+      "budget": 16,
+      "mechanism": 9,
+      "external": 11,
+      "pooled_one_to_one": 1
+    },
+    "data_roles": {
+      "focal_detector_train": 15000,
+      "fold_detectors": 4,
+      "fold_detector_train": 11250,
+      "fold_detector_held_out": 3750,
+      "encoder_train": 13000,
+      "development": 2000,
+      "risk_calibration": 2000,
+      "audit": 2370,
+      "replicate_train": 8000,
+      "public_checkpoints": "two-fold cross-fit on evaluation split; no population-risk certificate"
+    },
+    "timing": {
+      "gpu": "A100",
+      "precision": "FP16",
+      "cpu_pinned_cores": 1,
+      "soft_target_ms": 8
+    }
+  },
+  "settings": [
+    {
+      "key": "coco_yolov8n",
+      "setting": "COCO YOLOv8n",
+      "label": "YOLOv8n",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 5.1,
+      "native": 37.25,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.8,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 38.36,
+          "L": 37.95,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.41,
+          "half_width": 0.25,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_yolov12l",
+      "setting": "COCO YOLOv12-L",
+      "label": "YOLOv12-L",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 4.3,
+      "native": 53.61,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.72,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 54.52,
+          "L": 54.12,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.4,
+          "half_width": 0.2,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_yolo26s_o2m",
+      "setting": "COCO YOLO26s O2M",
+      "label": "YOLO26s O2M",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 4.6,
+      "native": 48.42,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.68,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 49.21,
+          "L": 48.88,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.33,
+          "half_width": 0.22,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_faster_rcnn",
+      "setting": "COCO Faster R-CNN",
+      "label": "Faster R-CNN",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 6.0,
+      "native": 40.05,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.2,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 41.39,
+          "L": 40.74,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.65,
+          "half_width": 0.29,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_faster_rcnn_hp",
+      "setting": "COCO Faster R-CNN, HP",
+      "label": "Faster R-CNN, HP",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 11.8,
+      "native": 33.05,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 2.05,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.82
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.62
+        },
+        "100": {
+          "S": 35.6,
+          "L": 34.2,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.4,
+          "half_width": 0.6,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.02
+        }
+      }
+    },
+    {
+      "key": "coco_dfine_l",
+      "setting": "COCO D-FINE-L",
+      "label": "D-FINE-L",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 2.3,
+      "native": 53.78,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.6,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 54.25,
+          "L": 54.01,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.24,
+          "half_width": 0.26,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_deim_l",
+      "setting": "COCO DEIM-L",
+      "label": "DEIM-L",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 2.4,
+      "native": 54.49,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.49,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 55.02,
+          "L": 54.72,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.3,
+          "half_width": 0.24,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_deimv2_s",
+      "setting": "COCO DEIMv2-S",
+      "label": "DEIMv2-S",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 2.5,
+      "native": 50.71,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.57,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 51.1,
+          "L": 50.88,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.22,
+          "half_width": 0.31,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_dino_r50",
+      "setting": "COCO DINO-R50",
+      "label": "DINO-R50",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 2.6,
+      "native": 50.62,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.53,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 51.03,
+          "L": 50.83,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.2,
+          "half_width": 0.27,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "coco_yolo26s_o2o",
+      "setting": "COCO YOLO26s O2O",
+      "label": "YOLO26s O2O",
+      "dataset": "coco",
+      "metric": "AP",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 1.9,
+      "native": 47.66,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.42,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 47.89,
+          "L": 47.77,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.12,
+          "half_width": 0.29,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "crowdhuman_r50_fpn_focal",
+      "setting": "CrowdHuman R50-FPN (focal)",
+      "label": "R50-FPN (focal)",
+      "dataset": "crowdhuman",
+      "metric": "AP50",
+      "images": 2370,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 5.6,
+      "native": 86.9,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.45,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.28
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.12
+        },
+        "100": {
+          "S": 89.2,
+          "L": 88.25,
+          "S_seeds": [
+            89.12,
+            89.27,
+            89.19,
+            89.25,
+            89.17
+          ],
+          "L_seeds": [
+            88.19,
+            88.31,
+            88.22,
+            88.29,
+            88.24
+          ],
+          "delta": 0.95,
+          "half_width": 0.4,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.7
+        }
+      }
+    },
+    {
+      "key": "crowdhuman_r50_fpn_8k",
+      "setting": "CrowdHuman R50-FPN, 8k",
+      "label": "R50-FPN, 8k",
+      "dataset": "crowdhuman",
+      "metric": "AP50",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 6.2,
+      "native": 86.1,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.55,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 88.7,
+          "L": 87.7,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.0,
+          "half_width": 0.42,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "crowdhuman_dino_r50",
+      "setting": "CrowdHuman DINO-R50",
+      "label": "DINO-R50",
+      "dataset": "crowdhuman",
+      "metric": "AP50",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 3.1,
+      "native": 92.18,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.78,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 92.77,
+          "L": 92.38,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.39,
+          "half_width": 0.33,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "crowdhuman_crowddet",
+      "setting": "CrowdHuman CrowdDet",
+      "label": "CrowdDet",
+      "dataset": "crowdhuman",
+      "metric": "AP50",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 3.6,
+      "native": 90.55,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.89,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 91.11,
+          "L": 90.69,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.42,
+          "half_width": 0.35,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "crowdhuman_ddq_detr",
+      "setting": "CrowdHuman DDQ-DETR",
+      "label": "DDQ-DETR",
+      "dataset": "crowdhuman",
+      "metric": "AP50",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": true,
+      "r_N": 2.2,
+      "native": 93.65,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.44,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 93.98,
+          "L": 93.73,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.25,
+          "half_width": 0.32,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    },
+    {
+      "key": "citypersons_r50_fpn",
+      "setting": "CityPersons R50-FPN",
+      "label": "R50-FPN",
+      "dataset": "citypersons",
+      "metric": "MR-2",
+      "images": null,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "one_to_one": false,
+      "r_N": 5.4,
+      "native": 12.9,
+      "native_invariants": null,
+      "budgets": {
+        "10": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 1.2,
+          "half_width": null,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": true
+        },
+        "25": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "50": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        },
+        "100": {
+          "S": 10.88,
+          "L": 11.62,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": 0.74,
+          "half_width": 0.58,
+          "standard_error": null,
+          "p_value": null,
+          "holm_p": null,
+          "survives_holm": false,
+          "r_S": null,
+          "r_L": null,
+          "r_S_seeds": null,
+          "r_L_seeds": null,
+          "misses_S_seeds": null,
+          "misses_L_seeds": null,
+          "invariants": null
+        },
+        "200": {
+          "S": null,
+          "L": null,
+          "S_seeds": null,
+          "L_seeds": null,
+          "delta": null
+        }
+      }
+    }
+  ],
+  "table1": {
+    "rows": [
+      {
+        "key": "coco_yolov8n",
+        "setting": "COCO YOLOv8n",
+        "label": "YOLOv8n",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 5.1,
+        "native": 37.25,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.8,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 38.36,
+            "L": 37.95,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.41,
+            "half_width": 0.25,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_yolov12l",
+        "setting": "COCO YOLOv12-L",
+        "label": "YOLOv12-L",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 4.3,
+        "native": 53.61,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.72,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 54.52,
+            "L": 54.12,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.4,
+            "half_width": 0.2,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_yolo26s_o2m",
+        "setting": "COCO YOLO26s O2M",
+        "label": "YOLO26s O2M",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 4.6,
+        "native": 48.42,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.68,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 49.21,
+            "L": 48.88,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.33,
+            "half_width": 0.22,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_faster_rcnn",
+        "setting": "COCO Faster R-CNN",
+        "label": "Faster R-CNN",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 6.0,
+        "native": 40.05,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.2,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 41.39,
+            "L": 40.74,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.65,
+            "half_width": 0.29,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_faster_rcnn_hp",
+        "setting": "COCO Faster R-CNN, HP",
+        "label": "Faster R-CNN, HP",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 11.8,
+        "native": 33.05,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 2.05,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.82
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.62
+          },
+          "100": {
+            "S": 35.6,
+            "L": 34.2,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.4,
+            "half_width": 0.6,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.02
+          }
+        }
+      },
+      {
+        "key": "coco_dfine_l",
+        "setting": "COCO D-FINE-L",
+        "label": "D-FINE-L",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 2.3,
+        "native": 53.78,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.6,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 54.25,
+            "L": 54.01,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.24,
+            "half_width": 0.26,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_deim_l",
+        "setting": "COCO DEIM-L",
+        "label": "DEIM-L",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 2.4,
+        "native": 54.49,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.49,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 55.02,
+            "L": 54.72,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.3,
+            "half_width": 0.24,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_deimv2_s",
+        "setting": "COCO DEIMv2-S",
+        "label": "DEIMv2-S",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 2.5,
+        "native": 50.71,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.57,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 51.1,
+            "L": 50.88,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.22,
+            "half_width": 0.31,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_dino_r50",
+        "setting": "COCO DINO-R50",
+        "label": "DINO-R50",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 2.6,
+        "native": 50.62,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.53,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 51.03,
+            "L": 50.83,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.2,
+            "half_width": 0.27,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "coco_yolo26s_o2o",
+        "setting": "COCO YOLO26s O2O",
+        "label": "YOLO26s O2O",
+        "dataset": "coco",
+        "metric": "AP",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 1.9,
+        "native": 47.66,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.42,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 47.89,
+            "L": 47.77,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.12,
+            "half_width": 0.29,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "crowdhuman_r50_fpn_focal",
+        "setting": "CrowdHuman R50-FPN (focal)",
+        "label": "R50-FPN (focal)",
+        "dataset": "crowdhuman",
+        "metric": "AP50",
+        "images": 2370,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 5.6,
+        "native": 86.9,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.45,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.28
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.12
+          },
+          "100": {
+            "S": 89.2,
+            "L": 88.25,
+            "S_seeds": [
+              89.12,
+              89.27,
+              89.19,
+              89.25,
+              89.17
+            ],
+            "L_seeds": [
+              88.19,
+              88.31,
+              88.22,
+              88.29,
+              88.24
+            ],
+            "delta": 0.95,
+            "half_width": 0.4,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.7
+          }
+        }
+      },
+      {
+        "key": "crowdhuman_r50_fpn_8k",
+        "setting": "CrowdHuman R50-FPN, 8k",
+        "label": "R50-FPN, 8k",
+        "dataset": "crowdhuman",
+        "metric": "AP50",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 6.2,
+        "native": 86.1,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.55,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 88.7,
+            "L": 87.7,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.0,
+            "half_width": 0.42,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "crowdhuman_dino_r50",
+        "setting": "CrowdHuman DINO-R50",
+        "label": "DINO-R50",
+        "dataset": "crowdhuman",
+        "metric": "AP50",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 3.1,
+        "native": 92.18,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.78,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 92.77,
+            "L": 92.38,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.39,
+            "half_width": 0.33,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "crowdhuman_crowddet",
+        "setting": "CrowdHuman CrowdDet",
+        "label": "CrowdDet",
+        "dataset": "crowdhuman",
+        "metric": "AP50",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 3.6,
+        "native": 90.55,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.89,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 91.11,
+            "L": 90.69,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.42,
+            "half_width": 0.35,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "crowdhuman_ddq_detr",
+        "setting": "CrowdHuman DDQ-DETR",
+        "label": "DDQ-DETR",
+        "dataset": "crowdhuman",
+        "metric": "AP50",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": true,
+        "r_N": 2.2,
+        "native": 93.65,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.44,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 93.98,
+            "L": 93.73,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.25,
+            "half_width": 0.32,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      },
+      {
+        "key": "citypersons_r50_fpn",
+        "setting": "CityPersons R50-FPN",
+        "label": "R50-FPN",
+        "dataset": "citypersons",
+        "metric": "MR-2",
+        "images": null,
+        "seeds": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "one_to_one": false,
+        "r_N": 5.4,
+        "native": 12.9,
+        "native_invariants": null,
+        "budgets": {
+          "10": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 1.2,
+            "half_width": null,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": true
+          },
+          "25": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "50": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          },
+          "100": {
+            "S": 10.88,
+            "L": 11.62,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": 0.74,
+            "half_width": 0.58,
+            "standard_error": null,
+            "p_value": null,
+            "holm_p": null,
+            "survives_holm": false,
+            "r_S": null,
+            "r_L": null,
+            "r_S_seeds": null,
+            "r_L_seeds": null,
+            "misses_S_seeds": null,
+            "misses_L_seeds": null,
+            "invariants": null
+          },
+          "200": {
+            "S": null,
+            "L": null,
+            "S_seeds": null,
+            "L_seeds": null,
+            "delta": null
+          }
+        }
+      }
+    ],
+    "pooled_one_to_one": {
+      "settings": [
+        "coco_dfine_l",
+        "coco_deim_l",
+        "coco_deimv2_s",
+        "coco_dino_r50",
+        "coco_yolo26s_o2o"
+      ],
+      "estimate": 0.22,
+      "half_width": 0.12,
+      "standard_error": null,
+      "p_value": null,
+      "survives": null
+    }
+  },
+  "regression": {
+    "settings": [
+      "coco_yolov8n",
+      "coco_yolov12l",
+      "coco_yolo26s_o2m",
+      "coco_faster_rcnn",
+      "coco_faster_rcnn_hp",
+      "coco_dfine_l",
+      "coco_deim_l",
+      "coco_deimv2_s",
+      "coco_dino_r50",
+      "coco_yolo26s_o2o",
+      "crowdhuman_r50_fpn_focal",
+      "crowdhuman_r50_fpn_8k",
+      "crowdhuman_dino_r50",
+      "crowdhuman_crowddet",
+      "crowdhuman_ddq_detr",
+      "citypersons_r50_fpn"
+    ],
+    "r_N": [
+      5.1,
+      4.3,
+      4.6,
+      6.0,
+      11.8,
+      2.3,
+      2.4,
+      2.5,
+      2.6,
+      1.9,
+      5.6,
+      6.2,
+      3.1,
+      3.6,
+      2.2,
+      5.4
+    ],
+    "recovered": null,
+    "slope": 0.15,
+    "interval": [
+      0.13,
+      0.16
+    ],
+    "pearson_r": 0.97,
+    "replicates": null,
+    "without": null,
+    "leave_out": {
+      "setting": "crowdhuman_r50_fpn_focal",
+      "slope": null,
+      "predicted": 0.85,
+      "observed": 0.87,
+      "prediction_interval": null,
+      "inside": null
+    }
+  },
+  "table2": {
+    "rows": {
+      "nms": {
+        "AP50": 87.3,
+        "own": null,
+        "MR-2": 42.35,
+        "JI": 80.05,
+        "ms": 0.55,
+        "COCO v8n": 37.25,
+        "COCO FR": 40.12
+      },
+      "soft_nms": {
+        "AP50": 88.2,
+        "own": 88.45,
+        "MR-2": 41.85,
+        "JI": 80.45,
+        "ms": 0.9,
+        "COCO v8n": 37.69,
+        "COCO FR": 40.63
+      },
+      "diou_nms": {
+        "AP50": 88.1,
+        "own": null,
+        "MR-2": 41.9,
+        "JI": 80.38,
+        "ms": 0.75,
+        "COCO v8n": 37.64,
+        "COCO FR": 40.38
+      },
+      "cp_cluster": {
+        "AP50": 88.35,
+        "own": 88.6,
+        "MR-2": 41.6,
+        "JI": 80.7,
+        "ms": 2.2,
+        "COCO v8n": 37.95,
+        "COCO FR": 40.74
+      },
+      "iou_calibration": {
+        "AP50": 88.3,
+        "own": 88.75,
+        "MR-2": 41.75,
+        "JI": 80.6,
+        "ms": 1.25,
+        "COCO v8n": 37.81,
+        "COCO FR": 40.59
+      },
+      "seq2seq_nms": {
+        "AP50": 88.5,
+        "own": null,
+        "MR-2": 41.3,
+        "JI": 80.9,
+        "ms": 3.55,
+        "COCO v8n": null,
+        "COCO FR": null
+      },
+      "asa_nms": {
+        "AP50": 88.55,
+        "own": null,
+        "MR-2": 41.25,
+        "JI": 80.85,
+        "ms": 2.55,
+        "COCO v8n": 37.96,
+        "COCO FR": 40.81
+      },
+      "appearance_qubo": {
+        "AP50": 88.65,
+        "own": null,
+        "MR-2": 41.15,
+        "JI": 81.0,
+        "ms": 3.8,
+        "COCO v8n": 38.1,
+        "COCO FR": 40.94
+      },
+      "local": {
+        "AP50": 88.25,
+        "own": null,
+        "MR-2": 41.3,
+        "JI": 80.7,
+        "ms": 2.25,
+        "COCO v8n": 37.95,
+        "COCO FR": 40.74
+      },
+      "asa_nms_star": {
+        "AP50": 88.7,
+        "own": null,
+        "MR-2": 41.1,
+        "JI": 81.05,
+        "ms": 2.6,
+        "COCO v8n": 38.02,
+        "COCO FR": 40.98
+      },
+      "dpp_map_star": {
+        "AP50": 88.6,
+        "own": null,
+        "MR-2": 41.35,
+        "JI": 80.95,
+        "ms": 3.35,
+        "COCO v8n": 38.04,
+        "COCO FR": 40.9
+      },
+      "dialdet": {
+        "AP50": 89.2,
+        "own": 89.55,
+        "MR-2": 40.2,
+        "JI": 81.8,
+        "ms": 3.65,
+        "COCO v8n": 38.36,
+        "COCO FR": 41.39
+      }
+    },
+    "external": [
+      {
+        "method": "nms",
+        "estimate": 1.9,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "soft_nms",
+        "estimate": 1.0,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "diou_nms",
+        "estimate": 1.1,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "cp_cluster",
+        "estimate": 0.85,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "iou_calibration",
+        "estimate": 0.9,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "seq2seq_nms",
+        "estimate": 0.7,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "asa_nms",
+        "estimate": 0.65,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "appearance_qubo",
+        "estimate": 0.55,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": 0.27,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "local",
+        "estimate": 0.95,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "asa_nms_star",
+        "estimate": 0.5,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": 0.26,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      },
+      {
+        "method": "dpp_map_star",
+        "estimate": 0.6,
+        "estimate_source": "difference of rounded Table 2 entries",
+        "half_width": null,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": true
+      }
+    ],
+    "images": 2370,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "mechanisms": {
+    "cells": {
+      "F_S_on": 89.2,
+      "F_G_on": null,
+      "Q_S_on": null,
+      "Q_G_on": null,
+      "F_S_off": null,
+      "F_G_off": null,
+      "Q_S_off": null,
+      "Q_G_off": null,
+      "R": null,
+      "T": null,
+      "A": null,
+      "N": null,
+      "P": null
+    },
+    "contrasts": [
+      {
+        "name": "objective",
+        "estimate": 0.35,
+        "half_width": 0.26,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "search",
+        "estimate": 0.25,
+        "half_width": 0.22,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "mass_loss",
+        "estimate": 0.25,
+        "half_width": 0.18,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "mass_loss_quadratic",
+        "estimate": 0.02,
+        "half_width": 0.16,
+        "test": false,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "interaction",
+        "estimate": 0.23,
+        "half_width": 0.23,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_R",
+        "estimate": null,
+        "half_width": null,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_T",
+        "estimate": null,
+        "half_width": null,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_N",
+        "estimate": null,
+        "half_width": null,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_P",
+        "estimate": null,
+        "half_width": null,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_A",
+        "estimate": null,
+        "half_width": null,
+        "test": true,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      },
+      {
+        "name": "removal_M",
+        "estimate": 0.25,
+        "half_width": 0.18,
+        "test": false,
+        "standard_error": null,
+        "p_value": null,
+        "holm_p": null,
+        "survives_holm": null
+      }
+    ]
+  },
+  "risk": {
+    "selected": {
+      "rho": 0.08,
+      "lam": 1.25
+    },
+    "n_feasible": 17,
+    "status": null,
+    "selection_source": "reported development-AP maximizer among feasible policies",
+    "family": null,
+    "waste": {
+      "n": 2000,
+      "mean": 0.023,
+      "sample_variance": 0.0042,
+      "upper": 0.037,
+      "hypotheses": 48,
+      "alpha": 0.05
+    },
+    "shortfall": {
+      "n": 2000,
+      "mean": 0.048,
+      "sample_variance": 0.0105,
+      "upper": 0.066,
+      "hypotheses": 48,
+      "alpha": 0.05
+    },
+    "shortfall_hp": {
+      "n": 400,
+      "mean": 0.08,
+      "sample_variance": 0.0115,
+      "upper": 0.145,
+      "hypotheses": 48,
+      "alpha": 0.05
+    },
+    "targets": {
+      "waste": 0.05,
+      "shortfall": 0.1
+    },
+    "audit": {
+      "waste": 0.023,
+      "shortfall": 0.046,
+      "shortfall_hp": 0.078
+    }
+  },
+  "diagnostics": {
+    "certificates": {
+      "images": 2370,
+      "status": {
+        "rounded_optimum": 78.0,
+        "certified": 20.8,
+        "uncertified": 1.16,
+        "fallback": 0.04
+      },
+      "gate_ratio_percent": {
+        "p50": 0.21,
+        "p90": 0.86,
+        "p99": 2.4
+      },
+      "exact_images": null,
+      "exact_optimum": null,
+      "certified_gap_median": 0.19,
+      "true_gap_median": 0.0,
+      "uncertified_optimal": 61.0,
+      "miss_bound_nonvacuous": 91.8,
+      "miss_bound_mean": 2.9,
+      "realized_misses_mean": 0.71
+    },
+    "workload": {
+      "images": 2370,
+      "N_mean": 312,
+      "N_p99": 500,
+      "overlap_edges_mean": 1620,
+      "rescue_edges_mean": 1010,
+      "retained_per_candidate": 1.9,
+      "components_mean": 118,
+      "component_size_weighted_median": 5,
+      "largest_median": 22,
+      "largest_p99": 181,
+      "enumerated_components": 97.6,
+      "enumerated_candidates": 71.0,
+      "split_images": 0.4,
+      "lps_median": 6,
+      "lps_p99": 64,
+      "stages_ms": {
+        "support": 0.21,
+        "encoder": 1.5,
+        "transfer": 0.07,
+        "allocation": 1.55,
+        "checking": 0.32
+      },
+      "total_ms": {
+        "mean": 3.65,
+        "p99": 8.4,
+        "max": 23.8
+      },
+      "above_soft_target": 1.3,
+      "timed_images": null
+    },
+    "identity": {
+      "full": {
+        "pair_recall": 97.8,
+        "fragmentation": 0.6,
+        "bridging": 0.6,
+        "merges": 2.0,
+        "splits": 1.7,
+        "log_mass_p50": 0.09,
+        "log_mass_p90": 0.28,
+        "mass_robust": 96.2,
+        "images": null,
+        "pair_recall_object_balanced": null,
+        "log_mass_units": null
+      },
+      "no_rescue": {
+        "pair_recall": 94.1,
+        "fragmentation": 1.9,
+        "bridging": 0.6,
+        "merges": 2.0,
+        "splits": 1.8,
+        "log_mass_p50": 0.1,
+        "log_mass_p90": 0.3,
+        "mass_robust": 95.7,
+        "images": null,
+        "pair_recall_object_balanced": null,
+        "log_mass_units": null
+      },
+      "no_transitivity": {
+        "pair_recall": 97.8,
+        "fragmentation": 0.6,
+        "bridging": 1.4,
+        "merges": 3.1,
+        "splits": 1.6,
+        "log_mass_p50": 0.09,
+        "log_mass_p90": 0.29,
+        "mass_robust": 95.9,
+        "images": null,
+        "pair_recall_object_balanced": null,
+        "log_mass_units": null
+      },
+      "no_mass_loss": {
+        "pair_recall": 97.7,
+        "fragmentation": 0.7,
+        "bridging": 0.7,
+        "merges": 2.1,
+        "splits": 1.7,
+        "log_mass_p50": 0.15,
+        "log_mass_p90": 0.4,
+        "mass_robust": 88.0,
+        "images": null,
+        "pair_recall_object_balanced": null,
+        "log_mass_units": null
+      }
+    },
+    "oracle": null,
+    "oracle_misses": null,
+    "corruption": null,
+    "corruption_misses": null,
+    "budgets": {
+      "10": {
+        "binding": 83,
+        "full": 75,
+        "admissions": 0.3,
+        "replacements": 1.15,
+        "replacement_share": 79,
+        "refill": 68,
+        "images": null,
+        "removals_per_image": null
+      },
+      "25": {
+        "binding": 44,
+        "full": 38,
+        "admissions": 0.55,
+        "replacements": 0.73,
+        "replacement_share": 57,
+        "refill": 55,
+        "images": null,
+        "removals_per_image": null
+      },
+      "50": {
+        "binding": 15,
+        "full": 12,
+        "admissions": 0.68,
+        "replacements": 0.4,
+        "replacement_share": 37,
+        "refill": 38,
+        "images": null,
+        "removals_per_image": null
+      },
+      "100": {
+        "binding": 2.4,
+        "full": 2,
+        "admissions": 0.76,
+        "replacements": 0.11,
+        "replacement_share": 13,
+        "refill": 11,
+        "images": null,
+        "removals_per_image": null
+      },
+      "200": {
+        "binding": 0.3,
+        "full": 0.2,
+        "admissions": 0.6,
+        "replacements": 0.06,
+        "replacement_share": 9,
+        "refill": 6,
+        "images": null,
+        "removals_per_image": null
+      }
+    }
+  },
+  "clone": {
+    "unnormalized": {
+      "differences": {
+        "1": null,
+        "2": null,
+        "4": null,
+        "8": -0.97
+      },
+      "values": null,
+      "seeds": null
+    },
+    "no_mass_loss": {
+      "differences": null,
+      "values": null,
+      "seeds": null
+    },
+    "dialdet": {
+      "differences": {
+        "1": null,
+        "2": null,
+        "4": null,
+        "8": -0.06
+      },
+      "values": null,
+      "seeds": null
+    }
+  },
+  "dense_groups": null,
+  "reported_additional": {
+    "focal_seed_deltas": {
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "K100": [
+        0.93,
+        0.96,
+        0.97,
+        0.96,
+        0.93
+      ],
+      "K10": [
+        1.41,
+        1.49,
+        1.44,
+        1.47,
+        1.44
+      ],
+      "reported_mean": {
+        "L100": 88.25,
+        "S100": 89.2,
+        "delta100": 0.95,
+        "delta10": 1.45
+      },
+      "reported_sd": {
+        "L100": 0.05,
+        "S100": 0.06,
+        "delta100": 0.02,
+        "delta10": 0.03
+      }
+    },
+    "oracle_rounded_thousands_of_misses": {
+      "learned_shortfall": 1.68,
+      "quality_recovered": 0.22,
+      "identity_support_recovered": 0.57,
+      "identity_recovered": 0.67,
+      "both_recovered": 1.38,
+      "additional_exact_recovered": 0.04
+    },
+    "corruption_30_percent_rounded_thousands_extra_misses": {
+      "true_links_removed": 0.66,
+      "false_links_added": 0.48,
+      "false_links_added_no_transitivity": 0.83
+    },
+    "dense_group_b8_matched_percent": {
+      "dialdet": 89,
+      "appearance_qubo": 83,
+      "nms": 71
+    },
+    "price_removal_unmatched_outputs_difference_per_image": 0.31,
+    "mechanism_holm_survivors_count": 4,
+    "exact_optimum_offline_obtained_percent": 99.6,
+    "native_focal_allocation_shortfall_thousands": 2.85,
+    "native_focal_total_misses_thousands": 6.0
+  },
+  "reference_checks": {
+    "scope": "Arithmetic of printed values only, not a validation of experiments",
+    "checks": [
+      {
+        "check": "coco_yolov8n K100 delta",
+        "reported": 0.41,
+        "recomputed_from_printed_values": 0.41,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_yolov12l K100 delta",
+        "reported": 0.4,
+        "recomputed_from_printed_values": 0.4,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_yolo26s_o2m K100 delta",
+        "reported": 0.33,
+        "recomputed_from_printed_values": 0.33,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_faster_rcnn K100 delta",
+        "reported": 0.65,
+        "recomputed_from_printed_values": 0.65,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_faster_rcnn_hp K100 delta",
+        "reported": 1.4,
+        "recomputed_from_printed_values": 1.4,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_dfine_l K100 delta",
+        "reported": 0.24,
+        "recomputed_from_printed_values": 0.24,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_deim_l K100 delta",
+        "reported": 0.3,
+        "recomputed_from_printed_values": 0.3,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_deimv2_s K100 delta",
+        "reported": 0.22,
+        "recomputed_from_printed_values": 0.22,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_dino_r50 K100 delta",
+        "reported": 0.2,
+        "recomputed_from_printed_values": 0.2,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "coco_yolo26s_o2o K100 delta",
+        "reported": 0.12,
+        "recomputed_from_printed_values": 0.12,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "crowdhuman_r50_fpn_focal K100 delta",
+        "reported": 0.95,
+        "recomputed_from_printed_values": 0.95,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "crowdhuman_r50_fpn_8k K100 delta",
+        "reported": 1.0,
+        "recomputed_from_printed_values": 1.0,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "crowdhuman_dino_r50 K100 delta",
+        "reported": 0.39,
+        "recomputed_from_printed_values": 0.39,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "crowdhuman_crowddet K100 delta",
+        "reported": 0.42,
+        "recomputed_from_printed_values": 0.42,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "crowdhuman_ddq_detr K100 delta",
+        "reported": 0.25,
+        "recomputed_from_printed_values": 0.25,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "citypersons_r50_fpn K100 delta",
+        "reported": 0.74,
+        "recomputed_from_printed_values": 0.74,
+        "absolute_difference": 0.0,
+        "tolerance": 0.015,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "F6 L100 mean",
+        "reported": 88.25,
+        "recomputed_from_printed_values": 88.25,
+        "absolute_difference": 0.0,
+        "tolerance": 0.005,
+        "status": "within_tolerance",
+        "note": "Rounded input values; half last displayed digit."
+      },
+      {
+        "check": "F6 L100 sample SD",
+        "reported": 0.05,
+        "recomputed_from_printed_values": 0.0494974747,
+        "absolute_difference": 0.0005025253,
+        "tolerance": 0.01,
+        "status": "within_tolerance",
+        "note": "Rounded seed values; SD convention assumed sample SD."
+      },
+      {
+        "check": "F6 S100 mean",
+        "reported": 89.2,
+        "recomputed_from_printed_values": 89.2,
+        "absolute_difference": 0.0,
+        "tolerance": 0.005,
+        "status": "within_tolerance",
+        "note": "Rounded input values; half last displayed digit."
+      },
+      {
+        "check": "F6 S100 sample SD",
+        "reported": 0.06,
+        "recomputed_from_printed_values": 0.0608276253,
+        "absolute_difference": 0.0008276253,
+        "tolerance": 0.01,
+        "status": "within_tolerance",
+        "note": "Rounded seed values; SD convention assumed sample SD."
+      },
+      {
+        "check": "F6 delta100 mean",
+        "reported": 0.95,
+        "recomputed_from_printed_values": 0.95,
+        "absolute_difference": 0.0,
+        "tolerance": 0.005,
+        "status": "within_tolerance",
+        "note": "Rounded input values; half last displayed digit."
+      },
+      {
+        "check": "F6 delta100 sample SD",
+        "reported": 0.02,
+        "recomputed_from_printed_values": 0.0187082869,
+        "absolute_difference": 0.0012917131,
+        "tolerance": 0.01,
+        "status": "within_tolerance",
+        "note": "Rounded seed values; SD convention assumed sample SD."
+      },
+      {
+        "check": "F6 delta10 mean",
+        "reported": 1.45,
+        "recomputed_from_printed_values": 1.45,
+        "absolute_difference": 0.0,
+        "tolerance": 0.005,
+        "status": "within_tolerance",
+        "note": "Rounded input values; half last displayed digit."
+      },
+      {
+        "check": "F6 delta10 sample SD",
+        "reported": 0.03,
+        "recomputed_from_printed_values": 0.03082207,
+        "absolute_difference": 0.00082207,
+        "tolerance": 0.01,
+        "status": "within_tolerance",
+        "note": "Rounded seed values; SD convention assumed sample SD."
+      },
+      {
+        "check": "F2 status sum",
+        "reported": 100,
+        "recomputed_from_printed_values": 100.0,
+        "absolute_difference": 0.0,
+        "tolerance": 0.1,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "F3 stage time sum",
+        "reported": 3.65,
+        "recomputed_from_printed_values": 3.65,
+        "absolute_difference": 0.0,
+        "tolerance": 0.03,
+        "status": "within_tolerance",
+        "note": ""
+      },
+      {
+        "check": "F5 K10 replacement share",
+        "reported": 79,
+        "recomputed_from_printed_values": 79.3103448276,
+        "absolute_difference": 0.3103448276,
+        "tolerance": 1.1,
+        "status": "within_tolerance",
+        "note": "Printed component rates rounded."
+      },
+      {
+        "check": "F5 K25 replacement share",
+        "reported": 57,
+        "recomputed_from_printed_values": 57.03125,
+        "absolute_difference": 0.03125,
+        "tolerance": 1.1,
+        "status": "within_tolerance",
+        "note": "Printed component rates rounded."
+      },
+      {
+        "check": "F5 K50 replacement share",
+        "reported": 37,
+        "recomputed_from_printed_values": 37.037037037,
+        "absolute_difference": 0.037037037,
+        "tolerance": 1.1,
+        "status": "within_tolerance",
+        "note": "Printed component rates rounded."
+      },
+      {
+        "check": "F5 K100 replacement share",
+        "reported": 13,
+        "recomputed_from_printed_values": 12.6436781609,
+        "absolute_difference": 0.3563218391,
+        "tolerance": 1.1,
+        "status": "within_tolerance",
+        "note": "Printed component rates rounded."
+      },
+      {
+        "check": "F5 K200 replacement share",
+        "reported": 9,
+        "recomputed_from_printed_values": 9.0909090909,
+        "absolute_difference": 0.0909090909,
+        "tolerance": 1.1,
+        "status": "within_tolerance",
+        "note": "Printed component rates rounded."
+      },
+      {
+        "check": "F1 waste bound equation 9",
+        "reported": 0.037,
+        "recomputed_from_printed_values": 0.0374594274,
+        "absolute_difference": 0.0004594274,
+        "tolerance": 0.0011,
+        "status": "within_tolerance",
+        "note": "Calculated from displayed n, mean and sample variance; verify unrounded run values and actual bound implementation."
+      },
+      {
+        "check": "F1 shortfall bound equation 9",
+        "reported": 0.066,
+        "recomputed_from_printed_values": 0.065734099,
+        "absolute_difference": 0.000265901,
+        "tolerance": 0.0011,
+        "status": "within_tolerance",
+        "note": "Calculated from displayed n, mean and sample variance; verify unrounded run values and actual bound implementation."
+      },
+      {
+        "check": "F1 shortfall_hp bound equation 9",
+        "reported": 0.145,
+        "recomputed_from_printed_values": 0.1450605683,
+        "absolute_difference": 6.05683e-05,
+        "tolerance": 0.0011,
+        "status": "within_tolerance",
+        "note": "Calculated from displayed n, mean and sample variance; verify unrounded run values and actual bound implementation."
+      }
+    ],
+    "configuration_discrepancies_to_check": [
+      {
+        "issue": "Corruption sweep",
+        "paper": "30% endpoint in Section 3",
+        "current_configs_tables_json": [
+          0,
+          0.05,
+          0.1,
+          0.2
+        ],
+        "action": "Verify original run configuration or document a change; do not silently substitute 20% for 30%."
+      },
+      {
+        "issue": "Dense group sweep",
+        "paper": "b=8 endpoint in Section 3",
+        "current_configs_tables_json": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "action": "Check original run configuration and records for b=8."
+      },
+      {
+        "issue": "Exact optimum statistic",
+        "paper": "F2 99.6% exact optimum obtained offline",
+        "repository": "exact_optimum is returned-optimal share among entries with returned_optimal; exact_images is count with known exact result",
+        "action": "Check denominator and interpretation before comparing."
+      }
+    ],
+    "missing_run_fields": [
+      "Unrounded AP and individual seed results for all nonfocal settings and most budgets",
+      "Per-setting r_L/r_S and matching counts",
+      "All bootstrap standard errors and p-values, adjusted significance evidence",
+      "Per-image invariant violation counts",
+      "Full risk family records and variances",
+      "Exact certificate counts and objective gaps",
+      "Oracle/corruption per-image outcomes and dense group counts",
+      "Complete factorial cells, contrasts, clone curves and latency arrays",
+      "Run paths, hashes, timestamps and actual provenance"
+    ],
+    "summary": {
+      "within_tolerance": 34,
+      "investigate": 0
+    }
+  }
+}

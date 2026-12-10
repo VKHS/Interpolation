@@ -1,0 +1,338 @@
+{
+  "reference_only": true,
+  "mode": "full",
+  "input_checks": {
+    "/mnt/data/diagnostics_reference_bundle/diagnostics_SCHEMA_EXAMPLE.jsonl": {
+      "rows": 1,
+      "issue_count": 1,
+      "issues_first_100": [
+        "1 SCHEMA_EXAMPLE_NOT_A_REAL_IMAGE: illustrative schema row; not measured evidence"
+      ]
+    }
+  },
+  "population_count_and_shape_complete": false,
+  "aggregate_comparison_interpretable": false,
+  "actual_aggregates": {
+    "certificates": {
+      "images": 1,
+      "status": {
+        "rounded_optimum": 100.0,
+        "certified": 0.0,
+        "uncertified": 0.0,
+        "fallback": 0.0
+      },
+      "gate_ratio_percent": {
+        "p50": null,
+        "p90": null,
+        "p99": null
+      },
+      "certified_gap_median": null,
+      "true_gap_median": null,
+      "uncertified_optimal": null,
+      "uncertified_optimal_proven_only": null,
+      "offline_exact_solved_share": 100.0,
+      "repository_exact_optimum_statistic": 100.0,
+      "miss_bound_nonvacuous": 100.0,
+      "miss_bound_mean": 0.0,
+      "realized_misses_mean": 0.0
+    },
+    "workload": {
+      "images": 1,
+      "N_mean": 3.0,
+      "N_p99": 3.0,
+      "overlap_edges_mean": 1.0,
+      "rescue_edges_mean": 0.0,
+      "retained_per_candidate": 0.3333333333333333,
+      "components_mean": 2.0,
+      "component_size_weighted_median": 2.0,
+      "largest_median": 2.0,
+      "largest_p99": 2.0,
+      "enumerated_components": 100.0,
+      "enumerated_candidates": 100.0,
+      "split_images": 0.0,
+      "lps_median": 0.0,
+      "lps_p99": 0.0,
+      "stages_ms": {
+        "support": 0.1,
+        "encoder": 0.2,
+        "transfer": 0.1,
+        "allocation": 0.2,
+        "checking": 0.1
+      },
+      "total_ms": {
+        "mean": 0.7,
+        "p99": 0.7,
+        "max": 0.7
+      },
+      "above_soft_target": 0.0,
+      "timed_images": 1
+    },
+    "identity": {
+      "images": 1,
+      "pair_recall": 100.0,
+      "pair_recall_object_balanced": 100.0,
+      "fragmentation": 0.0,
+      "bridging": 0.0,
+      "merges": null,
+      "splits": 0.0,
+      "log_mass_p50": 0.0,
+      "log_mass_p90": 0.0,
+      "log_mass_units": 3,
+      "mass_robust": 100.0
+    },
+    "oracle_misses": {
+      "both": 0,
+      "both_exact": 0,
+      "identity": 0,
+      "identity_support": 0,
+      "learned": 0,
+      "quality": 0
+    },
+    "corruption_misses": {
+      "bridging@0": 0,
+      "bridging@0.05": 0,
+      "bridging@0.1": 0,
+      "bridging@0.2": 0,
+      "fragmentation@0": 0,
+      "fragmentation@0.05": 0,
+      "fragmentation@0.1": 0,
+      "fragmentation@0.2": 0
+    }
+  },
+  "comparison": {
+    "identity": {
+      "pair_recall": {
+        "actual": 100.0,
+        "reported": 97.8,
+        "rounding_half_width": 0.050000001,
+        "difference": 2.200000000000003,
+        "status": "different"
+      },
+      "fragmentation": {
+        "actual": 0.0,
+        "reported": 0.6,
+        "rounding_half_width": 0.050000001,
+        "difference": -0.6,
+        "status": "different"
+      },
+      "bridging": {
+        "actual": 0.0,
+        "reported": 0.6,
+        "rounding_half_width": 0.050000001,
+        "difference": -0.6,
+        "status": "different"
+      },
+      "merges": {
+        "actual": null,
+        "reported": 2.0,
+        "rounding_half_width": 0.050000001,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "splits": {
+        "actual": 0.0,
+        "reported": 1.7,
+        "rounding_half_width": 0.050000001,
+        "difference": -1.7,
+        "status": "different"
+      },
+      "log_mass_p50": {
+        "actual": 0.0,
+        "reported": 0.09,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": -0.09,
+        "status": "different"
+      },
+      "log_mass_p90": {
+        "actual": 0.0,
+        "reported": 0.28,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": -0.28,
+        "status": "different"
+      },
+      "mass_robust": {
+        "actual": 100.0,
+        "reported": 96.2,
+        "rounding_half_width": 0.050000001,
+        "difference": 3.799999999999997,
+        "status": "different"
+      }
+    },
+    "certificates": {
+      "images": {
+        "actual": 1,
+        "reported": 2370,
+        "rounding_half_width": 1e-09,
+        "difference": -2369,
+        "status": "different"
+      },
+      "status.rounded_optimum": {
+        "actual": 100.0,
+        "reported": 78,
+        "rounding_half_width": 0.050000001,
+        "difference": 22.0,
+        "status": "different"
+      },
+      "status.certified": {
+        "actual": 0.0,
+        "reported": 20.8,
+        "rounding_half_width": 0.050000001,
+        "difference": -20.8,
+        "status": "different"
+      },
+      "status.uncertified": {
+        "actual": 0.0,
+        "reported": 1.16,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": -1.16,
+        "status": "different"
+      },
+      "status.fallback": {
+        "actual": 0.0,
+        "reported": 0.04,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": -0.04,
+        "status": "different"
+      },
+      "gate_ratio_percent.p50": {
+        "actual": null,
+        "reported": 0.21,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "gate_ratio_percent.p90": {
+        "actual": null,
+        "reported": 0.86,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "gate_ratio_percent.p99": {
+        "actual": null,
+        "reported": 2.4,
+        "rounding_half_width": 0.050000001,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "certified_gap_median": {
+        "actual": null,
+        "reported": 0.19,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "true_gap_median": {
+        "actual": null,
+        "reported": 0,
+        "rounding_half_width": 0.500000001,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "uncertified_optimal": {
+        "actual": null,
+        "reported": 61,
+        "rounding_half_width": 0.500000001,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "miss_bound_nonvacuous": {
+        "actual": 100.0,
+        "reported": 91.8,
+        "rounding_half_width": 0.050000001,
+        "difference": 8.200000000000003,
+        "status": "different"
+      },
+      "miss_bound_mean": {
+        "actual": 0.0,
+        "reported": 2.9,
+        "rounding_half_width": 0.050000001,
+        "difference": -2.9,
+        "status": "different"
+      },
+      "realized_misses_mean": {
+        "actual": 0.0,
+        "reported": 0.71,
+        "rounding_half_width": 0.0050000010000000004,
+        "difference": -0.71,
+        "status": "different"
+      }
+    },
+    "offline_exact_solved_share": {
+      "offline_exact_solved_share": {
+        "actual": 100.0,
+        "reported": 99.6,
+        "rounding_half_width": 0.050000001,
+        "difference": 0.4000000000000057,
+        "status": "different"
+      }
+    },
+    "oracle_misses": {
+      "learned": {
+        "actual": 0,
+        "reported": 1680,
+        "rounding_half_width": 5.000000001,
+        "difference": -1680,
+        "status": "different"
+      },
+      "reduction_quality": {
+        "actual": 0,
+        "reported": 220,
+        "rounding_half_width": 5.000000001,
+        "difference": -220,
+        "status": "different"
+      },
+      "reduction_identity_support": {
+        "actual": 0,
+        "reported": 570,
+        "rounding_half_width": 5.000000001,
+        "difference": -570,
+        "status": "different"
+      },
+      "reduction_identity": {
+        "actual": 0,
+        "reported": 670,
+        "rounding_half_width": 5.000000001,
+        "difference": -670,
+        "status": "different"
+      },
+      "reduction_both": {
+        "actual": 0,
+        "reported": 1380,
+        "rounding_half_width": 5.000000001,
+        "difference": -1380,
+        "status": "different"
+      },
+      "reduction_exact_after_both": {
+        "actual": 0,
+        "reported": 40,
+        "rounding_half_width": 5.000000001,
+        "difference": -40,
+        "status": "different"
+      }
+    },
+    "corruption_misses": {
+      "fragmentation@0.3_increase": {
+        "actual": null,
+        "reported": 660,
+        "rounding_half_width": 5.000000001,
+        "difference": null,
+        "status": "unavailable"
+      },
+      "bridging@0.3_increase": {
+        "actual": null,
+        "reported": 480,
+        "rounding_half_width": 5.000000001,
+        "difference": null,
+        "status": "unavailable"
+      }
+    }
+  },
+  "limitations": [
+    "Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.",
+    "Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.",
+    "Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.",
+    "Timing comparisons require the same hardware and protocol.",
+    "Offline exact-solve rate and repository returned-optimal statistic have different denominators."
+  ]
+}
