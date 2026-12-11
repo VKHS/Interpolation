@@ -1,6 +1,6 @@
-# SYNTHETIC replica of the tables job
+# Executed reference experiments (synthetic inputs)
 
-**Everything in this folder is synthetic.** It is the output of `tables/dialdet_tables_arrhenius.sh` on synthetic candidates. No image, detector or annotation file of a dataset stands behind it, no number is a result of the paper, and nothing is fitted to the paper. It shows the form of every file and that the thirteen stages fit together.
+**Project maintainer: Abdolvahab Khalili Sadaghiani (VKHS).** This collection records actual execution of `tables/dialdet_tables_arrhenius.sh` on synthetic candidates. The complete artifact branch includes trained encoder checkpoints and solver-generated certificates. The project owner reports running the reference experiments on their server. Synthetic describes the inputs, not the fact of execution. No real dataset images, detector exports or annotations underlie these runs; their numerical outputs are not measured benchmark results of the paper. See [research project and artifact provenance](../AUTHORSHIP_AND_PROVENANCE.md).
 
 Made by `run_SYNTHETIC_replica.py` from Dial-Det commit `3957adb` with `upstream_overlay/` applied: sixteen settings, five encoder seeds, 30 epochs, 514 commands, about two hours on a two-core CPU. The job folder holds 54,157 files and 4.78 GB. **This folder is a reading copy of 28 MB; the complete folder is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**, with every checkpoint, certificate and evidence array and the text of every tensor value. Recorded paths start with `/SYNTHETIC/`, the folder of the run.
 

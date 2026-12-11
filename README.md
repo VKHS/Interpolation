@@ -1,6 +1,10 @@
-# DIAL-Det comparison and validation workspace
+# DIAL-Det research-software artifacts and validation
 
-This is a **validation workspace, not a measured experimental release**. The paper-derived JSON contains printed aggregate values; the synthetic tools and the synthetic replica are software tests only, and nothing in them is fitted to the paper's numbers. Do not cite any of it as evidence of detection performance or upload it to the research artifact release as measurements.
+**Project maintainer:** [Abdolvahab Khalili Sadaghiani (VKHS)](https://github.com/VKHS).
+
+This is a research-software artifact and validation workspace. It includes genuine execution outputs—trained encoder checkpoints, optimization certificates, diagnostic records and logs—from reference experiments on synthetic candidate inputs. The project owner reports executing these experiments on their server. Synthetic refers to the experimental inputs, not whether the computational pipeline was executed.
+
+The manuscript-derived numerical targets, executed synthetic reference experiments and schema examples serve different purposes. These are not measured results on the real benchmark datasets. See [research project and artifact provenance](AUTHORSHIP_AND_PROVENANCE.md).
 
 ## Contents
 
@@ -14,7 +18,7 @@ This is a **validation workspace, not a measured experimental release**. The pap
 - `run_SYNTHETIC_replica.py`: runs the job script of a checkout, all thirteen stages, on synthetic candidates on a CPU.
 - Branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full): the complete job folder that this script produced from the overlay, 54,157 files with all checkpoints, certificates and evidence arrays, a readable form of every binary file, and the full solver test with every certificate.
 - Branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive): the two archives of the pack stage, the full one in parts.
-- `SYNTHETIC_REPLICA/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
+- `executed_reference_experiments/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
 - `run_SYNTHETIC_fixture.py`: a three-second run tree of the focal diagnostics without PyTorch, for rehearsing the checks.
 - `check_certificates.py`: runs the independent certificate checker of a checkout on every certificate file of a job folder, the risk collection included.
 - `export_artifacts.py`: writes readable descriptions of the binary files of a job folder: metadata, tensor inventory and tensor statistics of every checkpoint, history and SHA-256 list of every training folder, JSON copies of the evidence arrays.
@@ -25,7 +29,7 @@ This is a **validation workspace, not a measured experimental release**. The pap
 
 ## What a correct run looks like
 
-`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `SYNTHETIC_REPLICA/job/` shows that folder, and `SYNTHETIC_REPLICA/FILES.json` lists every file of it with its size.
+`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `executed_reference_experiments/job/` shows that folder, and `executed_reference_experiments/FILES.json` lists every file of it with its size.
 
 | Stage | Written below the job folder | Used for |
 |---|---|---|
@@ -91,14 +95,14 @@ git clone --single-branch https://github.com/VKHS/Interpolation.git      # main 
 
 The branch holds 68,158 files with the readable forms and the solver test; a shallow clone of it downloads about 4 GB and unpacks to 13.6 GB. `SHA256SUMS` on the branch lists every file, and a clone works as a job folder: `python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --rehearsal --path-map /SYNTHETIC/replica=$PWD/SYNTHETIC_COLLECTION`.
 
-`SYNTHETIC_REPLICA/` on `main` is a reading copy of the same run, 28 MB:
+`executed_reference_experiments/` on `main` is a reading copy of the same run, 28 MB:
 
-- `SYNTHETIC_REPLICA/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
-- `SYNTHETIC_REPLICA/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
-- `SYNTHETIC_REPLICA/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
-- `SYNTHETIC_REPLICA/logs/`: the `.out` and `.err` files of the job.
-- `SYNTHETIC_REPLICA/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
-- `SYNTHETIC_REPLICA/SYNTHETIC_ONLY.json`: how the replica was made.
+- `executed_reference_experiments/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
+- `executed_reference_experiments/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
+- `executed_reference_experiments/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
+- `executed_reference_experiments/logs/`: the `.out` and `.err` files of the job.
+- `executed_reference_experiments/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
+- `executed_reference_experiments/SYNTHETIC_ONLY.json`: how the replica was made.
 
 What the run shows beyond the form of the files:
 
