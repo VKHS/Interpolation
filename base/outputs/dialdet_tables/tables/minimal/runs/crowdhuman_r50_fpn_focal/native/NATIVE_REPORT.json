@@ -1,0 +1,81 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 39,
+    "mean": 17.96875,
+    "p99": 37.14000000000001
+  },
+  "checks": {
+    "candidates_mean": {
+      "difference": -294.0312,
+      "measured": 17.9688,
+      "reference": 312,
+      "source": "Table F3, focal audit split"
+    },
+    "candidates_p99": {
+      "difference": -462.86,
+      "measured": 37.14,
+      "reference": 500,
+      "source": "Table F3, focal audit split"
+    },
+    "native_shortfall_people": {
+      "difference": -2796.0,
+      "measured": 54.0,
+      "reference": 2850,
+      "source": "2.85k attainable people unreported on the 2,370 audit images"
+    },
+    "native_shortfall_percent": {
+      "difference": 20.2373,
+      "measured": 25.8373,
+      "reference": 5.6,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "crowdhuman_r50_fpn_focal",
+  "images": 32,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/crowdhuman_r50_fpn_focal/manifest.json",
+  "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 197,
+        "matched": 155,
+        "n_images": 32,
+        "pooled_shortfall": 0.2131979695431472
+      },
+      "shortfall_people": 42,
+      "shortfall_percent": 21.31979695431472
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 209,
+        "matched": 155,
+        "n_images": 32,
+        "pooled_shortfall": 0.2583732057416268
+      },
+      "shortfall_people": 54,
+      "shortfall_percent": 25.837320574162682
+    }
+  },
+  "native_decoders": [
+    {
+      "class_aware": true,
+      "iou": 0.5,
+      "max_detections": 100,
+      "type": "nms"
+    }
+  ],
+  "predictions_sha256": "953465e8eb60ab4a8e9ed6d12a3ac522eed04385220eea3413738c844a35374c",
+  "reference": {
+    "metric": "AP50",
+    "setting": "CrowdHuman R50-FPN (focal)",
+    "source": "Table 1, column Native, K = 100",
+    "value": 86.9
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

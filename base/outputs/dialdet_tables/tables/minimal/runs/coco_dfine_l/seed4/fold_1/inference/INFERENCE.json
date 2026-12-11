@@ -1,0 +1,70 @@
+{
+  "budgets": [
+    10,
+    25,
+    50,
+    100,
+    200
+  ],
+  "checkpoint_sha256": "1bd7741d19b50ceb0d94cd8be8d1602b3189271573b313c1c39959b04fb396b6",
+  "dataset": "coco",
+  "decoder_configuration_sources": {
+    "local": "development_tuned"
+  },
+  "decoder_configurations": {
+    "local": {
+      "threshold": 0.3
+    }
+  },
+  "decoder_models_sha256": null,
+  "decoder_tuning_sha256": "037e6b587992331991acc1921f3997493cfe76af2a6c51b023001961c0cb69c3",
+  "images": 12,
+  "is_synthetic": true,
+  "manifest_sha256": "d1d8168579015c35f5229646b93995dd14b594ba5c8e56e81b3a1b28212c1134",
+  "methods": [
+    "dialdet",
+    "local",
+    "greedy"
+  ],
+  "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/coco_dfine_l/seed4/fold_1/inference",
+  "policies": [
+    "policies/dialdet_K10.json",
+    "policies/local_K10.json",
+    "policies/greedy_K10.json",
+    "policies/dialdet_K25.json",
+    "policies/local_K25.json",
+    "policies/greedy_K25.json",
+    "policies/dialdet_K50.json",
+    "policies/local_K50.json",
+    "policies/greedy_K50.json",
+    "policies/dialdet_K100.json",
+    "policies/local_K100.json",
+    "policies/greedy_K100.json",
+    "policies/dialdet_K200.json",
+    "policies/local_K200.json",
+    "policies/greedy_K200.json"
+  ],
+  "policy_schema": "dialdet-complete-policy-v1",
+  "precision": "fp32",
+  "predictions": 180,
+  "quality_mode": "coco",
+  "role": "audit",
+  "scores": "native detector scores preserved; own_scores hold each method's output scores",
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.3,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "temperature": 0.05000000000000001,
+  "unit_mass": false
+}

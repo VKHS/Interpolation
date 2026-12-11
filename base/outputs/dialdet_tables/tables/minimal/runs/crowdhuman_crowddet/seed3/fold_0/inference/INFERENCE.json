@@ -1,0 +1,70 @@
+{
+  "budgets": [
+    10,
+    25,
+    50,
+    100,
+    200
+  ],
+  "checkpoint_sha256": "81a0d181af090b4b024f5a1fa893fac3277e228e0c84cc72b82d1aa270959066",
+  "dataset": "crowdhuman",
+  "decoder_configuration_sources": {
+    "local": "development_tuned"
+  },
+  "decoder_configurations": {
+    "local": {
+      "threshold": 0.45
+    }
+  },
+  "decoder_models_sha256": null,
+  "decoder_tuning_sha256": "e0ccdc8499cc574328936bbf82ab32d1189efa3c5174dc41ae0d04187c43d06c",
+  "images": 12,
+  "is_synthetic": true,
+  "manifest_sha256": "11581b4d95f6cdf33cf329200e53975a49a77c6946aa0dcb463552093b6e4e42",
+  "methods": [
+    "dialdet",
+    "local",
+    "greedy"
+  ],
+  "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/crowdhuman_crowddet/seed3/fold_0/inference",
+  "policies": [
+    "policies/dialdet_K10.json",
+    "policies/local_K10.json",
+    "policies/greedy_K10.json",
+    "policies/dialdet_K25.json",
+    "policies/local_K25.json",
+    "policies/greedy_K25.json",
+    "policies/dialdet_K50.json",
+    "policies/local_K50.json",
+    "policies/greedy_K50.json",
+    "policies/dialdet_K100.json",
+    "policies/local_K100.json",
+    "policies/greedy_K100.json",
+    "policies/dialdet_K200.json",
+    "policies/local_K200.json",
+    "policies/greedy_K200.json"
+  ],
+  "policy_schema": "dialdet-complete-policy-v1",
+  "precision": "fp32",
+  "predictions": 180,
+  "quality_mode": "iou50",
+  "role": "audit",
+  "scores": "native detector scores preserved; own_scores hold each method's output scores",
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.45,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "temperature": 0.5133505525725283,
+  "unit_mass": false
+}

@@ -1,0 +1,70 @@
+{
+  "budgets": [
+    10,
+    25,
+    50,
+    100,
+    200
+  ],
+  "checkpoint_sha256": "d6cc96c0c8dba8392344620920e4c816cbd41558bb09f624728d451254258015",
+  "dataset": "citypersons",
+  "decoder_configuration_sources": {
+    "local": "development_tuned"
+  },
+  "decoder_configurations": {
+    "local": {
+      "threshold": 0.3
+    }
+  },
+  "decoder_models_sha256": null,
+  "decoder_tuning_sha256": "d8b80ca489773327afafbf8ddeb21ac80bccb2fbfb209d1b776e0b7509ad4689",
+  "images": 12,
+  "is_synthetic": true,
+  "manifest_sha256": "b7de1e8a75ba6ad863c690bac52c9442a96c255f9372ee4307fdb408fcadd866",
+  "methods": [
+    "dialdet",
+    "local",
+    "greedy"
+  ],
+  "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/citypersons_r50_fpn/seed4/fold_0/inference",
+  "policies": [
+    "policies/dialdet_K10.json",
+    "policies/local_K10.json",
+    "policies/greedy_K10.json",
+    "policies/dialdet_K25.json",
+    "policies/local_K25.json",
+    "policies/greedy_K25.json",
+    "policies/dialdet_K50.json",
+    "policies/local_K50.json",
+    "policies/greedy_K50.json",
+    "policies/dialdet_K100.json",
+    "policies/local_K100.json",
+    "policies/greedy_K100.json",
+    "policies/dialdet_K200.json",
+    "policies/local_K200.json",
+    "policies/greedy_K200.json"
+  ],
+  "policy_schema": "dialdet-complete-policy-v1",
+  "precision": "fp32",
+  "predictions": 180,
+  "quality_mode": "iou50",
+  "role": "audit",
+  "scores": "native detector scores preserved; own_scores hold each method's output scores",
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.3,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "temperature": 0.841675983119237,
+  "unit_mass": false
+}

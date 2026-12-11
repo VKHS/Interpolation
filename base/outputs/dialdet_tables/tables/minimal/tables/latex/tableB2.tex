@@ -1,0 +1,16 @@
+% SYNTHETIC rehearsal: every run comes from synthetic candidates. Not a measured result.
+\begin{tabular}{ll}
+\toprule
+Stage & Setting \\
+\midrule
+Support & overlap edges at IoU $\geq$ .25; rescue: top-4 cosine neighbours inside gate $\leq$ 2.0 \\
+Encoder & 128-channel projection, 16-channel class embedding; 2 layers; 4 heads \\
+Training & β = .10, γ = .05; learning rate 0.0003, weight decay 0.0001 \\
+Objective & (ρ, η, λ, p, θ) = (.08, .20, 1.25, 2, .05) \\
+Search & enumerate components with $\leq$ 12 candidates; width-64 beam; split above 256 \\
+Gate & certified iff gap $\leq$ 1.5\% of max(B + ε, 1); fallback threshold 0.5 \\
+Budgets & K ∈ {10, 25, 50, 100, 200}; deployed K = 100 \\
+Risk & 24 pairs; targets (.05, .10); α = .05; J = 48 \\
+Statistics & paired crossed image–seed bootstrap, B = 2,000; slope interval 20,000 replicates \\
+\bottomrule
+\end{tabular}

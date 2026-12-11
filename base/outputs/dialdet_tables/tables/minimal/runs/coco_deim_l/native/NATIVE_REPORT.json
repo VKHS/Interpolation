@@ -1,0 +1,61 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 33,
+    "mean": 15.416666666666666,
+    "p99": 33.0
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": -2.4,
+      "measured": 0.0,
+      "reference": 2.4,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "coco_deim_l",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/coco_deim_l/seed1/union/manifest.json",
+  "manifest_sha256": "9dcf3fae4420987ffb1a4986c270d3bf415fa55c48d74f3843003f8d52cacc81",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 136,
+        "matched": 131,
+        "n_images": 24,
+        "pooled_shortfall": 0.03676470588235294
+      },
+      "shortfall_people": 5,
+      "shortfall_percent": 3.6764705882352944
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 144,
+        "matched": 144,
+        "n_images": 24,
+        "pooled_shortfall": 0.0
+      },
+      "shortfall_people": 0,
+      "shortfall_percent": 0.0
+    }
+  },
+  "native_decoders": [
+    {
+      "max_detections": 300,
+      "type": "topk"
+    }
+  ],
+  "predictions_sha256": "1e1f14f9405332d678267653802590dd6f3970ab6b848ce6296e7bbc5cdbf457",
+  "reference": {
+    "metric": "AP",
+    "setting": "COCO DEIM-L",
+    "source": "Table 1, column Native, K = 100",
+    "value": 54.49
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

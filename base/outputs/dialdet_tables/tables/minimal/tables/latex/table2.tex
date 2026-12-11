@@ -1,0 +1,19 @@
+% SYNTHETIC rehearsal: every run comes from synthetic candidates. Not a measured result.
+\begin{tabular}{llrrrrrrr}
+\toprule
+Evidence & Decoder & AP50 frozen & AP50 own & MR$-$2 & JI & ms & COCO v8n & COCO FR \\
+\midrule
+native & Greedy NMS, tuned & 91.91 & – & 35.34 & 81.23 & .12 & 73.55 & 73.70 \\
+native & Soft-NMS & 88.63 & 86.69 & 47.06 & 69.90 & .22 & 74.46 & 73.76 \\
+native & DIoU-NMS & 91.75 & – & 36.01 & 79.38 & .19 & 73.55 & 73.93 \\
+native & CP-Cluster & 88.62 & 91.18 & 45.56 & 66.76 & .19 & 78.07 & 77.43 \\
+own & IoU-calibration & 87.67 & 92.55 & 46.49 & 75.58 & .17 & 75.42 & 73.20 \\
+own & Seq2Seq-NMS & 88.25 & – & 46.44 & 68.62 & .72 & – & – \\
+own & ASA-NMS & 91.50 & – & 36.91 & 80.33 & .09 & 78.11 & 76.92 \\
+own & Appearance QUBO & 93.40 & – & 6.95 & 93.94 & .45 & 75.92 & 76.36 \\
+ours & Local rule L & 92.84 & – & 18.72 & 89.11 & 4.60 & 74.33 & 75.69 \\
+ours & ASA-NMS* & 89.75 & – & 15.84 & 89.77 & 4.61 & 74.22 & 72.98 \\
+ours & DPP-MAP* & 89.02 & – & 37.96 & 75.13 & 4.84 & 73.03 & 74.31 \\
+ours & DIAL-Det S & 89.21 & 74.74 & 43.82 & 79.21 & 69.90 & 74.65 & 73.81 \\
+\bottomrule
+\end{tabular}
