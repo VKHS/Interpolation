@@ -1,0 +1,116 @@
+{
+  "all_tensors": 49,
+  "bytes": 1909466,
+  "content": {
+    "best_dev_loss": 0.7379228472709656,
+    "dev_image_ids": [
+      "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0009",
+      "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0010",
+      "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0011"
+    ],
+    "epoch": 11,
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "populations": {
+      "dev": {
+        "count": 3,
+        "records": [
+          {
+            "image_id": "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0009",
+            "sha256": "44a26cf72a0d5d4d9bf15abb0d96b576f5bb03b526661137dae20ba76cd1319d"
+          },
+          {
+            "image_id": "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0010",
+            "sha256": "d358f863d37d87ff6245a02337a85ead4291d3d7180b1a53364baf8d908ef820"
+          },
+          {
+            "image_id": "SYNTHETIC:crowdhuman_val_crossfit:evaluation:0011",
+            "sha256": "361c5042df14ea08df623254e75eea5961000968d16e818f5d583bba5ff96ad7"
+          }
+        ],
+        "role": "dev",
+        "sha256": "845e8da08f28bd2dcb39d72a15d897f574663b8781462196976a34320e990157"
+      },
+      "train": {
+        "count": 9,
+        "records": {
+          "list_of": 9,
+          "sha256_of_json": "84bb3e8df5e44b11d399470684389ead380d4f7dcf2dc64875716abf173db4dd"
+        },
+        "role": "train",
+        "sha256": "dd88eca684956f029664099b987fc2fedcd44eff19ffd4903e27e2c90c97e9f1"
+      }
+    },
+    "schema": "dialdet-evidence-v1",
+    "temperature": 0.5999166445011778,
+    "temperature_fit": {
+      "edges": 285,
+      "loss_after": 0.4040354102931687,
+      "loss_before": 0.4235440465732583,
+      "normalization": "all eligible unordered support edges, weight one",
+      "population": "development",
+      "status": "FITTED",
+      "temperature": 0.5999166445011778,
+      "temperature_bounds": [
+        0.05,
+        20.0
+      ]
+    },
+    "train_image_ids": {
+      "list_of": 9,
+      "sha256_of_json": "d159b4ddf50885e3d35c376943f3adac1764c9fa42bc0716bb91c038494bee5b"
+    },
+    "training_config": {
+      "assignment_iou": 0.5,
+      "beta": 0.1,
+      "detector_training": "not performed; frozen candidate exports required",
+      "epoch_selection": "minimum development full evidence loss",
+      "epochs": 30,
+      "gamma": 0.05,
+      "gradient_clip": 5.0,
+      "image_batch_size": 1,
+      "learning_rate": 0.0003,
+      "p": 2.0,
+      "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+      "quality_mode": "iou50",
+      "risk_certification": "not performed by evidence training",
+      "seed": 5,
+      "weight_decay": 0.0001
+    }
+  },
+  "epochs_in_history": 11,
+  "file": "runs/crowdhuman_crowddet/seed5/fold_1/training/calibrated.pt",
+  "is_synthetic": true,
+  "keys": [
+    "best_dev_loss",
+    "dev_image_ids",
+    "epoch",
+    "history",
+    "model_config",
+    "model_state",
+    "populations",
+    "schema",
+    "temperature",
+    "temperature_fit",
+    "train_image_ids",
+    "training_config"
+  ],
+  "lists": "a list of more than 8 entries is given as its length and the SHA-256 of its JSON text",
+  "model_parameters": 471505,
+  "model_tensors": 49,
+  "schema": "dialdet-checkpoint-description-v1",
+  "sha256": "296c2fd38a2f81c43d3b8604d9fff90bc241ff6f65e6e6f15d0dfcaac205074b"
+}
