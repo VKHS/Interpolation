@@ -1,0 +1,354 @@
+{
+  "binding_sha256": "4324fd1fbb7051877be5e623c4a0d2127c6ba7473b70ab63dc37c10f9fe79000",
+  "definition": {
+    "audit": {
+      "iou": 0.5,
+      "matching": "maximum_class_consistent_nonignored",
+      "shortfall": "(min(K,H)-C)/min(K,H);zero_if_Q_zero",
+      "waste": "(selected_count-C)/K"
+    },
+    "budget": 200,
+    "candidate_export_protocol": {
+      "coordinate_convention": "original_image_xyxy",
+      "dataset": "crowdhuman",
+      "detector": "crowdhuman_r50_fpn_8k",
+      "export_contract": {
+        "exporter": "SYNTHETIC_generator",
+        "native_decoder": {
+          "class_aware": true,
+          "iou": 0.5,
+          "max_detections": 100,
+          "type": "nms"
+        }
+      },
+      "exporter": "SYNTHETIC_generator",
+      "feature_dimension": 16,
+      "native_candidate_values_immutable": true,
+      "synthetic": true
+    },
+    "checkpoint_sha256": "5aed5f4eed974689519de44a3ea24e85fbb1a3c3aacbdfb2627da484b5cd7c7e",
+    "constraint": "at_most_global_K",
+    "fallback": {
+      "large_valid_gap": "return_uncertified_incumbent",
+      "rule": "quality_ordered_local_raw_affinity",
+      "threshold": 0.45,
+      "trigger": "numerical_integrity_failure_only"
+    },
+    "fitting_population_ids": {
+      "dev": [
+        "SYNTHETIC:crowdhuman_8k:dev:0000",
+        "SYNTHETIC:crowdhuman_8k:dev:0001",
+        "SYNTHETIC:crowdhuman_8k:dev:0002",
+        "SYNTHETIC:crowdhuman_8k:dev:0003",
+        "SYNTHETIC:crowdhuman_8k:dev:0004",
+        "SYNTHETIC:crowdhuman_8k:dev:0005",
+        "SYNTHETIC:crowdhuman_8k:dev:0006",
+        "SYNTHETIC:crowdhuman_8k:dev:0007",
+        "SYNTHETIC:crowdhuman_8k:dev:0008",
+        "SYNTHETIC:crowdhuman_8k:dev:0009",
+        "SYNTHETIC:crowdhuman_8k:dev:0010",
+        "SYNTHETIC:crowdhuman_8k:dev:0011"
+      ],
+      "train": [
+        "SYNTHETIC:crowdhuman_8k:fit:0000",
+        "SYNTHETIC:crowdhuman_8k:fit:0001",
+        "SYNTHETIC:crowdhuman_8k:fit:0002",
+        "SYNTHETIC:crowdhuman_8k:fit:0003",
+        "SYNTHETIC:crowdhuman_8k:fit:0004",
+        "SYNTHETIC:crowdhuman_8k:fit:0005",
+        "SYNTHETIC:crowdhuman_8k:fit:0006",
+        "SYNTHETIC:crowdhuman_8k:fit:0007",
+        "SYNTHETIC:crowdhuman_8k:fit:0008",
+        "SYNTHETIC:crowdhuman_8k:fit:0009",
+        "SYNTHETIC:crowdhuman_8k:fit:0010",
+        "SYNTHETIC:crowdhuman_8k:fit:0011",
+        "SYNTHETIC:crowdhuman_8k:fit:0012",
+        "SYNTHETIC:crowdhuman_8k:fit:0013",
+        "SYNTHETIC:crowdhuman_8k:fit:0014",
+        "SYNTHETIC:crowdhuman_8k:fit:0015",
+        "SYNTHETIC:crowdhuman_8k:fit:0016",
+        "SYNTHETIC:crowdhuman_8k:fit:0017",
+        "SYNTHETIC:crowdhuman_8k:fit:0018",
+        "SYNTHETIC:crowdhuman_8k:fit:0019",
+        "SYNTHETIC:crowdhuman_8k:fit:0020",
+        "SYNTHETIC:crowdhuman_8k:fit:0021",
+        "SYNTHETIC:crowdhuman_8k:fit:0022",
+        "SYNTHETIC:crowdhuman_8k:fit:0023",
+        "SYNTHETIC:crowdhuman_8k:fit:0024",
+        "SYNTHETIC:crowdhuman_8k:fit:0025",
+        "SYNTHETIC:crowdhuman_8k:fit:0026",
+        "SYNTHETIC:crowdhuman_8k:fit:0027",
+        "SYNTHETIC:crowdhuman_8k:fit:0028",
+        "SYNTHETIC:crowdhuman_8k:fit:0029",
+        "SYNTHETIC:crowdhuman_8k:fit:0030",
+        "SYNTHETIC:crowdhuman_8k:fit:0031",
+        "SYNTHETIC:crowdhuman_8k:fit:0032",
+        "SYNTHETIC:crowdhuman_8k:fit:0033",
+        "SYNTHETIC:crowdhuman_8k:fit:0034",
+        "SYNTHETIC:crowdhuman_8k:fit:0035",
+        "SYNTHETIC:crowdhuman_8k:fit:0036",
+        "SYNTHETIC:crowdhuman_8k:fit:0037",
+        "SYNTHETIC:crowdhuman_8k:fit:0038",
+        "SYNTHETIC:crowdhuman_8k:fit:0039",
+        "SYNTHETIC:crowdhuman_8k:fit:0040",
+        "SYNTHETIC:crowdhuman_8k:fit:0041",
+        "SYNTHETIC:crowdhuman_8k:fit:0042",
+        "SYNTHETIC:crowdhuman_8k:fit:0043",
+        "SYNTHETIC:crowdhuman_8k:fit:0044",
+        "SYNTHETIC:crowdhuman_8k:fit:0045",
+        "SYNTHETIC:crowdhuman_8k:fit:0046",
+        "SYNTHETIC:crowdhuman_8k:fit:0047"
+      ]
+    },
+    "identity_mass": "sum_unthresholded_calibrated_r_power_p_before_allocation_threshold",
+    "identity_temperature": 1.1665194528428082,
+    "implementation_sha256": "2b83fba47190b380aad6d138e414862699977d2f5653966e8b2c22539903fa01",
+    "implementation_version": "1.0.0",
+    "method": "DIAL-Det_ICASSP_identity_mass",
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "quality_mode": "iou50",
+    "ranking": {
+      "complete_method_track": "evaluator_matched_quality_q",
+      "membership_track": "native_detector_scores",
+      "tie_break": "candidate_id"
+    },
+    "solver": {
+      "beam_width": 64,
+      "cert_fraction": 0.015,
+      "eta": 0.2,
+      "exact_limit": 12,
+      "fallback_threshold": 0.45,
+      "lam": 1.25,
+      "lp_time_limit": null,
+      "max_cliques": 2048,
+      "max_cut_rounds": 3,
+      "p": 2.0,
+      "rho": 0.08,
+      "split_limit": 256,
+      "theta": 0.05
+    },
+    "support": {
+      "distance_gate": 2.0,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    }
+  },
+  "policy_sha256": "3ed4bd58525b738bc9dc4ddc8dca6af5a6f5dece71ab22085419ec3a56da8916",
+  "population": {
+    "n_images": 32,
+    "population_sha256": "a7890ddfa6cf565f242c033bfabdb017802c37059acc7ef0b620080b25ab632a",
+    "records": [
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0000",
+        "numerical_sha256": "8c9046c2ca9a453c66e76872be6cd8b4bb0ac588c7e85fef9e9cd67b8ceae4b3",
+        "role": "audit",
+        "semantic_sha256": "a10eae701c37e9a3b726989df7b125b3f88b8ddd04d85080712a3c4cfa41b175"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0001",
+        "numerical_sha256": "b379ed95807ce3bf1a54c93a20e7899f5a9f03c22921669c0346b6ad3f8a7fcd",
+        "role": "audit",
+        "semantic_sha256": "c4765a7bce6abc7ef468ea49305b76997906e50eda6abc66935785657f23370e"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0002",
+        "numerical_sha256": "b8a796c38cc5f7b6a3cc63bacd0063552f9303c599fc6d934dcf457d2cf55f43",
+        "role": "audit",
+        "semantic_sha256": "0ffa834b26ffb0bbd0104ef82b37732a4fc41217e4e7a3eb9173291db333f815"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0003",
+        "numerical_sha256": "5a748566ef4f4b088d4b414f88718f638053f74805002fe53954c1ea775c7344",
+        "role": "audit",
+        "semantic_sha256": "d197f08234e579c5f4467af04810fc1f4d12c4fd733ab25a8c032c32688fe8f6"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0004",
+        "numerical_sha256": "eacef84a1b47802bb03645d6aa64ffc20b3a365a498b339f58c8dbf8cde4a8f9",
+        "role": "audit",
+        "semantic_sha256": "28c367ceac916012156675643fb3d92b31b26fb8f200943de570528a72eb7aad"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0005",
+        "numerical_sha256": "e57cf3e8f90695cbfa27486cf15a9232fce37821fcc026ea78f64214544897e7",
+        "role": "audit",
+        "semantic_sha256": "3727fb888f9f73f38b12e0260597a2a0a7b9bc850c65103ae8df7768939ec3a0"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0006",
+        "numerical_sha256": "248dc191eaff66291b57e778dce6e6a638c485c5dcccc3874a24b63a63a920c4",
+        "role": "audit",
+        "semantic_sha256": "52bc3fc1cce2bac2d6d4a3a7707fe4dcd53b2ec5fe266465ea2b636466bb35f0"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0007",
+        "numerical_sha256": "f3e64d4f34a018a71e8219d419176ce54bb1819c90c1724b799ed6904dd5b75a",
+        "role": "audit",
+        "semantic_sha256": "3b3d892f36a46819f2a4e99c4deeddb602782354b61b90191ecefc8ec98513e9"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0008",
+        "numerical_sha256": "e7f930e64456d86f8bbe931e87c6e1ff0d4e9e83e27781b3b9b6e68a8bec7f71",
+        "role": "audit",
+        "semantic_sha256": "13f74c9d1b963153be277209910e3ba74234a8edceed6104ab4e821127eb3fb3"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0009",
+        "numerical_sha256": "3691f13e6cabdcb4f022b4f923eb0bcf48018821dc5a0aa4e925e1c4324d6657",
+        "role": "audit",
+        "semantic_sha256": "b68e0142c5320bfb0cd43e4f9f6931962a3179c8c2c052009bfb78e513b84d13"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0010",
+        "numerical_sha256": "17135dd9853b729d8bc006885189e19b4d7abb91f98ff5376003040dcf3ad506",
+        "role": "audit",
+        "semantic_sha256": "bd475efcd4be687c318d3e3119dd9413fe32d6e3f6600ea4d65328c5f65eab57"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0011",
+        "numerical_sha256": "3c9c58496be3dc85f7e777d9c3f8c7ef703706f69618e7bf971ab9ae6ae5f72e",
+        "role": "audit",
+        "semantic_sha256": "d05bdc69eaec2b7f0e7531ae06b28df1a5aa11608a1266ec3fba4dfcbc48c63c"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0012",
+        "numerical_sha256": "b47532dd7c50c785b5784258a75d028816c8ba63397e77ee3a555896363f6b29",
+        "role": "audit",
+        "semantic_sha256": "307e0838444226ba82659292d222a01e7a1151707e11cc3bf71df1b7c5dbfe81"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0013",
+        "numerical_sha256": "ed17b853ae7d1d39ccb5bebf9634700b12f6e7724d8e0b4782bc139b974b9477",
+        "role": "audit",
+        "semantic_sha256": "65629aef1afdceb585183eaf99b2f0ff1125d9b90880794415aa71f61b0fc4c2"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0014",
+        "numerical_sha256": "a1aa5d2e5ff3639bdc52fc3f33822f4fd7c6a0cca342040d15ec39d165cf2722",
+        "role": "audit",
+        "semantic_sha256": "a5363ffea229bce091aaf6c37bf133c0ce505dcfbbea278948032ceee0bcbc18"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0015",
+        "numerical_sha256": "6d4948b5c60aada859df5e94f3999d2fbc6613c9f00ae9b55958c5a4d9ce7984",
+        "role": "audit",
+        "semantic_sha256": "2c5c019d142aa5986cdb08bcd4be70fc73d066087c8cc09be12a0398c85adf27"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0016",
+        "numerical_sha256": "2dbc46c47ca0434b7af5fa39784a07c5a0bba4aafb95f2bb860089cf41ed9808",
+        "role": "audit",
+        "semantic_sha256": "4162303e5de9924adde78bb08564fd24e5507625d630c40f1b4332f7665f8667"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0017",
+        "numerical_sha256": "aba276268bb4256c1e7cb75f819b90f2134a187ff9452b9400d096680a402cc2",
+        "role": "audit",
+        "semantic_sha256": "89222eb75e669f4a305f7d4118c34c6777d419fc924191fe1d834f9e0fa2b6f6"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0018",
+        "numerical_sha256": "928b69641320a167373a4f9a85f336e7288d66dccaa900ac0fa3c39b5ab64249",
+        "role": "audit",
+        "semantic_sha256": "0a5e5a29bba4baadd282540eda8410e16b5f0ff52808a1e840d1a463e41e8848"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0019",
+        "numerical_sha256": "d7a4ec7289e2003ce009df30af7855106db1aa7ad0f8bd5127f4d7449483b1f7",
+        "role": "audit",
+        "semantic_sha256": "08be0af5b64f1f36bb3294423cc37c8201a082cff9fb76aaaede362e64f90264"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0020",
+        "numerical_sha256": "039da7e337d8d576ba12a172dcc7f42e4dddb4df80682f5de40226e6212273fe",
+        "role": "audit",
+        "semantic_sha256": "582a740901173ac95dbf0a310d51f49a3b0e3c8c843ff20d19548833f595e274"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0021",
+        "numerical_sha256": "fb45940321f3f2b621e0c599df3d791d0b76751a7e4605b7252839f23f72a8d0",
+        "role": "audit",
+        "semantic_sha256": "01b40c5a4201acc49a12f6c69b3c8d3e80ca5954c0ac74c94ba8d560f7eb8fa9"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0022",
+        "numerical_sha256": "a188662b07df32f991d0a6379f00e2ae9e90070fa03cd4abc329c5b3b8e56b95",
+        "role": "audit",
+        "semantic_sha256": "2291eaee1aaf62b772d356326abcf2d9931611cbfed6a5f331d0ecf69a6156d7"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0023",
+        "numerical_sha256": "36babc0ed802ac2ded40d2afd85b1c2b5b316ae3b494709c8a413317d4d4a579",
+        "role": "audit",
+        "semantic_sha256": "9e15b4147c39cc7da2ba88e469974bd1859cd43a3fef23fb078db0434a1ac680"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0024",
+        "numerical_sha256": "934313dc7f7f565efe9da76f8a5ebda72b7e4cba7f0dc5b3adf55ca4ca781483",
+        "role": "audit",
+        "semantic_sha256": "9d9b7c95e41528b529e73d929f2357df61b19e28294d96c10482f8935497cb76"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0025",
+        "numerical_sha256": "f8b419186e4ea21852b928472ada1b2fab46eb5ebab80dbdcd292611210b31e8",
+        "role": "audit",
+        "semantic_sha256": "3e0ab459368e24ff15534de330b549eeacb1168c4521dde599cb6a2f8e50293f"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0026",
+        "numerical_sha256": "cf8002ef7892bd245b76a0bff8f7ca583a58ff63f9889e74362d3a1b28e89ee6",
+        "role": "audit",
+        "semantic_sha256": "8dd0a60287f869e32dc0ea32d8e0dd0bb5ac99a7891e67a666e21fe79bd2ad63"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0027",
+        "numerical_sha256": "7e98f3d00e9d7c0152ec2d501f18d08c86b1333d79c089c0293911fb440dd5b9",
+        "role": "audit",
+        "semantic_sha256": "474e4299bd7d916257f0dbc63158481a435116a8a6dd96a4792a1cd0c7bde7e4"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0028",
+        "numerical_sha256": "c06c10b6ab6e1538e9d447e56a56b09105b4402a54ac25e3b83a19d1294dc027",
+        "role": "audit",
+        "semantic_sha256": "94e3419df9c1ed07144ac645437f06e4c859656360292435919c040b3f749dbf"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0029",
+        "numerical_sha256": "6a3beffe26fb89eed05dcf540e4264e946a82e9022e6c774cca521e3145b7199",
+        "role": "audit",
+        "semantic_sha256": "1182cbd9c7e4a7b2a4dd8d7e30dfb607fd68453b6ed8c299d1fda2d0338c7c79"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0030",
+        "numerical_sha256": "ff84aec36d5bebff24434d42c6c95f2b347beeeb0cb3542b29e58d70553c542d",
+        "role": "audit",
+        "semantic_sha256": "2feafe7e9392f0058913275ddec89abb795e56909c70bf056e09103e450fca5e"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_8k:audit:0031",
+        "numerical_sha256": "648149944063afafefb90856d8cea611187a42f355af6e4c95058aeae945de07",
+        "role": "audit",
+        "semantic_sha256": "314baea5fd287c7e480c5325934d678a27e7c274b6f16bc96669a241e66eb81c"
+      }
+    ],
+    "schema": "dialdet-population-v1"
+  },
+  "schema": "dialdet-complete-policy-v1"
+}
