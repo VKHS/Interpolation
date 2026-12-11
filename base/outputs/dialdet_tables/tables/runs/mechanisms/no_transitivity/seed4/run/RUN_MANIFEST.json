@@ -1,0 +1,455 @@
+{
+  "arguments": {
+    "beam_width": null,
+    "budgets": [
+      100
+    ],
+    "coco_annotations": null,
+    "command": "pipeline",
+    "config": "/SYNTHETIC/Dial-Det/configs/ablations/no_transitivity.json",
+    "crowdhuman_annotations": null,
+    "crowdhuman_evaluator": null,
+    "dataset": null,
+    "decoder_epochs": 8,
+    "decoder_models": null,
+    "decoders": [
+      "dialdet",
+      "local",
+      "greedy"
+    ],
+    "development_annotations": null,
+    "device": "cpu",
+    "epochs": 30,
+    "eta": null,
+    "exact_limit": null,
+    "fallback_threshold": null,
+    "in_process": true,
+    "iou": 0.5,
+    "lam": null,
+    "lp_time_limit": null,
+    "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/crowdhuman_r50_fpn_focal/manifest.json",
+    "max_cliques": null,
+    "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed4/run",
+    "p": null,
+    "quality_mode": "auto",
+    "resume": null,
+    "rho": null,
+    "seed": 4,
+    "split_limit": null,
+    "theta": null
+  },
+  "artifacts": {
+    "PIPELINE.json": {
+      "bytes": 13918,
+      "sha256": "5f9ded5de6166cdc285affffb6bd1df5f2dc90b142a04461d022349aa56ec7f9"
+    },
+    "evaluation/EVALUATION.json": {
+      "bytes": 5361,
+      "sha256": "04b1abfb72f004b667336a3a88326f094a7c9c9c01d3839f3ed853aac99f11d1"
+    },
+    "evaluation/crowdhuman_predictions/dialdet_K100.odgt": {
+      "bytes": 43142,
+      "sha256": "838f75e1767d59b0499601dedb4d6f6cac890fea2afed8c5000aaf12c37e5c1e"
+    },
+    "evaluation/crowdhuman_predictions/greedy_K100.odgt": {
+      "bytes": 42891,
+      "sha256": "9a8d25b8635f07326391a3b694fb4dedf1a64dcd3c4c1f5d57c346157f9d2e85"
+    },
+    "evaluation/crowdhuman_predictions/local_K100.odgt": {
+      "bytes": 42532,
+      "sha256": "aea54e58c18953a765d0f230a447b2ec7e009bc7ae412261428d8645f3e0a0a2"
+    },
+    "evaluation/per_image_audits.json": {
+      "bytes": 204982,
+      "sha256": "527c9bf9db121c0c43156ce59c9eb98c386c2a32ce368212705a3138a36195e0"
+    },
+    "inference/INFERENCE.json": {
+      "bytes": 1462,
+      "sha256": "b5d57c0fd88db1f1fbc3e2f74bfbdead4e122038c20a73cec00a44c982d77a29"
+    },
+    "inference/certificates/000000_d458e3304271_K100.json": {
+      "bytes": 22634,
+      "sha256": "55d597d36518a6ea2f62c850c6ebe5906d311815e017b2ab895d65dcd354c830"
+    },
+    "inference/certificates/000001_4d3384d1af31_K100.json": {
+      "bytes": 6467,
+      "sha256": "5b19506f138283304948cbc3795d6aeb2793cf2b6db5e525f8e8429832d4815e"
+    },
+    "inference/certificates/000002_0d4f446ae4fe_K100.json": {
+      "bytes": 15972,
+      "sha256": "1dc4d945fc3871615441e9fb251e4db06118a032192f1f583cdbf4d8dd5d143c"
+    },
+    "inference/certificates/000003_259309e0ceb7_K100.json": {
+      "bytes": 27361,
+      "sha256": "63a175e2f2eecf96fff238c40798ba0255adfd4b6116f0d83f77071a18051209"
+    },
+    "inference/certificates/000004_4673efd59284_K100.json": {
+      "bytes": 24533,
+      "sha256": "6a415d9db68711e6666664e11fb02488ea9456344dfb615cb6f4892332fc95ef"
+    },
+    "inference/certificates/000005_c3676b7c3b83_K100.json": {
+      "bytes": 9839,
+      "sha256": "5491797755413e732d843309b703adde49e54905121d25594cf1f534622a90c9"
+    },
+    "inference/certificates/000006_6f59c2e11326_K100.json": {
+      "bytes": 180565,
+      "sha256": "04854aeb939882f99455abb36de5ba8e69f6c35f914fff4fecc10a9bb5527439"
+    },
+    "inference/certificates/000007_ab3d94341907_K100.json": {
+      "bytes": 8798,
+      "sha256": "130107611bc5bad576b280a43ff2f338ae4496e8e29b01330dfa028c22028faf"
+    },
+    "inference/certificates/000008_c3c81b575648_K100.json": {
+      "bytes": 188478,
+      "sha256": "82c975d3f20b666919f5aec6fda5c50036fcb27cb15dbb42db04059048f315b5"
+    },
+    "inference/certificates/000009_e24593a3cfd8_K100.json": {
+      "bytes": 11697,
+      "sha256": "d891354a2551af04e2f5f9ccb0b99c3c547697467223c48b469adb0701c6b3df"
+    },
+    "inference/certificates/000010_75366b104126_K100.json": {
+      "bytes": 123506,
+      "sha256": "f58031745ba48ab7085edb0feb4395b8d197ce51091bc80464e74cc055e3d8bf"
+    },
+    "inference/certificates/000011_21849b577909_K100.json": {
+      "bytes": 12871,
+      "sha256": "992627256729af76da3dfc4a702c6641fa3d9af0302a9fc53187df9acf2b80de"
+    },
+    "inference/certificates/000012_9997b1db8653_K100.json": {
+      "bytes": 128049,
+      "sha256": "9c05338044792ecf607bbf5838c06799cc60fddb8437843ce50868170e7e4740"
+    },
+    "inference/certificates/000013_f4f04b737ff3_K100.json": {
+      "bytes": 7671,
+      "sha256": "e61f0e962b9d435642463fe76ea8db70b4f63b158557a63439f6b235be57da69"
+    },
+    "inference/certificates/000014_7fc345d49135_K100.json": {
+      "bytes": 19262,
+      "sha256": "395a44516e49eec327d7253d36f0f3a8e58d398ff0c9522e9b6f1697af5e1abb"
+    },
+    "inference/certificates/000015_4aed887b6c77_K100.json": {
+      "bytes": 5691,
+      "sha256": "412330d624de35f5037b2200b96cc68fd720864bca6383eb1ebf8e96c6031167"
+    },
+    "inference/certificates/000016_67be06cfd3ba_K100.json": {
+      "bytes": 39885,
+      "sha256": "f75915eff3f51f25a5c1dec6fbbffc29771caba199921761ebd65af0787e5c3f"
+    },
+    "inference/certificates/000017_53305d70b08c_K100.json": {
+      "bytes": 26562,
+      "sha256": "17f2db0535bfb82b21a9bc9d05768e4227f5ccc1874fdd8cb9a9e3226c0fd6cf"
+    },
+    "inference/certificates/000018_b8acf1542f35_K100.json": {
+      "bytes": 41152,
+      "sha256": "e415e07429b2e42f1a82a8985a694f0fb42a11e8d270b16587c66d7ba0c25996"
+    },
+    "inference/certificates/000019_7a2528f450c2_K100.json": {
+      "bytes": 12909,
+      "sha256": "d199ca82be4e6af4a42b744574bdd37a2dbd89a5be299702506074fcde9a2f0a"
+    },
+    "inference/certificates/000020_7103e39b60e3_K100.json": {
+      "bytes": 150140,
+      "sha256": "aea4e8279014e1dad27c298ff12abd221d97dfbefbf8e94c79180a3dc94ff295"
+    },
+    "inference/certificates/000021_fd2793c5559d_K100.json": {
+      "bytes": 7390,
+      "sha256": "f1612a62941a546fe587ba3fc537fe565799c747111384494346325039bedc42"
+    },
+    "inference/certificates/000022_ca2c3b8f3c23_K100.json": {
+      "bytes": 191006,
+      "sha256": "7ecdabb4a003243f3605865985f280a788e4533a8619bbca09b756a68d9a267e"
+    },
+    "inference/certificates/000023_df4530e9d64b_K100.json": {
+      "bytes": 25758,
+      "sha256": "6c0396ea775530f4e3af7c8cf490f542fe687ea181d3d0d9fb6318d282b2234e"
+    },
+    "inference/certificates/000024_01f1b29a8ca3_K100.json": {
+      "bytes": 48632,
+      "sha256": "4a838812d53a6049b7a53e5f5aef006a9b0b1b03445890543d5f65b5781542b7"
+    },
+    "inference/certificates/000025_615dfa96cb59_K100.json": {
+      "bytes": 17908,
+      "sha256": "5c4f75bf4aea2167fcb200b48f0bcd168f19c4b4aff9bc140f4db80fe8ec8616"
+    },
+    "inference/certificates/000026_9b77daa2e6aa_K100.json": {
+      "bytes": 611263,
+      "sha256": "d105e00d001336d685a39e1aa9f39c38522c7ce478954fe055bbcebce5697c9b"
+    },
+    "inference/certificates/000027_2a8402f7dda1_K100.json": {
+      "bytes": 23377,
+      "sha256": "2c186ee1df11d9b28708ef761a3fa460abb74183a726beea2a10c2980b56cd65"
+    },
+    "inference/certificates/000028_f8370a5e1ff2_K100.json": {
+      "bytes": 25051,
+      "sha256": "208fadbda8c225ec2c2cc83eb04e13e4dad35e586012f0e5b8a459a17eaf4e1f"
+    },
+    "inference/certificates/000029_8b2d6a2d4cbb_K100.json": {
+      "bytes": 16422,
+      "sha256": "86dc01aec45c44d067044e42a93a33ef86b94aa199599703380634f32c58a8a1"
+    },
+    "inference/certificates/000030_b35b267b360b_K100.json": {
+      "bytes": 28775,
+      "sha256": "e979476d99a59c910e4a7ce289319c0fc341965acb03f0788870f93c07858690"
+    },
+    "inference/certificates/000031_34cacef7bd48_K100.json": {
+      "bytes": 15835,
+      "sha256": "8b782ebabed35a38b368789bf5a26a9564cff24a1a9a4a37f61031dc3da42c1f"
+    },
+    "inference/evidence/000000_d458e3304271.npz": {
+      "bytes": 3307,
+      "sha256": "fcb56abafff7eab345812c54353e29f550d1c3ea4e9c50910632d803baaef64b"
+    },
+    "inference/evidence/000001_4d3384d1af31.npz": {
+      "bytes": 1848,
+      "sha256": "d52057d71198e9a1b51243b8d6f1a27d38066cd38fca1e1d3f3c1f00ed64279d"
+    },
+    "inference/evidence/000002_0d4f446ae4fe.npz": {
+      "bytes": 2584,
+      "sha256": "80b66ad012fb78ed5644ba0ecc15f168a8f3c4159ff5460ec9c4a316efaf0f99"
+    },
+    "inference/evidence/000003_259309e0ceb7.npz": {
+      "bytes": 3157,
+      "sha256": "25db994bf802eb7d9acc372d21b32dd03d1f633772ff530bc11bfab6e4731aa3"
+    },
+    "inference/evidence/000004_4673efd59284.npz": {
+      "bytes": 3676,
+      "sha256": "b61eeec7db335c1dc8e1d16348b446fbdcc77a848dbbc3c8fc87d7dcef57eab7"
+    },
+    "inference/evidence/000005_c3676b7c3b83.npz": {
+      "bytes": 2038,
+      "sha256": "6ecc04e3746ddf3851cf39ee5ddb7960401d391ed8a2b979cf952aff0b2f874b"
+    },
+    "inference/evidence/000006_6f59c2e11326.npz": {
+      "bytes": 4655,
+      "sha256": "ee65a8b194be13625c9f19ec89c42d8a98d9099f2d51acb51888dd6d3458f575"
+    },
+    "inference/evidence/000007_ab3d94341907.npz": {
+      "bytes": 2056,
+      "sha256": "d44d97aec681f4088595bf4dbe1ad5f10aacd71b89f1698bea6c4291bd5850c5"
+    },
+    "inference/evidence/000008_c3c81b575648.npz": {
+      "bytes": 5413,
+      "sha256": "3717fc811fca041395c15bd2f8c862d4ec97873ef496ead9dbd290cded8643bf"
+    },
+    "inference/evidence/000009_e24593a3cfd8.npz": {
+      "bytes": 2180,
+      "sha256": "5e648c3db49ac2cb0babefb76dc220952b111113fea35ca8ecccb230af17f4c9"
+    },
+    "inference/evidence/000010_75366b104126.npz": {
+      "bytes": 5449,
+      "sha256": "cdaacf5dfa186c4ada6901cb4315220b1a093bd4449c986bdb03b31b34519031"
+    },
+    "inference/evidence/000011_21849b577909.npz": {
+      "bytes": 2289,
+      "sha256": "c0b2ba59acfddc3b6e096ba90d3bc467ad1fc12811eddb69012a73a15c620587"
+    },
+    "inference/evidence/000012_9997b1db8653.npz": {
+      "bytes": 5656,
+      "sha256": "733c8b35b65b308e3b196af14a1f6c6e96ce27c6f4ab6167039bac4b499128e8"
+    },
+    "inference/evidence/000013_f4f04b737ff3.npz": {
+      "bytes": 2033,
+      "sha256": "849d6ec84bdc8d44487003934017d7166e2313edaaadb9a658e033dea3a64de3"
+    },
+    "inference/evidence/000014_7fc345d49135.npz": {
+      "bytes": 2776,
+      "sha256": "0b8f19bdb9259b18b0f529b0dbf7a2263ec73c6847aa5ca75e074cefe29d3096"
+    },
+    "inference/evidence/000015_4aed887b6c77.npz": {
+      "bytes": 1832,
+      "sha256": "c8decce9b9e16190962e45faf618b9935cd2f3f80e355c54e2ac0de11f799b4e"
+    },
+    "inference/evidence/000016_67be06cfd3ba.npz": {
+      "bytes": 4148,
+      "sha256": "0b870f2cb5527105d77c0979ab8df9166309af183b540bc55564ab426315dd76"
+    },
+    "inference/evidence/000017_53305d70b08c.npz": {
+      "bytes": 3140,
+      "sha256": "a1a240032bada555ce89b2b0ef2e74c4c4688cf5f52237d0ba46e6ea5b6c22aa"
+    },
+    "inference/evidence/000018_b8acf1542f35.npz": {
+      "bytes": 4523,
+      "sha256": "c3a45ec72847e482f393023944a881c9622728b587184b7ba931c3380900def3"
+    },
+    "inference/evidence/000019_7a2528f450c2.npz": {
+      "bytes": 2427,
+      "sha256": "12a736fc4079d78f6f8d79c8ef184a6f12431e94680f03c05da9a288cfcf41ac"
+    },
+    "inference/evidence/000020_7103e39b60e3.npz": {
+      "bytes": 3873,
+      "sha256": "86d24853aade853c6696dbbbb5aacc01ae6325d7db5a6461c1110686e3c707b9"
+    },
+    "inference/evidence/000021_fd2793c5559d.npz": {
+      "bytes": 1964,
+      "sha256": "2ddf1041e0ad8887bc113108111582ffda609b77f7a3ebaacff35746aea2ae27"
+    },
+    "inference/evidence/000022_ca2c3b8f3c23.npz": {
+      "bytes": 4387,
+      "sha256": "b4a6bf123702675636c496e4cae153b4bd03d50e8cc08d28d84141683666551f"
+    },
+    "inference/evidence/000023_df4530e9d64b.npz": {
+      "bytes": 3145,
+      "sha256": "19a130ded298b9e4b214635ef510da85d67d7ce08650b4f707e3ce43b6907747"
+    },
+    "inference/evidence/000024_01f1b29a8ca3.npz": {
+      "bytes": 5454,
+      "sha256": "fe8b1fd642bd415ab430a439b220d8275359b8a5aad174f03603e9dca543718e"
+    },
+    "inference/evidence/000025_615dfa96cb59.npz": {
+      "bytes": 2684,
+      "sha256": "ac1b05d895a8563d7c86336fae8492eb8066874bbf3347aa71b469c3ab4edd19"
+    },
+    "inference/evidence/000026_9b77daa2e6aa.npz": {
+      "bytes": 6651,
+      "sha256": "e8625e1249dcba90498bbfd980b97665c0f0957870983e6b890f12e4fc972442"
+    },
+    "inference/evidence/000027_2a8402f7dda1.npz": {
+      "bytes": 2954,
+      "sha256": "f5a24860cb92134f917402a247a10d66b87d068394a2ffac07de5dc1164e16f5"
+    },
+    "inference/evidence/000028_f8370a5e1ff2.npz": {
+      "bytes": 3120,
+      "sha256": "d4d27ba148aa06889e6b2c727c22dafe76e3ec922b81b97e1c45751ceb607d46"
+    },
+    "inference/evidence/000029_8b2d6a2d4cbb.npz": {
+      "bytes": 2486,
+      "sha256": "8b922d650e7a6f8df167967db0b36bc71ba529965f99b7c3af5e3bb522378ea8"
+    },
+    "inference/evidence/000030_b35b267b360b.npz": {
+      "bytes": 3313,
+      "sha256": "ad5ff69f02de678c2316d416f25d04531fd2478b4bb0993803f9dd38541acf3b"
+    },
+    "inference/evidence/000031_34cacef7bd48.npz": {
+      "bytes": 2499,
+      "sha256": "2a176b4f615d400cfc98e4c8c3767ef2816691713b68f10021e9ff3b805f4d28"
+    },
+    "inference/policies/dialdet_K100.json": {
+      "bytes": 15249,
+      "sha256": "b2fbb38b7cf99806f3b4eb5157a43e36b867b89fc0f4614100851fc4cd3e2a03"
+    },
+    "inference/policies/greedy_K100.json": {
+      "bytes": 15324,
+      "sha256": "8665bbc1e5bc009b369f42e5434eede119b780a530877ce6d4ee10645a28e92d"
+    },
+    "inference/policies/local_K100.json": {
+      "bytes": 15662,
+      "sha256": "f4507597fbda550cdf3d1545ff9da42f6ecbe610c48d2de2a766bb7b8e7eb082"
+    },
+    "inference/predictions.jsonl": {
+      "bytes": 207932,
+      "sha256": "3c595ab5b9aa96e72cbd32aa53dc90fbc613bae991ac1a03e28433f14f9b4d5a"
+    },
+    "training/TRAIN_COMMAND.json": {
+      "bytes": 2264,
+      "sha256": "942a6bc0d125ccf5a4bb8f01d3541c1a9faaa7e08b3405b6677cdf5e7e249774"
+    },
+    "training/best.pt": {
+      "bytes": 1920397,
+      "sha256": "0653a44e287809a46ff1ab1bea21071ddd7444e294a841cfe7d7f022b8357cbd"
+    },
+    "training/calibrated.pt": {
+      "bytes": 1916634,
+      "sha256": "c79f4b197e5c029b091a26b6ca1056a3ba1c77f739a52876fa5a2e11196dae21"
+    },
+    "training/history.json": {
+      "bytes": 12100,
+      "sha256": "60e84b8f2147ab8741c3867c06a42da3f3496501f4ca78b21d09ee3c0a4557f0"
+    },
+    "training/last.pt": {
+      "bytes": 5734965,
+      "sha256": "22632dfb7c3fa498522ec5b24e69896fc4a61bda03037d29770b1d3af1f17af4"
+    },
+    "training/populations.json": {
+      "bytes": 9979,
+      "sha256": "0ec534b8dc0090f4716c48425a7cfab886b71a22eebccbaa040ae87b0029c25a"
+    },
+    "training/training_config.json": {
+      "bytes": 837,
+      "sha256": "c1e214d08ba100d7675b56e95d642a49c666241603772e6bd5b14a605da90867"
+    },
+    "training/training_summary.json": {
+      "bytes": 1853,
+      "sha256": "93eca8e97b91cffb9a499fd0f3046b692603de5f79c9a1ede89c51900e67f736"
+    },
+    "tuning/DECODER_TUNING.json": {
+      "bytes": 4209,
+      "sha256": "f1bd742a1d139de00d5d3f40be1473a34893b3a9a1a787c0f0279df84135e8e7"
+    }
+  },
+  "command": "pipeline",
+  "completed_utc": "2026-12-11T15:45:21.810062+00:00",
+  "implementation_version": "1.0.0",
+  "inputs": {
+    "config": {
+      "bytes": 978,
+      "path": "/SYNTHETIC/Dial-Det/configs/ablations/no_transitivity.json",
+      "sha256": "fd1d52e56e5070b84f4395cdfa9ea7a2c1d7deb24d1b7a976ecea99ee733b332"
+    },
+    "manifest": {
+      "bytes": 295220,
+      "path": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/crowdhuman_r50_fpn_focal/manifest.json",
+      "sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00"
+    }
+  },
+  "provenance_status": "generated_by_local_run",
+  "run_sha256": "8d89385c55bde2bd8db1c4126fcccccf103ea084d814b1c624ac8b71f83b8de4",
+  "runtime": {
+    "machine": "x86_64",
+    "packages": {
+      "numpy": "2.5.3",
+      "scipy": "1.18.1",
+      "torch": "2.15.0+cpu"
+    },
+    "python": "3.13.18",
+    "system": "Linux"
+  },
+  "schema": "dialdet-run-v1",
+  "scope": "Recorded file integrity and execution identity; benchmark reproduction requires matching data, protocol and evidence.",
+  "source": {
+    "files": {
+      "SOURCE_PROVENANCE.json": "7529f87383869b2ec896fdc6736834a5c86b183afdc598d538ba859252b1bac0",
+      "configs/paper_defaults.json": "159dcc1976a739d710d04d94e3e906e67bc72dc30a9e1d36f86c697348f5ebc8",
+      "dialdet/__init__.py": "d1e2c51616d12fd5b0c4a815286436e06e4dbe5659ed2271df212e73ffc9b86b",
+      "dialdet/__main__.py": "76cf1003197a64d9124e56b2f0a189d50cb2717130f6746d9375b1a28aacff48",
+      "dialdet/artifacts.py": "55c55f0436aea966045c6f72328c86d9ca14bd891b266cc2bfe7fc29cb8a8c04",
+      "dialdet/audit_bound.py": "e97588347df5ff4a2295e3e498c9b04fa13bb499c175c2f4397b16bd191a3db6",
+      "dialdet/baselines.py": "b67ecf42c760ecdb7e6361c3e69fc7203b861f7157ca1eb65a22d7237f7ba6d8",
+      "dialdet/candidate_export.py": "752a0b0139448c35d0d415e7b934403a0bbf265496f524d167e9708f5d4b0651",
+      "dialdet/certificate.py": "6540ac8d18a10c51e579a6f43f572691f1785904efd2e9e8ad4056e693846441",
+      "dialdet/cli.py": "019ced4315e9a475ca13421b238f4548a2aa2b6dcf0f6e3bfecfa4e18a15c736",
+      "dialdet/comparison.py": "700de3d0282e97e11f2538ff486b4bd5862550082a0001f0e7f35a02fd686195",
+      "dialdet/crossfit.py": "f1f53e59ee76842d08555d2f2f1f2e0f0b553d073be4d1e846c5eabeb60a401d",
+      "dialdet/crowdhuman.py": "d9d0c71d6ec10c0471df36d4c42ff4acad0b273b28d822e22d349b2c437d1654",
+      "dialdet/data.py": "9cfc7cbac34d07b926ecb04359b80d90ab89ee3d8bd17a38fd3cf8bb414ddd86",
+      "dialdet/data_roles.py": "e8ed93fdfc255fb7962774046a7bfc31c050d041c4251b4a6ccbc66e853975fa",
+      "dialdet/decoders.py": "8920e2f9c48cee9dbbcd748101a403f8f00eb20c54af1c69018d703a12e0aae6",
+      "dialdet/demo.py": "7cb0a7687ffd1fb50bf03a123330b567569b35371827d9c1be330452a1ed5460",
+      "dialdet/detection_datasets.py": "d1ac717865e5758432878a09f2949a852ccf868371ed66e280574ee2acffa636",
+      "dialdet/detector_adapters.py": "2919213d3bcc9d86b44971e003772d113d28134b2dc41c963e0f075bbef9f509",
+      "dialdet/detector_training.py": "fff17724254f34532aca1be21d85d07487b4ca67d622ca3121907e212b515baf",
+      "dialdet/development.py": "05377960734c20a0bd58e00beda94061ea07b57cc8412af22c5703e2263ae27d",
+      "dialdet/diagnostics.py": "0f0d56dc37831ef230db2ba0b48d65ee66ce535cec1711077683885bb81494d7",
+      "dialdet/evaluation_core.py": "e55b74252c3f3ffaf8884924a581c941e610e4142f782e1392393a09f1499bd7",
+      "dialdet/evidence.py": "742a5b7dfad5751cbabad14f334066f60237eae7485404c225ee084720978fa0",
+      "dialdet/exporter.py": "e5cb1a5e79fd3987ec911b6469d540bef99a7cb8e344768fb21083c6ca174399",
+      "dialdet/learned_decoders.py": "12211b9eaf88153b3cd021f9522d0befa482dc82b50ed885e402b7300067ffee",
+      "dialdet/mechanisms.py": "d761b6a677a715f12a9a52b31440cccadfa60f2888be7012068e355b631cd07d",
+      "dialdet/metrics.py": "e6ec6dd8d104b3f68e8596ad8cba4122c3d4460b20fd16da5ea3640b4c97f023",
+      "dialdet/native.py": "0c1c374845eddac35d3961f052d81e28ed6e85113c0410a03ab3668cd424b7a2",
+      "dialdet/objective.py": "cb084c66e4048a1ca3146b6412b6e119b01717ba425658f55537d272265ef4be",
+      "dialdet/provenance.py": "1f247eee51b9cf7ec768bd2a456e1e7b6a88f14805e3c027e2abb153c182fcc8",
+      "dialdet/results.py": "dce5c930c66b43aa13ceff8226a7ba72860e1a304b817c1ed12b6c072907ed40",
+      "dialdet/risk.py": "da472202338d3905e115d9cd41794e7f0354999a5922bad4f95688de6ddb7408",
+      "dialdet/risk_runtime.py": "417a59d9e242bcb429b762cf74231941cdddf714afc00fb5013cf388c965e31a",
+      "dialdet/solver.py": "3435c82b8e0eb91fd8333574c58a1861fff9139faa727f9ba939846796151f95",
+      "dialdet/statistical_workflow.py": "50aaeea715c3fcc62988366725b7b6ef88c2423a928138a7ca4ec733da0e9172",
+      "dialdet/statistics.py": "f6ccd184b6c6e3f02e64e8eded0c212b6c79e8823920a64c7a28bd00e6eb01ae",
+      "dialdet/study.py": "8ff58cfada61d0886f8a16170b1b51ced007650f053947dd271e91a399e0edd6",
+      "dialdet/tables.py": "4d9acffca4edcb3c401ecc392b9f37befe1acf8302a91f604b33ded3035b37fa",
+      "dialdet/training.py": "f36fa3d0bd1b90b231a4dd8ed9d11b749d18afab4a172334a74c3d8f0c8ad086",
+      "run_dialdet_arrhenius.py": "63daffdc844e4c4ae470d1717f0072280ab4d77fa2dae82d265256c3425091af"
+    },
+    "sha256": "2b83fba47190b380aad6d138e414862699977d2f5653966e8b2c22539903fa01"
+  },
+  "synthetic": true
+}

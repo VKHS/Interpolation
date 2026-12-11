@@ -1,0 +1,429 @@
+{
+  "decoder_models": null,
+  "evaluation": {
+    "dataset": "crowdhuman",
+    "high_pressure": {
+      "definition": "top_quintile_by_full_pool_attainable_H",
+      "fraction": 0.2,
+      "image_ids": [
+        "SYNTHETIC:crowdhuman_focal:audit:0006",
+        "SYNTHETIC:crowdhuman_focal:audit:0008",
+        "SYNTHETIC:crowdhuman_focal:audit:0026",
+        "SYNTHETIC:crowdhuman_focal:audit:0010",
+        "SYNTHETIC:crowdhuman_focal:audit:0024",
+        "SYNTHETIC:crowdhuman_focal:audit:0012",
+        "SYNTHETIC:crowdhuman_focal:audit:0016"
+      ],
+      "population_size": 32,
+      "results": {
+        "dialdet_K100": {
+          "ap": null,
+          "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+          "attainable_under_budget": 81,
+          "capacity_binding_share": 0.0,
+          "full_report_share": 0.0,
+          "matched": 79,
+          "mean_image_shortfall": 0.022893772893772892,
+          "mean_image_waste": 0.07142857142857142,
+          "n_images": 7,
+          "pooled_shortfall": 0.024691358024691357,
+          "status_counts": {
+            "rounded_optimum": 4,
+            "uncertified": 3
+          }
+        },
+        "greedy_K100": {
+          "ap": null,
+          "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+          "attainable_under_budget": 81,
+          "capacity_binding_share": 0.0,
+          "full_report_share": 0.0,
+          "matched": 78,
+          "mean_image_shortfall": 0.03388278388278388,
+          "mean_image_waste": 0.07285714285714286,
+          "n_images": 7,
+          "pooled_shortfall": 0.037037037037037035,
+          "status_counts": {
+            "greedy_baseline": 7
+          }
+        },
+        "local_K100": {
+          "ap": null,
+          "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+          "attainable_under_budget": 81,
+          "capacity_binding_share": 0.0,
+          "full_report_share": 0.0,
+          "matched": 79,
+          "mean_image_shortfall": 0.02686202686202686,
+          "mean_image_waste": 0.06,
+          "n_images": 7,
+          "pooled_shortfall": 0.024691358024691357,
+          "status_counts": {
+            "local_baseline": 7
+          }
+        }
+      },
+      "selection_uses_labels": true,
+      "subset_size": 7,
+      "tie_break": "descending H, ascending string image_id; ceil(n*fraction)",
+      "use": "retrospective audit only; never inference routing"
+    },
+    "is_synthetic": true,
+    "matching_iou": 0.5,
+    "note": "Pooled shortfall and mean image shortfall have different denominators. No manuscript results are filled in.",
+    "policy_binding": "verified",
+    "prediction_sha256": "9e10b7f9ee7eb9c19b778a25c35a967358cc7f0c4a9d1e0c87503a5b76569481",
+    "results": {
+      "dialdet_K100": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 209,
+        "capacity_binding_share": 0.0,
+        "crowdhuman_benchmark_status": "Predictions exported; AP50/MR require --crowdhuman-annotations and --crowdhuman-evaluator",
+        "crowdhuman_predictions": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/evaluation/crowdhuman_predictions/dialdet_K100.odgt",
+        "full_report_share": 0.0,
+        "matched": 205,
+        "matching_bound_mean": 4.46875,
+        "matching_bound_nonvacuous_share": 0.59375,
+        "mean_image_shortfall": 0.014730235042735042,
+        "mean_image_waste": 0.035625000000000004,
+        "n_images": 32,
+        "pooled_shortfall": 0.019138755980861243,
+        "status_counts": {
+          "rounded_optimum": 27,
+          "uncertified": 5
+        }
+      },
+      "greedy_K100": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 209,
+        "capacity_binding_share": 0.0,
+        "crowdhuman_benchmark_status": "Predictions exported; AP50/MR require --crowdhuman-annotations and --crowdhuman-evaluator",
+        "crowdhuman_predictions": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/evaluation/crowdhuman_predictions/greedy_K100.odgt",
+        "full_report_share": 0.0,
+        "matched": 204,
+        "mean_image_shortfall": 0.017134081196581198,
+        "mean_image_waste": 0.0359375,
+        "n_images": 32,
+        "pooled_shortfall": 0.023923444976076555,
+        "status_counts": {
+          "greedy_baseline": 32
+        }
+      },
+      "local_K100": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 209,
+        "capacity_binding_share": 0.0,
+        "crowdhuman_benchmark_status": "Predictions exported; AP50/MR require --crowdhuman-annotations and --crowdhuman-evaluator",
+        "crowdhuman_predictions": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/evaluation/crowdhuman_predictions/local_K100.odgt",
+        "full_report_share": 0.0,
+        "matched": 207,
+        "mean_image_shortfall": 0.005876068376068376,
+        "mean_image_waste": 0.04125,
+        "n_images": 32,
+        "pooled_shortfall": 0.009569377990430622,
+        "status_counts": {
+          "local_baseline": 32
+        }
+      }
+    },
+    "track": "membership"
+  },
+  "inference": {
+    "budgets": [
+      100
+    ],
+    "checkpoint_sha256": "257dd8d9a79977507332f57da0adec65b1e3cb36d9b845bfed19fefc6e716dba",
+    "dataset": "crowdhuman",
+    "decoder_configuration_sources": {
+      "local": "development_tuned"
+    },
+    "decoder_configurations": {
+      "local": {
+        "threshold": 0.575
+      }
+    },
+    "decoder_models_sha256": null,
+    "decoder_tuning_sha256": "16e6d7c85f2e5781470bc62c21adc18db267bea86ce482417777da923c426484",
+    "images": 32,
+    "is_synthetic": true,
+    "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+    "methods": [
+      "dialdet",
+      "local",
+      "greedy"
+    ],
+    "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/inference",
+    "policies": [
+      "policies/dialdet_K100.json",
+      "policies/local_K100.json",
+      "policies/greedy_K100.json"
+    ],
+    "policy_schema": "dialdet-complete-policy-v1",
+    "precision": "fp32",
+    "predictions": 96,
+    "quality_mode": "iou50",
+    "role": "audit",
+    "scores": "native detector scores preserved; own_scores hold each method's output scores",
+    "solver": {
+      "beam_width": 64,
+      "cert_fraction": 0.015,
+      "eta": 0.2,
+      "exact_limit": 12,
+      "fallback_threshold": 0.575,
+      "lam": 1.25,
+      "lp_time_limit": null,
+      "max_cliques": 2048,
+      "max_cut_rounds": 3,
+      "p": 2.0,
+      "rho": 0.08,
+      "split_limit": 256,
+      "theta": 0.05
+    },
+    "temperature": 1.6192135008769033,
+    "unit_mass": false
+  },
+  "is_synthetic": true,
+  "risk_certificate": "not_requested_or_not_eligible",
+  "training": {
+    "best_checkpoint": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/training/best.pt",
+    "best_dev_loss": 0.44377260841429234,
+    "checkpoint": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/training/calibrated.pt",
+    "epochs_completed": 30,
+    "is_synthetic": true,
+    "last_checkpoint": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed2/run/training/last.pt",
+    "measured_scope": "evidence training/development losses only; no benchmark AP or risk certificate",
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "selected_epoch": 12,
+    "temperature_fit": {
+      "edges": 888,
+      "loss_after": 0.3400639233585257,
+      "loss_before": 0.37301310649916547,
+      "normalization": "all eligible unordered support edges, weight one",
+      "population": "development",
+      "status": "FITTED",
+      "temperature": 1.6192135008769033,
+      "temperature_bounds": [
+        0.05,
+        20.0
+      ]
+    },
+    "training_config": {
+      "assignment_iou": 0.5,
+      "beta": 0.1,
+      "detector_training": "not performed; frozen candidate exports required",
+      "epoch_selection": "minimum development full evidence loss",
+      "epochs": 30,
+      "gamma": 0.0,
+      "gradient_clip": 5.0,
+      "image_batch_size": 1,
+      "learning_rate": 0.0003,
+      "p": 2.0,
+      "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+      "quality_mode": "iou50",
+      "risk_certification": "not performed by evidence training",
+      "seed": 2,
+      "weight_decay": 0.0001
+    }
+  },
+  "tuning": {
+    "annotations_sha256": null,
+    "budget": 100,
+    "checkpoint_sha256": "257dd8d9a79977507332f57da0adec65b1e3cb36d9b845bfed19fefc6e716dba",
+    "configurations_per_decoder": {
+      "local": 24
+    },
+    "decoder_models_sha256": null,
+    "decoders": {
+      "local": {
+        "best": {
+          "threshold": 0.575
+        },
+        "best_index": 11,
+        "best_score": 94.53439472053613,
+        "grid": [
+          {
+            "config": {
+              "threshold": 0.3
+            },
+            "score": 88.31301186554177
+          },
+          {
+            "config": {
+              "threshold": 0.325
+            },
+            "score": 89.4765438588113
+          },
+          {
+            "config": {
+              "threshold": 0.35
+            },
+            "score": 90.56721389322877
+          },
+          {
+            "config": {
+              "threshold": 0.375
+            },
+            "score": 91.76105702476936
+          },
+          {
+            "config": {
+              "threshold": 0.4
+            },
+            "score": 92.8138261205826
+          },
+          {
+            "config": {
+              "threshold": 0.425
+            },
+            "score": 92.74515652071325
+          },
+          {
+            "config": {
+              "threshold": 0.45
+            },
+            "score": 92.68370293112183
+          },
+          {
+            "config": {
+              "threshold": 0.475
+            },
+            "score": 93.75444084238895
+          },
+          {
+            "config": {
+              "threshold": 0.5
+            },
+            "score": 94.15609071208841
+          },
+          {
+            "config": {
+              "threshold": 0.525
+            },
+            "score": 94.12780758775328
+          },
+          {
+            "config": {
+              "threshold": 0.55
+            },
+            "score": 93.96113841027815
+          },
+          {
+            "config": {
+              "threshold": 0.575
+            },
+            "score": 94.53439472053613
+          },
+          {
+            "config": {
+              "threshold": 0.6000000000000001
+            },
+            "score": 94.51275412014665
+          },
+          {
+            "config": {
+              "threshold": 0.625
+            },
+            "score": 93.93702814417195
+          },
+          {
+            "config": {
+              "threshold": 0.65
+            },
+            "score": 93.96887685529806
+          },
+          {
+            "config": {
+              "threshold": 0.675
+            },
+            "score": 92.92454198863481
+          },
+          {
+            "config": {
+              "threshold": 0.7
+            },
+            "score": 92.6345707402412
+          },
+          {
+            "config": {
+              "threshold": 0.7250000000000001
+            },
+            "score": 93.14393856496179
+          },
+          {
+            "config": {
+              "threshold": 0.75
+            },
+            "score": 92.19241408923808
+          },
+          {
+            "config": {
+              "threshold": 0.775
+            },
+            "score": 91.81032968269804
+          },
+          {
+            "config": {
+              "threshold": 0.8
+            },
+            "score": 91.77284202575454
+          },
+          {
+            "config": {
+              "threshold": 0.825
+            },
+            "score": 91.48933485281522
+          },
+          {
+            "config": {
+              "threshold": 0.8500000000000001
+            },
+            "score": 89.13088309545435
+          },
+          {
+            "config": {
+              "threshold": 0.875
+            },
+            "score": 88.89162716717945
+          }
+        ],
+        "label": "Local rule L"
+      }
+    },
+    "development_image_ids": [
+      "SYNTHETIC:crowdhuman_focal:dev:0000",
+      "SYNTHETIC:crowdhuman_focal:dev:0001",
+      "SYNTHETIC:crowdhuman_focal:dev:0002",
+      "SYNTHETIC:crowdhuman_focal:dev:0003",
+      "SYNTHETIC:crowdhuman_focal:dev:0004",
+      "SYNTHETIC:crowdhuman_focal:dev:0005",
+      "SYNTHETIC:crowdhuman_focal:dev:0006",
+      "SYNTHETIC:crowdhuman_focal:dev:0007",
+      "SYNTHETIC:crowdhuman_focal:dev:0008",
+      "SYNTHETIC:crowdhuman_focal:dev:0009",
+      "SYNTHETIC:crowdhuman_focal:dev:0010",
+      "SYNTHETIC:crowdhuman_focal:dev:0011"
+    ],
+    "is_synthetic": true,
+    "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+    "metric": "in_process_crowdhuman_AP50",
+    "quality_mode": "iou50",
+    "schema": "dialdet-decoder-tuning-v1"
+  }
+}

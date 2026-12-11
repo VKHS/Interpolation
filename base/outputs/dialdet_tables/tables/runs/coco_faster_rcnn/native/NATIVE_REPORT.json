@@ -1,0 +1,63 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 34,
+    "mean": 17.041666666666668,
+    "p99": 34.0
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": 6.3377,
+      "measured": 12.3377,
+      "reference": 6.0,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "coco_faster_rcnn",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/coco_faster_rcnn/seed1/union/manifest.json",
+  "manifest_sha256": "a1b3c2faeebe9872898327044d01e89092853040d04435b843da88c16645ef53",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 150,
+        "matched": 135,
+        "n_images": 24,
+        "pooled_shortfall": 0.1
+      },
+      "shortfall_people": 15,
+      "shortfall_percent": 10.0
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 154,
+        "matched": 135,
+        "n_images": 24,
+        "pooled_shortfall": 0.12337662337662338
+      },
+      "shortfall_people": 19,
+      "shortfall_percent": 12.337662337662337
+    }
+  },
+  "native_decoders": [
+    {
+      "class_aware": true,
+      "iou": 0.5,
+      "max_detections": 100,
+      "type": "nms"
+    }
+  ],
+  "predictions_sha256": "8a8fa273f525855c1dea09a8ae56903fc1db42647bbcd7a2c096bf8ba663165a",
+  "reference": {
+    "metric": "AP",
+    "setting": "COCO Faster R-CNN",
+    "source": "Table 1, column Native, K = 100",
+    "value": 40.05
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

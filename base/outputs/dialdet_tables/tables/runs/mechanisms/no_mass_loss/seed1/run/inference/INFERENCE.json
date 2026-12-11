@@ -1,0 +1,54 @@
+{
+  "budgets": [
+    100
+  ],
+  "checkpoint_sha256": "f4702cab2cdaac922dffe4cdbf0d328d52b7f4549d0a161a3459528e26d453d0",
+  "dataset": "crowdhuman",
+  "decoder_configuration_sources": {
+    "local": "development_tuned"
+  },
+  "decoder_configurations": {
+    "local": {
+      "threshold": 0.575
+    }
+  },
+  "decoder_models_sha256": null,
+  "decoder_tuning_sha256": "0bf2ed71981cc75673f51b5f3637f2f52fadfd2c8ad2e3f16a29234e45d4126b",
+  "images": 32,
+  "is_synthetic": true,
+  "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+  "methods": [
+    "dialdet",
+    "local",
+    "greedy"
+  ],
+  "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_mass_loss/seed1/run/inference",
+  "policies": [
+    "policies/dialdet_K100.json",
+    "policies/local_K100.json",
+    "policies/greedy_K100.json"
+  ],
+  "policy_schema": "dialdet-complete-policy-v1",
+  "precision": "fp32",
+  "predictions": 96,
+  "quality_mode": "iou50",
+  "role": "audit",
+  "scores": "native detector scores preserved; own_scores hold each method's output scores",
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.575,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "temperature": 1.445570379326327,
+  "unit_mass": false
+}

@@ -1,0 +1,95 @@
+{
+  "dataset": "crowdhuman",
+  "high_pressure": {
+    "definition": "top_quintile_by_full_pool_attainable_H",
+    "fraction": 0.2,
+    "image_ids": [
+      "SYNTHETIC:crowdhuman_8k:audit:0024",
+      "SYNTHETIC:crowdhuman_8k:audit:0018",
+      "SYNTHETIC:crowdhuman_8k:audit:0008",
+      "SYNTHETIC:crowdhuman_8k:audit:0010",
+      "SYNTHETIC:crowdhuman_8k:audit:0012",
+      "SYNTHETIC:crowdhuman_8k:audit:0022",
+      "SYNTHETIC:crowdhuman_8k:audit:0026"
+    ],
+    "population_size": 32,
+    "results": {
+      "native_K10": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 70,
+        "capacity_binding_share": 1.0,
+        "full_report_share": 0.7142857142857143,
+        "matched": 45,
+        "mean_image_shortfall": 0.35714285714285715,
+        "mean_image_waste": 0.31428571428571433,
+        "n_images": 7,
+        "pooled_shortfall": 0.35714285714285715,
+        "status_counts": {
+          "native_decoder": 7
+        }
+      },
+      "native_K100": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 82,
+        "capacity_binding_share": 0.0,
+        "full_report_share": 0.0,
+        "matched": 45,
+        "mean_image_shortfall": 0.45649350649350645,
+        "mean_image_waste": 0.03142857142857143,
+        "n_images": 7,
+        "pooled_shortfall": 0.45121951219512196,
+        "status_counts": {
+          "native_decoder": 7
+        }
+      }
+    },
+    "selection_uses_labels": true,
+    "subset_size": 7,
+    "tie_break": "descending H, ascending string image_id; ceil(n*fraction)",
+    "use": "retrospective audit only; never inference routing"
+  },
+  "is_synthetic": true,
+  "matching_iou": 0.5,
+  "note": "Pooled shortfall and mean image shortfall have different denominators. No manuscript results are filled in.",
+  "policy_binding": "legacy_numerical_only",
+  "prediction_sha256": "55278123ff5d460d6a42d7063683ea33e3f356c6f9150b4f2d8fb7476b6521c6",
+  "results": {
+    "native_K10": {
+      "ap": null,
+      "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+      "attainable_under_budget": 218,
+      "capacity_binding_share": 0.21875,
+      "crowdhuman_benchmark_status": "Predictions exported; AP50/MR require --crowdhuman-annotations and --crowdhuman-evaluator",
+      "crowdhuman_predictions": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/crowdhuman_r50_fpn_8k/native/evaluation/crowdhuman_predictions/native_K10.odgt",
+      "full_report_share": 0.28125,
+      "matched": 171,
+      "mean_image_shortfall": 0.17155257936507937,
+      "mean_image_waste": 0.284375,
+      "n_images": 32,
+      "pooled_shortfall": 0.21559633027522937,
+      "status_counts": {
+        "native_decoder": 32
+      }
+    },
+    "native_K100": {
+      "ap": null,
+      "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+      "attainable_under_budget": 230,
+      "capacity_binding_share": 0.0,
+      "crowdhuman_benchmark_status": "Predictions exported; AP50/MR require --crowdhuman-annotations and --crowdhuman-evaluator",
+      "crowdhuman_predictions": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/crowdhuman_r50_fpn_8k/native/evaluation/crowdhuman_predictions/native_K100.odgt",
+      "full_report_share": 0.0,
+      "matched": 171,
+      "mean_image_shortfall": 0.1932855339105339,
+      "mean_image_waste": 0.03,
+      "n_images": 32,
+      "pooled_shortfall": 0.2565217391304348,
+      "status_counts": {
+        "native_decoder": 32
+      }
+    }
+  },
+  "track": "membership"
+}

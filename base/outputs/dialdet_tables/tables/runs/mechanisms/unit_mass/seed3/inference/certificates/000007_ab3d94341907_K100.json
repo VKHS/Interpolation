@@ -1,0 +1,570 @@
+{
+  "arithmetic": "nearest-even binary64 coefficients; exact integer lower and DP; exact dyadic dual residual, ceil to grid",
+  "bound_scope": "supplied rounded coefficients; evidence/calibration/labels are not certified by this record",
+  "budget": 7,
+  "candidate_export_hash": "ab3d94341907cf31b1b81f026d53312d562cb28c513ce7dbd1646ced94265914",
+  "candidate_ids": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+  ],
+  "coefficient_cut_pairs": [],
+  "components": [
+    {
+      "lower": [
+        {
+          "selected_local": [],
+          "value_grid": 0
+        },
+        {
+          "selected_local": [
+            1
+          ],
+          "value_grid": 1110423738
+        },
+        {
+          "selected_local": [
+            0,
+            2
+          ],
+          "value_grid": 1110712221
+        },
+        {
+          "selected_local": [
+            0,
+            1,
+            2
+          ],
+          "value_grid": 34119244
+        }
+      ],
+      "members": [
+        0,
+        1,
+        4
+      ],
+      "method": "enumeration",
+      "upper": [
+        {
+          "kind": "enumeration",
+          "value_grid": 0
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": 1110423738
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": 1110712221
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": 34119244
+        }
+      ]
+    },
+    {
+      "lower": [
+        {
+          "selected_local": [],
+          "value_grid": 0
+        },
+        {
+          "selected_local": [
+            0
+          ],
+          "value_grid": 1034311080
+        }
+      ],
+      "members": [
+        2
+      ],
+      "method": "enumeration",
+      "upper": [
+        {
+          "kind": "enumeration",
+          "value_grid": 0
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": 1034311080
+        }
+      ]
+    },
+    {
+      "lower": [
+        {
+          "selected_local": [],
+          "value_grid": 0
+        },
+        {
+          "selected_local": [
+            0
+          ],
+          "value_grid": 212159232
+        }
+      ],
+      "members": [
+        3
+      ],
+      "method": "enumeration",
+      "upper": [
+        {
+          "kind": "enumeration",
+          "value_grid": 0
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": 212159232
+        }
+      ]
+    },
+    {
+      "lower": [
+        {
+          "selected_local": [],
+          "value_grid": 0
+        },
+        {
+          "selected_local": [
+            0
+          ],
+          "value_grid": -83797711
+        }
+      ],
+      "members": [
+        5
+      ],
+      "method": "enumeration",
+      "upper": [
+        {
+          "kind": "enumeration",
+          "value_grid": 0
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": -83797711
+        }
+      ]
+    },
+    {
+      "lower": [
+        {
+          "selected_local": [],
+          "value_grid": 0
+        },
+        {
+          "selected_local": [
+            0
+          ],
+          "value_grid": -85814369
+        }
+      ],
+      "members": [
+        6
+      ],
+      "method": "enumeration",
+      "upper": [
+        {
+          "kind": "enumeration",
+          "value_grid": 0
+        },
+        {
+          "kind": "enumeration",
+          "value_grid": -85814369
+        }
+      ]
+    }
+  ],
+  "configuration": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.05,
+    "exact_limit": 12,
+    "fallback_threshold": 0.5,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "configuration_hash": "2c7b2336b619a7fe392404f8b2d2dbf9b018223c55bbcc6f56459d4343211438",
+  "epsilon_twice_grid_units": 35,
+  "gap_grid_units": 35,
+  "image_id": "SYNTHETIC:crowdhuman_focal:audit:0007",
+  "instance": {
+    "a": [
+      975011438,
+      974869614,
+      980967726,
+      197965966,
+      974152046,
+      -83897789,
+      -85818416
+    ],
+    "b": [
+      [
+        0,
+        0,
+        53045539
+      ],
+      [
+        0,
+        1,
+        42289504
+      ],
+      [
+        0,
+        4,
+        39503555
+      ],
+      [
+        1,
+        0,
+        42283850
+      ],
+      [
+        1,
+        1,
+        53038448
+      ],
+      [
+        1,
+        4,
+        40231826
+      ],
+      [
+        2,
+        2,
+        53343354
+      ],
+      [
+        3,
+        3,
+        14193266
+      ],
+      [
+        4,
+        0,
+        39471555
+      ],
+      [
+        4,
+        1,
+        40204611
+      ],
+      [
+        4,
+        4,
+        53002570
+      ],
+      [
+        5,
+        5,
+        100078
+      ],
+      [
+        6,
+        6,
+        4047
+      ]
+    ],
+    "c": [
+      [
+        0,
+        1,
+        1057096257
+      ],
+      [
+        0,
+        4,
+        986788876
+      ],
+      [
+        1,
+        4,
+        1005115278
+      ]
+    ],
+    "grid_bits": 30,
+    "n": 7
+  },
+  "instance_hash": "2383bba22f0b3bf06cc1f04b624fc42114dd57a94ccdf2d23f3210164e9e6076",
+  "lower_dp": {
+    "budget_used": 4,
+    "choices": [
+      [
+        0,
+        1,
+        2,
+        3,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        1,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ]
+    ],
+    "sizes": [
+      2,
+      1,
+      1,
+      0,
+      0
+    ],
+    "tables": [
+      [
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        1110712221,
+        34119244,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2145023301,
+        1068430324,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        1280589556,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        2273384822,
+        1196791845,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        2273384822,
+        2187570453,
+        1110977476
+      ]
+    ],
+    "value": 2357182533
+  },
+  "lower_grid": 2357182533,
+  "mass_origin": "external_fixed_mass",
+  "requested_budget": 100,
+  "schema": "dialdet-grid-certificate-v1",
+  "selected": [
+    0,
+    2,
+    3,
+    4
+  ],
+  "split_correction_grid": 0,
+  "split_incumbent": [
+    0,
+    2,
+    3,
+    4
+  ],
+  "split_rule": "strong-first Kruskal with size-constrained unions",
+  "status": "rounded_optimum",
+  "upper_dp": {
+    "budget_used": 4,
+    "choices": [
+      [
+        0,
+        1,
+        2,
+        3,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        1,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        null,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        null
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1
+      ]
+    ],
+    "sizes": [
+      2,
+      1,
+      1,
+      0,
+      0
+    ],
+    "tables": [
+      [
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        1110712221,
+        34119244,
+        null,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2145023301,
+        1068430324,
+        null,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        1280589556,
+        null,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        2273384822,
+        1196791845,
+        null
+      ],
+      [
+        0,
+        1110423738,
+        2144734818,
+        2356894050,
+        2357182533,
+        2273384822,
+        2187570453,
+        1110977476
+      ]
+    ],
+    "value": 2357182533
+  },
+  "upper_grid": 2357182533
+}

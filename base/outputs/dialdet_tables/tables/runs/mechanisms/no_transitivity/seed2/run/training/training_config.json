@@ -1,0 +1,32 @@
+{
+  "assignment_iou": 0.5,
+  "beta": 0.1,
+  "detector_training": "not performed; frozen candidate exports required",
+  "epoch_selection": "minimum development full evidence loss",
+  "epochs": 30,
+  "gamma": 0.0,
+  "gradient_clip": 5.0,
+  "image_batch_size": 1,
+  "learning_rate": 0.0003,
+  "model": {
+    "appearance_dim": 128,
+    "class_embedding_dim": 16,
+    "distance_gate": 2.0,
+    "feature_dim": 16,
+    "heads": 4,
+    "hidden_dim": 160,
+    "layers": 2,
+    "num_classes": 2,
+    "overlap_threshold": 0.25,
+    "rescue_k": 4,
+    "rescue_same_class": true,
+    "use_appearance": true,
+    "use_rescue": true
+  },
+  "p": 2.0,
+  "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+  "quality_mode": "iou50",
+  "risk_certification": "not performed by evidence training",
+  "seed": 2,
+  "weight_decay": 0.0001
+}
