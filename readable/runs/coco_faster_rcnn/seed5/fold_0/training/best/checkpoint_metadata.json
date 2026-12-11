@@ -1,0 +1,94 @@
+{
+  "all_tensors": 50,
+  "bytes": 1918797,
+  "content": {
+    "best_dev_loss": 0.5186238785584768,
+    "cuda_rng_state": [],
+    "epoch": 9,
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 91,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "populations": {
+      "dev": {
+        "count": 3,
+        "records": [
+          {
+            "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0021",
+            "sha256": "3a717eab66205043cfdcd45c4403d8910b8cd57f33b13ad3e90077db3aa0e591"
+          },
+          {
+            "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0022",
+            "sha256": "8d76e167a1dffc9da792dce50ea0e4fd0f381b214f515e36b6e84c7bf7ce4c89"
+          },
+          {
+            "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0023",
+            "sha256": "a7eebcb121bb78b5fc7d62a1f0934c93c852d55676209d4ef2829ed938712980"
+          }
+        ],
+        "role": "dev",
+        "sha256": "a4e2b1f7d78cc7124d698a387f598d3a10b46646221342b82c1cf52569dbc206"
+      },
+      "train": {
+        "count": 9,
+        "records": {
+          "list_of": 9,
+          "sha256_of_json": "da296b0235327d0fe9e7bf8a66016823683801d205f16e67b5a67b1aea2756cc"
+        },
+        "role": "train",
+        "sha256": "61532ebea17cc30f3e1fbc7435fffccca3314eb77c4f98c36446ac6ac2b49dec"
+      }
+    },
+    "schema": "dialdet-evidence-v1",
+    "temperature": 1.0,
+    "training_config": {
+      "assignment_iou": 0.5,
+      "beta": 0.1,
+      "detector_training": "not performed; frozen candidate exports required",
+      "epoch_selection": "minimum development full evidence loss",
+      "epochs": 30,
+      "gamma": 0.05,
+      "gradient_clip": 5.0,
+      "image_batch_size": 1,
+      "learning_rate": 0.0003,
+      "p": 2.0,
+      "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+      "quality_mode": "coco",
+      "risk_certification": "not performed by evidence training",
+      "seed": 5,
+      "weight_decay": 0.0001
+    }
+  },
+  "epochs_in_history": 9,
+  "file": "runs/coco_faster_rcnn/seed5/fold_0/training/best.pt",
+  "is_synthetic": true,
+  "keys": [
+    "best_dev_loss",
+    "cuda_rng_state",
+    "epoch",
+    "history",
+    "model_config",
+    "model_state",
+    "populations",
+    "schema",
+    "temperature",
+    "torch_rng_state",
+    "training_config"
+  ],
+  "lists": "a list of more than 8 entries is given as its length and the SHA-256 of its JSON text",
+  "model_parameters": 472929,
+  "model_tensors": 49,
+  "schema": "dialdet-checkpoint-description-v1",
+  "sha256": "2355dc7f02eaebeef7d40ae8cb4862d09a322abf1f652d9d3616f5c674720bdf"
+}
