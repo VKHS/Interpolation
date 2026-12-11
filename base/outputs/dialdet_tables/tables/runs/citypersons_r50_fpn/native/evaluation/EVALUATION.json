@@ -1,0 +1,89 @@
+{
+  "dataset": "citypersons",
+  "high_pressure": {
+    "definition": "top_quintile_by_full_pool_attainable_H",
+    "fraction": 0.2,
+    "image_ids": [
+      "SYNTHETIC:citypersons_val_crossfit:evaluation:0010",
+      "SYNTHETIC:citypersons_val_crossfit:evaluation:0012",
+      "SYNTHETIC:citypersons_val_crossfit:evaluation:0006",
+      "SYNTHETIC:citypersons_val_crossfit:evaluation:0020",
+      "SYNTHETIC:citypersons_val_crossfit:evaluation:0022"
+    ],
+    "population_size": 24,
+    "results": {
+      "native_K10": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 50,
+        "capacity_binding_share": 1.0,
+        "full_report_share": 0.6,
+        "matched": 37,
+        "mean_image_shortfall": 0.26,
+        "mean_image_waste": 0.2,
+        "n_images": 5,
+        "pooled_shortfall": 0.26,
+        "status_counts": {
+          "native_decoder": 5
+        }
+      },
+      "native_K100": {
+        "ap": null,
+        "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+        "attainable_under_budget": 62,
+        "capacity_binding_share": 0.0,
+        "full_report_share": 0.0,
+        "matched": 37,
+        "mean_image_shortfall": 0.40261072261072267,
+        "mean_image_waste": 0.026000000000000002,
+        "n_images": 5,
+        "pooled_shortfall": 0.4032258064516129,
+        "status_counts": {
+          "native_decoder": 5
+        }
+      }
+    },
+    "selection_uses_labels": true,
+    "subset_size": 5,
+    "tie_break": "descending H, ascending string image_id; ceil(n*fraction)",
+    "use": "retrospective audit only; never inference routing"
+  },
+  "is_synthetic": true,
+  "matching_iou": 0.5,
+  "note": "Pooled shortfall and mean image shortfall have different denominators. No manuscript results are filled in.",
+  "policy_binding": "legacy_numerical_only",
+  "prediction_sha256": "5b88130708b6c6930a246ad54cadd21096bbc00849f12376b9b1b9eddba598ca",
+  "results": {
+    "native_K10": {
+      "ap": null,
+      "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+      "attainable_under_budget": 142,
+      "capacity_binding_share": 0.20833333333333334,
+      "full_report_share": 0.25,
+      "matched": 112,
+      "mean_image_shortfall": 0.15995370370370368,
+      "mean_image_waste": 0.2625,
+      "n_images": 24,
+      "pooled_shortfall": 0.2112676056338028,
+      "status_counts": {
+        "native_decoder": 24
+      }
+    },
+    "native_K100": {
+      "ap": null,
+      "ap_note": "Matching counts are diagnostics. Benchmark AP or miss rate requires the dataset-specific evaluator.",
+      "attainable_under_budget": 154,
+      "capacity_binding_share": 0.0,
+      "full_report_share": 0.0,
+      "matched": 112,
+      "mean_image_shortfall": 0.18966427091427093,
+      "mean_image_waste": 0.02791666666666667,
+      "n_images": 24,
+      "pooled_shortfall": 0.2727272727272727,
+      "status_counts": {
+        "native_decoder": 24
+      }
+    }
+  },
+  "track": "membership"
+}

@@ -1,0 +1,186 @@
+{
+  "binding_sha256": "9488c0b665f0f3ad83719240ffd19a358c678bd80bc105ee60da5c73602c50fd",
+  "definition": {
+    "audit": {
+      "iou": 0.5,
+      "matching": "maximum_class_consistent_nonignored",
+      "shortfall": "(min(K,H)-C)/min(K,H);zero_if_Q_zero",
+      "waste": "(selected_count-C)/K"
+    },
+    "budget": 200,
+    "candidate_export_protocol": {
+      "coordinate_convention": "original_image_xyxy",
+      "dataset": "citypersons",
+      "detector": "citypersons_r50_fpn",
+      "export_contract": {
+        "exporter": "SYNTHETIC_generator",
+        "native_decoder": {
+          "class_aware": true,
+          "iou": 0.5,
+          "max_detections": 100,
+          "type": "nms"
+        }
+      },
+      "exporter": "SYNTHETIC_generator",
+      "feature_dimension": 16,
+      "native_candidate_values_immutable": true,
+      "synthetic": true
+    },
+    "checkpoint_sha256": "1bd47485024fcd335c172b9f418df13fc981c5d2b010b01edcedf0f58b626d5f",
+    "constraint": "at_most_global_K",
+    "fallback": {
+      "large_valid_gap": "return_uncertified_incumbent",
+      "rule": "quality_ordered_local_raw_affinity",
+      "threshold": 0.475,
+      "trigger": "numerical_integrity_failure_only"
+    },
+    "fitting_population_ids": {
+      "dev": [
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0009",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0010",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0011"
+      ],
+      "train": [
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0000",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0001",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0002",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0003",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0004",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0005",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0006",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0007",
+        "SYNTHETIC:citypersons_val_crossfit:evaluation:0008"
+      ]
+    },
+    "identity_mass": "sum_unthresholded_calibrated_r_power_p_before_allocation_threshold",
+    "identity_temperature": 1.3571403716854182,
+    "implementation_sha256": "2b83fba47190b380aad6d138e414862699977d2f5653966e8b2c22539903fa01",
+    "implementation_version": "1.0.0",
+    "method": "DIAL-Det_ICASSP_identity_mass",
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "quality_mode": "iou50",
+    "ranking": {
+      "complete_method_track": "evaluator_matched_quality_q",
+      "membership_track": "native_detector_scores",
+      "tie_break": "candidate_id"
+    },
+    "solver": {
+      "beam_width": 64,
+      "cert_fraction": 0.015,
+      "eta": 0.2,
+      "exact_limit": 12,
+      "fallback_threshold": 0.475,
+      "lam": 1.25,
+      "lp_time_limit": null,
+      "max_cliques": 2048,
+      "max_cut_rounds": 3,
+      "p": 2.0,
+      "rho": 0.08,
+      "split_limit": 256,
+      "theta": 0.05
+    },
+    "support": {
+      "distance_gate": 2.0,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    }
+  },
+  "policy_sha256": "5290c4bf3d5043e418c31144ebdfb0872abdbe7f5fa761b32c386f9eb7ccc00f",
+  "population": {
+    "n_images": 12,
+    "population_sha256": "b33f8b87f810b9c1e177ca6e089965690e82feca5730c77ed21c988bb54811ec",
+    "records": [
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0012",
+        "numerical_sha256": "e86549f13c6e68b2406eb5f2c878406dd7801e8d6d4b68c80ec5519046f522bb",
+        "role": "audit",
+        "semantic_sha256": "92018410ac4348ff65a3c5c60f4c979aea5648c78b937448a532f1a45eed13af"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0013",
+        "numerical_sha256": "edee1fa9253be90be493ffc851004c03f859d29fd5adaa2b42034db5eb89cf81",
+        "role": "audit",
+        "semantic_sha256": "fc8c5fb1fb4c16985a07a963251a1b458c2eaa32769040bd6636afc58682d8e3"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0014",
+        "numerical_sha256": "21204701cb21dba8793e28c725e75accfa7eda8ef0ca250adc1ec35fb5a98df5",
+        "role": "audit",
+        "semantic_sha256": "0854afd50b3c73a17544546a1bf60809e1fb8bfbababddbbb13abb516dc881b2"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0015",
+        "numerical_sha256": "ac0b1c5302e07e329d7b931786d53783357a556eab18db75b66c7c46b8f70113",
+        "role": "audit",
+        "semantic_sha256": "4de7cff78e82332a38a6bf508d91b43ebf0a47395f45e4a120e350d853d83b10"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0016",
+        "numerical_sha256": "47a08f74f8730796a6d03fa4054291ecf82ea0b2ab478d692331108410ebc47e",
+        "role": "audit",
+        "semantic_sha256": "4692716bf2d98e73d2ff02c694d43bc4a2ba22dd2d5c99cddcde8803ad2cbb0c"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0017",
+        "numerical_sha256": "f807712f2516c91f5b408dac23dc742d5f53948314422f002159e9b1d999aeb1",
+        "role": "audit",
+        "semantic_sha256": "fb53d40dfa28854ee19eb5658e78c9bdc0b6fe3e1296beb007786d359f441071"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0018",
+        "numerical_sha256": "1bbbfffc16abbd649dd0bf936c43de965dd0f53e97b27750fd9247909e0d72b0",
+        "role": "audit",
+        "semantic_sha256": "1c44ee7caf6964697aee2d146460e30936022c02551b3d190f72ef8ee4b6c088"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0019",
+        "numerical_sha256": "f3d773940ccf64281b1a2d946284ebd31206d43cdf2e76cca50b2282611e7e40",
+        "role": "audit",
+        "semantic_sha256": "47570f4ddbb191a6ea04967370a1adc7b70b575b50c3ba7d213d0c379e7d2437"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0020",
+        "numerical_sha256": "18b095a7c7ab27fb76ba69c010f52f2775d61f240dad0fed692e6bd0474a6228",
+        "role": "audit",
+        "semantic_sha256": "b7c26619b386c7bebc5eb06838531f71c4998e79a65d63c260b17ee282c85f09"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0021",
+        "numerical_sha256": "03fb016dd21329e3382e71fac9fd13943236781e39451eeaefb933ccb35929d5",
+        "role": "audit",
+        "semantic_sha256": "ca63d8a03a5651983a28f6533e80161cc5922e80f1d5ae468f5ca1720f83aae6"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0022",
+        "numerical_sha256": "b07c626d7d6ca36c2d8f47c761eb2c72cdc2a2dda8eefa838628081f9f20bbcc",
+        "role": "audit",
+        "semantic_sha256": "748c005bae4b1849dd5188c94cd447153fc9ff91e42f0b8606dfb48fc29254c9"
+      },
+      {
+        "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0023",
+        "numerical_sha256": "a571a0fc6704a2214f145030b4f12890919c64767fa24ad36bed4a449be886d6",
+        "role": "audit",
+        "semantic_sha256": "9272e2916bcc5c0b310d65cf039698caff0a1245011d3a70890d9d9da7a88f2d"
+      }
+    ],
+    "schema": "dialdet-population-v1"
+  },
+  "schema": "dialdet-complete-policy-v1"
+}
