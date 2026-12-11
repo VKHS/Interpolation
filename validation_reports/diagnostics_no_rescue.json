@@ -1,0 +1,107 @@
+{
+  "reference_only": true,
+  "mode": "no_rescue",
+  "input_checks": {
+    "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_rescue/seed1/diagnostics/diagnostics.jsonl": {
+      "rows": 32,
+      "issue_count": 0,
+      "issues_first_100": []
+    }
+  },
+  "population_count_and_shape_complete": true,
+  "aggregate_comparison_interpretable": false,
+  "actual_aggregates": {
+    "certificates": {
+      "images": 32,
+      "status": {
+        "rounded_optimum": 75.0,
+        "certified": 0.0,
+        "uncertified": 25.0,
+        "fallback": 0.0
+      },
+      "gate_ratio_percent": {
+        "p50": 26.31403036070308,
+        "p90": 39.40901448350337,
+        "p99": 40.46094100188845
+      },
+      "certified_gap_median": null,
+      "true_gap_median": null,
+      "uncertified_optimal": null,
+      "uncertified_optimal_proven_only": null,
+      "offline_exact_solved_share": 0.0,
+      "repository_exact_optimum_statistic": null,
+      "miss_bound_nonvacuous": 78.125,
+      "miss_bound_mean": 3.40625,
+      "realized_misses_mean": 0.21875
+    },
+    "workload": {
+      "images": 32,
+      "N_mean": 17.96875,
+      "N_p99": 37.14000000000001,
+      "overlap_edges_mean": 61.4375,
+      "rescue_edges_mean": 0.0,
+      "retained_per_candidate": 2.7756521739130435,
+      "components_mean": 7.4375,
+      "component_size_weighted_median": 3.0,
+      "largest_median": 5.0,
+      "largest_p99": 24.0,
+      "enumerated_components": 96.63865546218487,
+      "enumerated_candidates": 72.8695652173913,
+      "split_images": 0.0,
+      "lps_median": 0.0,
+      "lps_p99": 24.0,
+      "stages_ms": {
+        "support": 0.6626905938844629,
+        "encoder": 2.2367876249518304,
+        "transfer": 0.07137468747941966,
+        "allocation": 59.79881262490494,
+        "checking": 36.857918093801345
+      },
+      "total_ms": {
+        "mean": 99.627583625022,
+        "p99": 487.9224248299034,
+        "max": 499.3572729999869
+      },
+      "above_soft_target": 46.875,
+      "timed_images": 32
+    },
+    "identity": {
+      "images": 32,
+      "pair_recall": 100.0,
+      "pair_recall_object_balanced": 100.0,
+      "fragmentation": 0.6535947712418301,
+      "bridging": 34.12698412698413,
+      "merges": 15.754779169413316,
+      "splits": 2.0547945205479454,
+      "log_mass_p50": 0.08257,
+      "log_mass_p90": 0.5978120000000002,
+      "log_mass_units": 575,
+      "mass_robust": 91.57127991675338
+    },
+    "oracle_misses": {},
+    "corruption_misses": {}
+  },
+  "comparison": {},
+  "limitations": [
+    "Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.",
+    "Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.",
+    "Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.",
+    "Timing comparisons require the same hardware and protocol.",
+    "Offline exact-solve rate and repository returned-optimal statistic have different denominators."
+  ],
+  "provenance": [
+    {
+      "diagnostics_sha256": "906da6a6b378439a67b4b5e4fda9405d21ef5a0244deed4f6be7760b682dc06b",
+      "seed": 1,
+      "checkpoint_sha256": "04573dedceb51e571b5a8887c9f95441a9df3d4bc38a7501929533bc53d07d83",
+      "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+      "predictions_sha256": "3f974e37bd8189250b4fe93de25205560511541e3bd86323def1d2a28b765756"
+    }
+  ],
+  "provenance_issues": [],
+  "aggregate_issues": [],
+  "schema_only": false,
+  "rehearsal": true,
+  "rehearsal_scope": "Synthetic run: row form, run files and hashes only. No comparison with reported values. Never evidence.",
+  "provenance_checked_not_authenticity_proven": true
+}
