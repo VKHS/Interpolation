@@ -1,0 +1,62 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 34,
+    "mean": 19.958333333333332,
+    "p99": 33.769999999999996
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": 16.4,
+      "measured": 20.0,
+      "reference": 3.6,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "crowdhuman_crowddet",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/crowdhuman_crowddet/seed1/union/manifest.json",
+  "manifest_sha256": "92e4f61b29d6969dc6a0f99c463fb929a4d08c111b893ec7945f91b8be353135",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 175,
+        "matched": 144,
+        "n_images": 24,
+        "pooled_shortfall": 0.17714285714285713
+      },
+      "shortfall_people": 31,
+      "shortfall_percent": 17.71428571428571
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 180,
+        "matched": 144,
+        "n_images": 24,
+        "pooled_shortfall": 0.2
+      },
+      "shortfall_people": 36,
+      "shortfall_percent": 20.0
+    }
+  },
+  "native_decoders": [
+    {
+      "iou": 0.5,
+      "set_divisor": 2,
+      "type": "set_nms"
+    }
+  ],
+  "predictions_sha256": "66b43b860e9d7027a63ca3e0ca59077be5e4dbe7a585cda1f0c4d66d81bbc242",
+  "reference": {
+    "metric": "AP50",
+    "setting": "CrowdHuman CrowdDet",
+    "source": "Table 1, column Native, K = 100",
+    "value": 90.55
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}
