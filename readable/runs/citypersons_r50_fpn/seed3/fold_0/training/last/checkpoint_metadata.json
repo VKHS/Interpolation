@@ -1,0 +1,95 @@
+{
+  "all_tensors": 197,
+  "bytes": 5728565,
+  "content": {
+    "best_dev_loss": 0.42234137654304504,
+    "cuda_rng_state": [],
+    "epoch": 30,
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "populations": {
+      "dev": {
+        "count": 3,
+        "records": [
+          {
+            "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0021",
+            "sha256": "03fb016dd21329e3382e71fac9fd13943236781e39451eeaefb933ccb35929d5"
+          },
+          {
+            "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0022",
+            "sha256": "b07c626d7d6ca36c2d8f47c761eb2c72cdc2a2dda8eefa838628081f9f20bbcc"
+          },
+          {
+            "image_id": "SYNTHETIC:citypersons_val_crossfit:evaluation:0023",
+            "sha256": "a571a0fc6704a2214f145030b4f12890919c64767fa24ad36bed4a449be886d6"
+          }
+        ],
+        "role": "dev",
+        "sha256": "4d5624088727783e2c9295e15e27ecc407d3461fee658ea5f2a6eb032cffb33e"
+      },
+      "train": {
+        "count": 9,
+        "records": {
+          "list_of": 9,
+          "sha256_of_json": "8aadb2db63fb74ac1003a0b290db2ab93ea315770fe047c01972ca9ee4cae63e"
+        },
+        "role": "train",
+        "sha256": "ec90989344c762f25d74b62e7f3c940f624ec99087a78ceaeb71cb296bb95082"
+      }
+    },
+    "schema": "dialdet-evidence-v1",
+    "temperature": 1.0,
+    "training_config": {
+      "assignment_iou": 0.5,
+      "beta": 0.1,
+      "detector_training": "not performed; frozen candidate exports required",
+      "epoch_selection": "minimum development full evidence loss",
+      "epochs": 30,
+      "gamma": 0.05,
+      "gradient_clip": 5.0,
+      "image_batch_size": 1,
+      "learning_rate": 0.0003,
+      "p": 2.0,
+      "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+      "quality_mode": "iou50",
+      "risk_certification": "not performed by evidence training",
+      "seed": 3,
+      "weight_decay": 0.0001
+    }
+  },
+  "epochs_in_history": 30,
+  "file": "runs/citypersons_r50_fpn/seed3/fold_0/training/last.pt",
+  "is_synthetic": true,
+  "keys": [
+    "best_dev_loss",
+    "cuda_rng_state",
+    "epoch",
+    "history",
+    "model_config",
+    "model_state",
+    "optimizer_state",
+    "populations",
+    "schema",
+    "temperature",
+    "torch_rng_state",
+    "training_config"
+  ],
+  "lists": "a list of more than 8 entries is given as its length and the SHA-256 of its JSON text",
+  "model_parameters": 471505,
+  "model_tensors": 49,
+  "schema": "dialdet-checkpoint-description-v1",
+  "sha256": "c726de2d2aff11fd774f89164cc8a98a09fcd9babf4113b37caf581d4ab1dcf3"
+}
