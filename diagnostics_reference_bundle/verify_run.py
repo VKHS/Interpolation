@@ -26,11 +26,12 @@ def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
     """Check original registered paths, bytes, audit identities and run layout."""
     path = Path(path).resolve()
     errors = []
-    info = {"diagnostics_sha256": digest(path), "seed": None, "checkpoint_sha256": None}
+    info = {"diagnostics_sha256": None, "seed": None, "checkpoint_sha256": None}
     def require(ok, msg):
         if not ok:
             errors.append(msg)
     try:
+        info["diagnostics_sha256"] = digest(path)
         summary = document(path.with_name("DIAGNOSTICS.json"))
         require(summary.get("schema") == "dialdet-diagnostics-v1", "wrong diagnostics summary schema")
         require(summary.get("images") == len(rows) == (len(rows) if rehearsal else expected_images) and len(rows) > 0, "population count mismatch")
@@ -107,7 +108,8 @@ def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
         # Rehash actual candidate exports, not just the list of their hashes.
         for entry in m["records"]:
             if entry.get("role") == "audit":
-                candidate = manifest.parent / entry["path"]
+                recorded = Path(entry["path"])
+                candidate = resolve(recorded, maps) if recorded.is_absolute() else manifest.parent / recorded
                 require(bool(entry.get("sha256")) and digest(candidate) == entry.get("sha256"),
                         "candidate digest mismatch: "+str(entry["image_id"]))
         # For the standard pipeline, tie the checkpoint to its training sidecar.
@@ -131,7 +133,7 @@ def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
                     require(train.get("model_config",{}).get("use_rescue") is False, "wrong rescue configuration")
                 else:
                     require(cfg.get("beta") == .1 and cfg.get("gamma") == .05, "wrong full-model loss configuration")
-    except (OSError, ValueError, TypeError, KeyError, IndexError) as e:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as e:
         errors.append("provenance unavailable or invalid: "+str(e))
     return info, errors
 

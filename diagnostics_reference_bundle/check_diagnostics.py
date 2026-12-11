@@ -9,6 +9,7 @@ from verify_run import verify, distinct_seeds, digest
 STAGES=('support','encoder','transfer','allocation','checking')
 STATUSES=('rounded_optimum','certified','uncertified','fallback')
 BUDGETS=(10,25,50,100,200)
+AUDIT_IMAGES=2370
 TARGET=Path(__file__).with_name('published_diagnostics_targets.json')
 def avg(x): return st.fmean(x) if x else None
 def ratio(n,d): return 100*n/d if d else None
@@ -46,6 +47,11 @@ def read(path, mode="full", rehearsal=False):
                 if c['status']=='rounded_optimum':check(c['lower']==c['upper'],'rounded optimum not equal')
                 if c['status']=='certified':check(c['gate_ratio']<=.015+1e-12,'gate exceeded')
                 if c['status']=='uncertified':check(c['gate_ratio']>.015,'uncertified below gate')
+            exact=[key in c for key in ('optimum','optimum_solved','returned_optimal','true_gap_ratio')]
+            check(all(exact) or not any(exact),'incomplete exact-solution fields')
+            if all(exact):
+                check(c['true_gap_ratio']>=0 and c['returned_optimal']==(c['true_gap_ratio']==0),'exact-solution fields disagree')
+                if c['status']=='rounded_optimum':check(c['returned_optimal'] is True and c['optimum_solved'] is True,'rounded optimum not marked optimal')
             required_budgets = BUDGETS if mode in ('full','budgets') else ()
             for bk in sorted(set(required_budgets) | {int(v) for v in r['budgets']}):
                 b=r['budgets'].get(str(bk))
@@ -69,9 +75,9 @@ def aggregates(rows):
     sums=lambda seq,key:sum(z[key] for z in seq)
     g=[100*z['gate_ratio'] for z in c if z['status'] not in ('rounded_optimum','fallback')]; ex=[z for z in c if 'returned_optimal' in z]; solved=[z for z in ex if z.get('optimum_solved')]; ce=[z for z in ex if z['status']=='certified']; un=[z for z in ex if z['status']=='uncertified']; un_solved=[z for z in un if z.get('optimum_solved')]
     cert={'images':n,'status':{s:ratio(sum(z['status']==s for z in c),n) for s in STATUSES},'gate_ratio_percent':{f'p{int(p*100)}':quant(g,p) for p in (.5,.9,.99)},'certified_gap_median':quant([100*z['gate_ratio'] for z in ce],.5),'true_gap_median':quant([100*z['true_gap_ratio'] for z in ce],.5),'uncertified_optimal':ratio(sum(z['returned_optimal'] for z in un),len(un)),'uncertified_optimal_proven_only':ratio(sum(z['returned_optimal'] for z in un_solved),len(un_solved)),'offline_exact_solved_share':ratio(len(solved),n),'repository_exact_optimum_statistic':ratio(sum(z['returned_optimal'] for z in ex),len(ex)),'miss_bound_nonvacuous':ratio(sum(z['nonvacuous'] for z in m if z['Q']>0),sum(z['Q']>0 for z in m)),'miss_bound_mean':avg([z['bound'] for z in m]),'realized_misses_mean':avg([z['Q']-z['C'] for z in m])}
-    solver=[z for z in w if 'solver_components' in z]; weighted=[s for z in w for s in z['component_sizes'] for _ in range(s)]; ts=[r['stage_seconds'] for r in rows if isinstance(r.get('stage_seconds'),dict) and all(r['stage_seconds'].get(k) is not None for k in STAGES)]; total=[1000*sum(z[k] for k in STAGES) for z in ts]
+    solver=[z for z in w if 'solver_components' in z]; weighted=[s for z in w for s in z['component_sizes'] for _ in range(s)]; ts=[r['stage_seconds'] for r in rows if isinstance(r.get('stage_seconds'),dict) and all(r['stage_seconds'].get(k) is not None for k in STAGES)]; total=[1000*math.fsum(z[k] for k in STAGES) for z in ts]
     work={'images':n,'N_mean':avg([z['N'] for z in w]),'N_p99':quant([z['N'] for z in w],.99),'overlap_edges_mean':avg([z['overlap_edges'] for z in w]),'rescue_edges_mean':avg([z['rescue_edges'] for z in w]),'retained_per_candidate':sums(w,'retained_edges')/sums(w,'N') if sums(w,'N') else None,'components_mean':avg([z['components'] for z in w]),'component_size_weighted_median':quant(weighted,.5),'largest_median':quant([z['largest'] for z in w],.5),'largest_p99':quant([z['largest'] for z in w],.99),'enumerated_components':ratio(sums(solver,'enumerated_components'),sums(solver,'solver_components')),'enumerated_candidates':ratio(sums(solver,'enumerated_candidates'),sums(solver,'N')),'split_images':ratio(sums(w,'split'),n),'lps_median':quant([z['lps'] for z in solver],.5),'lps_p99':quant([z['lps'] for z in solver],.99),'stages_ms':{k:avg([1000*z[k] for z in ts]) for k in STAGES},'total_ms':{'mean':avg(total),'p99':quant(total,.99),'max':max(total,default=None)},'above_soft_target':ratio(sum(z>8 for z in total),len(total)),'timed_images':len(total)}
-    err=[v for z in d for v in z['log_mass_errors']]; ident={'images':n,'pair_recall':ratio(sums(d,'same_joined'),sums(d,'same_pairs')),'pair_recall_object_balanced':ratio(sum(v for z in d for v in z['object_recall']),sum(len(z['object_recall']) for z in d)),'fragmentation':ratio(sums(d,'objects_fragmented'),sums(d,'objects_multi')),'bridging':ratio(sums(d,'bridging'),sums(d,'selected')),'merges':ratio(sums(d,'merges'),sums(d,'distinct_support')),'splits':ratio(sums(d,'splits'),sums(d,'same_support')),'log_mass_p50':quant(err,.5),'log_mass_p90':quant(err,.9),'log_mass_units':len(err),'mass_robust':ratio(sums(x,'robust'),sums(x,'exchanges'))}
+    err=[v for z in d for v in z['log_mass_errors']]; ident={'images':n,'pair_recall':ratio(sums(d,'same_joined'),sums(d,'same_pairs')),'pair_recall_object_balanced':ratio(math.fsum(v for z in d for v in z['object_recall']),sum(len(z['object_recall']) for z in d)),'fragmentation':ratio(sums(d,'objects_fragmented'),sums(d,'objects_multi')),'bridging':ratio(sums(d,'bridging'),sums(d,'selected')),'merges':ratio(sums(d,'merges'),sums(d,'distinct_support')),'splits':ratio(sums(d,'splits'),sums(d,'same_support')),'log_mass_p50':quant(err,.5),'log_mass_p90':quant(err,.9),'log_mass_units':len(err),'mass_robust':ratio(sums(x,'robust'),sums(x,'exchanges'))}
     def outcomes(family):
         keys=set().union(*(r.get(family,{}) for r in rows));return {k:sum(r[family][k]['Q']-r[family][k]['C'] for r in rows) for k in sorted(keys) if all(k in r.get(family,{}) for r in rows)}
     return {'certificates':cert,'workload':work,'identity':ident,'oracle_misses':outcomes('oracle'),'corruption_misses':outcomes('corruption')}
@@ -87,49 +93,60 @@ def compare(actual,target):
     out={}
     for key,spec in target.items():
         a=actual
-        for k in key.split('.'):a=a.get(k) if isinstance(a,dict) else None
+        for k in ([key] if isinstance(actual,dict) and key in actual else key.split('.')):a=a.get(k) if isinstance(a,dict) else None
         value=spec['reported']; tol=spec['resolution']/2+1e-9
         out[key]={'actual':a,'reported':value,'rounding_half_width':tol,'difference':None if a is None else a-value,'status':'unavailable' if a is None else 'within_display_rounding' if abs(a-value)<=tol else 'different'}
     return out
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--rehearsal',action='store_true',help='Form and run-file checks on a run marked synthetic; no comparison with reported values; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); t=json.loads(TARGET.read_text()); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--rehearsal',action='store_true',help='Form and run-file checks on a run marked synthetic; no comparison with reported values; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
     if any(len(v)!=2 for v in maps):p.error('--path-map needs OLD=NEW')
     if a.rehearsal and a.schema_only:p.error('--rehearsal checks the run files; do not combine it with --schema-only')
+    try:t=json.loads(TARGET.read_text())
+    except (OSError,ValueError) as e:p.error(f'the targets file cannot be read: {e}')
+    digests=[]
     for path in a.files:
-        rows,errs=read(path, a.mode, a.rehearsal);sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
+        try:rows,errs=read(path, a.mode, a.rehearsal);digests.append(digest(path))
+        except (OSError,UnicodeError) as e:rows,errs=[],[f'the file cannot be read: {e}']
+        sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
         if not a.schema_only:
-            info,errs=verify(path,rows,a.mode,maps,rehearsal=a.rehearsal);provenance.append(info);provenance_issues.extend(errs)
-    if len(set(digest(path) for path in a.files))!=len(a.files):provenance_issues.append('Repeated input file contents')
+            info,errs=verify(path,rows,a.mode,maps,expected_images=AUDIT_IMAGES,rehearsal=a.rehearsal);provenance.append(info);provenance_issues.extend(errs)
+    if len(set(digests))!=len(digests):provenance_issues.append('Repeated input file contents')
     if a.mode=='budgets' and not a.schema_only:provenance_issues.extend(distinct_seeds(provenance))
-    count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n>0 if a.rehearsal else n==2370 for n in count)
-    if a.mode=='budgets':
-        same_population=all({str(r['image_id']) for r in s}=={str(r['image_id']) for r in sets[0]} for s in sets);complete=complete and same_population
-        measured=budget_aggregates([r for s in sets for r in s]); comparison={k:compare(measured[k],t['budgets'][k]) for k in measured}
-    else:
-        measured=aggregates(sets[0]);comparison={}
-        if a.mode=='timing':comparison['workload']=compare(measured['workload'],t['workload'])
+    aggregate_issues=[]; count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n>0 if a.rehearsal else n==AUDIT_IMAGES for n in count)
+    try:
+        if a.mode=='budgets':
+            same_population=all({str(r['image_id']) for r in s}=={str(r['image_id']) for r in sets[0]} for s in sets);complete=complete and same_population
+            measured=budget_aggregates([r for s in sets for r in s]); comparison={k:compare(measured[k],t['budgets'][k]) for k in measured}
         else:
-            comparison['identity']=compare(measured['identity'],t['identity'][a.mode])
-            if a.mode=='full':
-                comparison['certificates']=compare(measured['certificates'],t['certificates']);comparison['offline_exact_solved_share']=compare(measured['certificates'],{'offline_exact_solved_share':{'reported':99.6,'resolution':.1}})
-                o=measured['oracle_misses']; vals={'learned':o.get('learned')};
-                for k in ('quality','identity_support','identity','both'):
-                    if 'learned' in o and k in o:vals['reduction_'+k]=o['learned']-o[k]
-                if 'both' in o and 'both_exact' in o:vals['reduction_exact_after_both']=o['both']-o['both_exact']
-                comparison['oracle_misses']=compare(vals,t['oracle_misses']);cor=measured['corruption_misses'];diff={}
-                for k in ('fragmentation','bridging'):
-                    if k+'@0' in cor and k+'@0.3' in cor:diff[k+'@0.3_increase']=cor[k+'@0.3']-cor[k+'@0']
-                comparison['corruption_misses']=compare(diff,{k:v for k,v in t['corruption_misses'].items() if not k.startswith('gamma_zero')})
-            elif a.mode=='no_transitivity':
-                cor=measured['corruption_misses'];diff={'gamma_zero_bridging@0.3_increase':cor['bridging@0.3']-cor['bridging@0']} if 'bridging@0.3' in cor and 'bridging@0' in cor else {};comparison['corruption_misses']=compare(diff,{'gamma_zero_bridging@0.3_increase':t['corruption_misses']['gamma_zero_bridging@0.3_increase']})
+            measured=aggregates(sets[0]);comparison={}
+            if a.mode=='timing':comparison['workload']=compare(measured['workload'],t['workload'])
+            else:
+                comparison['identity']=compare(measured['identity'],t['identity'][a.mode])
+                if a.mode=='full':
+                    comparison['certificates']=compare(measured['certificates'],t['certificates']);comparison['offline_exact_solved_share']=compare(measured['certificates'],{'offline_exact_solved_share':{'reported':99.6,'resolution':.1}})
+                    o=measured['oracle_misses']; vals={'learned':o.get('learned')};
+                    for k in ('quality','identity_support','identity','both'):
+                        if 'learned' in o and k in o:vals['reduction_'+k]=o['learned']-o[k]
+                    if 'both' in o and 'both_exact' in o:vals['reduction_exact_after_both']=o['both']-o['both_exact']
+                    comparison['oracle_misses']=compare(vals,t['oracle_misses']);cor=measured['corruption_misses'];diff={}
+                    for k in ('fragmentation','bridging'):
+                        if k+'@0' in cor and k+'@0.3' in cor:diff[k+'@0.3_increase']=cor[k+'@0.3']-cor[k+'@0']
+                    comparison['corruption_misses']=compare(diff,{k:v for k,v in t['corruption_misses'].items() if not k.startswith('gamma_zero')})
+                elif a.mode=='no_transitivity':
+                    cor=measured['corruption_misses'];diff={'gamma_zero_bridging@0.3_increase':cor['bridging@0.3']-cor['bridging@0']} if 'bridging@0.3' in cor and 'bridging@0' in cor else {};comparison['corruption_misses']=compare(diff,{'gamma_zero_bridging@0.3_increase':t['corruption_misses']['gamma_zero_bridging@0.3_increase']})
+    except (AttributeError,LookupError,TypeError,ValueError,ArithmeticError) as e:
+        measured,comparison,complete={},{},False;aggregate_issues.append(f'the aggregates cannot be computed from these rows: {type(e).__name__}: {e}')
     report={'reference_only':True,'mode':a.mode,'input_checks':issues,'population_count_and_shape_complete':complete,'aggregate_comparison_interpretable':complete and not any(v['issue_count'] for v in issues.values()),'actual_aggregates':measured,'comparison':comparison,'limitations':['Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.','Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.','Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.','Timing comparisons require the same hardware and protocol.','Offline exact-solve rate and repository returned-optimal statistic have different denominators.']}
-    report['provenance']=provenance;report['provenance_issues']=provenance_issues;report['schema_only']=a.schema_only;report['rehearsal']=a.rehearsal
+    report['provenance']=provenance;report['provenance_issues']=provenance_issues;report['aggregate_issues']=aggregate_issues;report['schema_only']=a.schema_only;report['rehearsal']=a.rehearsal
     if a.rehearsal:report['comparison']=comparison={};report['rehearsal_scope']='Synthetic run: row form, run files and hashes only. No comparison with reported values. Never evidence.'
     report['aggregate_comparison_interpretable']=report['aggregate_comparison_interpretable'] and not provenance_issues and not a.schema_only and not a.rehearsal
     report['provenance_checked_not_authenticity_proven']=not a.schema_only and not provenance_issues
-    Path(a.output).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');print(f'Wrote {a.output}; rows per file={count}; issues={sum(v["issue_count"] for v in issues.values())}; expected population complete={complete}')
-    if provenance_issues or any(v['issue_count'] for v in issues.values()) or not complete:return 2
+    summary=f'Wrote {a.output}; rows per file={count}; issues={sum(v["issue_count"] for v in issues.values())}; expected population complete={complete}'
+    try:Path(a.output).write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
+    except (OSError,ValueError) as e:print(f'The report cannot be written: {e}; {summary[summary.index("rows per file"):]}');return 2
+    print(summary)
+    if provenance_issues or aggregate_issues or any(v['issue_count'] for v in issues.values()) or not complete:return 2
     if a.rehearsal:return 0
     if any(v['status']!='within_display_rounding' for section in comparison.values() for v in section.values()):return 1
     return 0

@@ -15,6 +15,9 @@ BUDGETS = {"10","25","50","100","200"}
 REFERENCE_ONLY = {"estimate_source","selection_source"}
 ONE_DECIMAL_BUDGETS = {("100","binding"),("200","binding"),("200","full")}
 DERIVED = set()
+WITHOUT_COMPARISON = {
+    "native_focal_total_misses_thousands":"the tables hold no count of annotated objects, so the total misses of the native decoder cannot be formed",
+    "price_removal_unmatched_outputs_difference_per_image":"the job writes no diagnostics of the rho = 0 run, so its difference to the full model cannot be formed"}
 
 def derived_paths(ref):
     entries=(ref.get("table2") or {}).get("external") or []
@@ -29,6 +32,8 @@ def tolerance(path):
     if tuple(path) in DERIVED:
         return .015
     if k in ("images","replicates","n_feasible","n","seeds","p99") and ("images" == k or k in ("replicates","n_feasible","n","seeds")):
+        return 0
+    if k in ("hp_images","family_size","holm_survivors"):
         return 0
     if path[:2] == ("diagnostics","certificates"):
         if k in ("true_gap_median","certified_gap_median","realized_misses_mean","uncertified","fallback","p50","p90"):
@@ -145,17 +150,61 @@ def seed_deltas(row, budget):
     sign=-1 if (row or {}).get("metric")=="MR-2" else 1
     return [sign*(x-y) for x,y in zip(s,l)]
 
+def number(v):
+    return isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v)
+
+def native_allocation_misses(row):
+    row=row if isinstance(row,dict) else {}
+    b=(row.get("budgets") or {}).get("100") or {}
+    rate_native=row.get("r_N")
+    if not number(rate_native):
+        return None
+    for rates,counts in (("r_S_seeds","misses_S_seeds"),("r_L_seeds","misses_L_seeds")):
+        pairs=zip(b.get(rates),b.get(counts)) if isinstance(b.get(rates),list) and isinstance(b.get(counts),list) else ()
+        for rate,count in pairs:
+            if number(rate) and number(count) and rate>0 and count>0:
+                return rate_native*count/rate
+    return None
+
 def additional(ref, a, rows):
     extra=ref["reported_additional"]
-    for method,expected in extra["dense_group_b8_matched_percent"].items():
+    used=set()
+    def take(name):
+        used.add(name)
+        return extra[name]
+    diagnostics=a.get("diagnostics") or {}
+    for method,expected in take("dense_group_b8_matched_percent").items():
         compare(expected,(((a.get("dense_groups") or {}).get("8") or {}).get(method) or {}).get("matched_share"),("dense_groups","8",method,"matched_share"),rows)
-    compare(extra["exact_optimum_offline_obtained_percent"],((a.get("diagnostics") or {}).get("certificates") or {}).get("offline_exact_solved_share"),("diagnostics","certificates","offline_exact_solved_share"),rows)
+    compare(take("exact_optimum_offline_obtained_percent"),(diagnostics.get("certificates") or {}).get("offline_exact_solved_share"),("diagnostics","certificates","offline_exact_solved_share"),rows)
     contrasts=(a.get("mechanisms") or {}).get("contrasts")
     tested=[c for c in contrasts if isinstance(c,dict) and c.get("test")] if isinstance(contrasts,list) else []
-    compare(extra["mechanism_holm_survivors_count"],sum(bool(c.get("survives_holm")) for c in tested) if tested else None,("mechanisms","holm_survivors"),rows)
+    compare(take("mechanism_holm_survivors_count"),sum(bool(c.get("survives_holm")) for c in tested) if tested else None,("mechanisms","holm_survivors"),rows)
+    family=(a.get("risk") or {}).get("family")
+    compare(take("risk_configurations_count"),len(family) if isinstance(family,list) else None,("risk","family_size"),rows)
+    oracle=diagnostics.get("oracle_misses") or {}
+    def thousands(first,second=None):
+        if not number(oracle.get(first)) or (second is not None and not number(oracle.get(second))):
+            return None
+        return (oracle[first]-(oracle[second] if second is not None else 0))/1000
+    recovered={"learned_shortfall":thousands("learned"),"quality_recovered":thousands("learned","quality"),
+               "identity_support_recovered":thousands("learned","identity_support"),"identity_recovered":thousands("learned","identity"),
+               "both_recovered":thousands("learned","both"),"additional_exact_recovered":thousands("both","both_exact")}
+    for name,expected in take("oracle_rounded_thousands_of_misses").items():
+        compare(expected,recovered.get(name),("diagnostics","oracle_misses_thousands",name),rows)
+    corruption=diagnostics.get("corruption_misses") or {}
+    def rise(label,kind):
+        counts=corruption.get(label) or {}
+        low,high=counts.get(kind+"@0"),counts.get(kind+"@0.3")
+        return (high-low)/1000 if number(low) and number(high) else None
+    extra_misses={"true_links_removed":rise("deployed","fragmentation"),"false_links_added":rise("deployed","bridging"),
+                  "false_links_added_no_transitivity":rise("gamma_zero","bridging")}
+    for name,expected in take("corruption_30_percent_rounded_thousands_extra_misses").items():
+        compare(expected,extra_misses.get(name),("diagnostics","corruption_extra_misses_thousands",name),rows)
     focal=ref["regression"]["leave_out"]["setting"]
     row=next((r for r in a.get("settings") or [] if isinstance(r,dict) and r.get("key")==focal),None)
-    reported=extra["focal_seed_deltas"]
+    native=native_allocation_misses(row)
+    compare(take("native_focal_allocation_shortfall_thousands"),None if native is None else native/1000,("settings",focal,"native_allocation_misses_thousands"),rows)
+    reported=take("focal_seed_deltas")
     base=("settings",focal,"budgets")
     series={}
     for label,budget in (("K100","100"),("K10","10")):
@@ -168,7 +217,14 @@ def additional(ref, a, rows):
         values=spreads.get(name)
         usable=isinstance(values,list) and len(values)>1 and all(isinstance(v,(float,int)) and not isinstance(v,bool) for v in values)
         compare(expected,stdev(values) if usable else None,base+("seed_sd",name),rows)
+    unruled=sorted(set(extra)-used-set(WITHOUT_COMPARISON))
+    if unruled:
+        raise LookupError("reference entries without a comparison rule: "+", ".join(unruled))
     return rows
+
+def without_comparison(ref):
+    extra=ref.get("reported_additional") or {}
+    return [{"reference":"reported_additional."+name,"reported":extra[name],"reason":reason} for name,reason in WITHOUT_COMPARISON.items() if name in extra]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -177,20 +233,41 @@ def main():
     p.add_argument("--output",default="tables_comparison.json")
     p.add_argument("--rehearsal",action="store_true",help="Form checks on a tables file marked synthetic; no comparison with reported values; never evidence")
     args=p.parse_args()
-    a,ref=load(args.tables),load(args.reference)
-    errors=integrity(a,ref,args.rehearsal)
-    rows=[]
-    if not args.rehearsal:
-        DERIVED.clear()
-        DERIVED.update(derived_paths(ref))
-        for section in SECTIONS:
-            compare(ref.get(section),a.get(section),(section,),rows)
-        additional(ref,a,rows)
+    try:
+        ref=load(args.reference)
+    except (OSError,ValueError) as e:
+        p.error(f"the reference cannot be read: {e}")
+    errors,rows,a=[],[],None
+    try:
+        a=load(args.tables)
+    except (OSError,ValueError) as e:
+        errors.append(f"the tables file cannot be read: {e}")
+    if a is not None and not isinstance(a,dict):
+        errors.append("the tables file does not hold a JSON object")
+        a=None
+    if a is not None:
+        try:
+            errors+=integrity(a,ref,args.rehearsal)
+            if not args.rehearsal:
+                DERIVED.clear()
+                DERIVED.update(derived_paths(ref))
+                for section in SECTIONS:
+                    compare(ref.get(section),a.get(section),(section,),rows)
+                additional(ref,a,rows)
+        except (AttributeError,LookupError,TypeError,ValueError) as e:
+            errors.append(f"malformed tables document: {type(e).__name__}: {e}")
     counts={s:sum(r["status"]==s for r in rows) for s in ("within_tolerance","different","unavailable")}
     scope="rehearsal on synthetic data: form only, never evidence" if args.rehearsal else "published aggregate comparison, not authenticity verification"
-    report={"scope":scope,"rehearsal":args.rehearsal,"integrity_errors":errors,"counts":counts,"comparisons":rows}
-    Path(args.output).write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
-    print(json.dumps({"integrity_errors":len(errors),**counts}))
+    untested=[] if args.rehearsal else without_comparison(ref)
+    report={"scope":scope,"rehearsal":args.rehearsal,"integrity_errors":errors,"counts":counts,"without_comparison":untested,"comparisons":rows}
+    summary=json.dumps({"integrity_errors":len(errors),**counts,"without_comparison":len(untested)})
+    try:
+        Path(args.output).write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
+    except (OSError,ValueError) as e:
+        print(summary)
+        print(f"the report cannot be written: {e}")
+        return 2
+    print(summary)
     return 2 if errors else 1 if counts["different"] or counts["unavailable"] else 0
 if __name__=="__main__":
     raise SystemExit(main())

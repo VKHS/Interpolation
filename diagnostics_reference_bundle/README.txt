@@ -30,10 +30,11 @@ RUNS is the runs folder written by tables/dialdet_tables_arrhenius.sh.
 
 What is checked
   Rows       one record per image: repeated IDs, counts, component partition,
-             certificate status against its bounds and the 1.5% gate, matching
-             bound, the five budgets (full and budgets modes; in the other
-             modes the budgets that the run holds), oracle and corruption
-             outcomes against the deployed matching, timing values.
+             certificate status against its bounds and the 1.5% gate, the
+             exact-solution fields (all four or none, and in agreement),
+             matching bound, the five budgets (full and budgets modes; in the
+             other modes the budgets that the run holds), oracle and
+             corruption outcomes against the deployed matching, timing values.
   Run files  DIAGNOSTICS.json, registered/RUN.json, INFERENCE.json, the
              candidate manifest, every audit candidate file, predictions.jsonl
              and the training summary: hashes, audit image IDs, 2,370 images,
@@ -44,7 +45,8 @@ What is checked
              half of its last printed digit.
 
 Exit codes
-  2  invalid or incomplete rows, or run files that do not agree
+  2  invalid or incomplete rows, a file that is missing or cannot be read,
+     or run files that do not agree
   1  rows and run files are in order; a printed value differs or cannot be computed
   0  every tested comparison agrees
 
@@ -54,7 +56,10 @@ measured values are then the result.
 
 Options
   --output FILE      report file (default diagnostics_comparison.json)
-  --path-map OLD=NEW for an archive moved to another root; may be repeated
+  --path-map OLD=NEW for a job folder moved to another root; may be repeated.
+                     The candidate manifest records every candidate file by
+                     its absolute path in the folder of the detector job, so a
+                     moved copy needs a second --path-map for that folder.
   --schema-only      row checks only, no run files; never evidence
   --rehearsal        for a synthetic run made by run_SYNTHETIC_fixture.py:
                      every row and the run files must be marked synthetic,

@@ -9,7 +9,7 @@
     "paper_number": 13352,
     "sources": [
       "Dial_Det_ICASSP_23 1 (1).pdf, Table 1, Table 2 and Section 3",
-      "Dial_Det_ICASSP_23 (2).pdf, Tables B1/B2, F1–F6 and Appendix G",
+      "Dial_Det_ICASSP_23 (2).pdf, Tables B1/B2, F1–F6, Sections E.8 and E.10 and Appendix G",
       "VKHS/Dial-Det: dialdet/tables.py and configs/tables.json, inspected 2026-12-10"
     ],
     "purpose": "Manuscript-derived comparison reference, not a run artifact or empirical evidence.",
@@ -2561,11 +2561,15 @@
       0.16
     ],
     "pearson_r": 0.97,
-    "replicates": null,
-    "without": null,
+    "replicates": 20000,
+    "without": {
+      "setting": "coco_faster_rcnn_hp",
+      "slope": 0.14,
+      "pearson_r": 0.92
+    },
     "leave_out": {
       "setting": "crowdhuman_r50_fpn_focal",
-      "slope": null,
+      "slope": 0.15,
       "predicted": 0.85,
       "observed": 0.87,
       "prediction_interval": null,
@@ -2869,7 +2873,7 @@
         "standard_error": null,
         "p_value": null,
         "holm_p": null,
-        "survives_holm": null
+        "survives_holm": false
       },
       {
         "name": "removal_R",
@@ -2973,7 +2977,9 @@
     "audit": {
       "waste": 0.023,
       "shortfall": 0.046,
-      "shortfall_hp": 0.078
+      "shortfall_hp": 0.078,
+      "images": 2370,
+      "hp_images": 474
     }
   },
   "diagnostics": {
@@ -3232,7 +3238,8 @@
     "mechanism_holm_survivors_count": 4,
     "exact_optimum_offline_obtained_percent": 99.6,
     "native_focal_allocation_shortfall_thousands": 2.85,
-    "native_focal_total_misses_thousands": 6
+    "native_focal_total_misses_thousands": 6,
+    "risk_configurations_count": 24
   },
   "reference_checks": {
     "scope": "Arithmetic of printed values only, not a validation of experiments",
