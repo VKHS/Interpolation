@@ -1,0 +1,143 @@
+{
+  "dataset": "crowdhuman",
+  "decoders": {
+    "iou_calibration": {
+      "path": "iou_calibration.json",
+      "seconds": 0.144,
+      "sha256": "49d4a4db2fb709a1b77157786ab9abd9f302805c5028a4dfecc30f9b059cf902"
+    },
+    "seq2seq_nms": {
+      "path": "seq2seq_nms.npz",
+      "seconds": 0.698,
+      "sha256": "d5d970a8ad9b9f4a9173e7aa4a91fa0d46e2c60529d6747551441ea28037dccb"
+    }
+  },
+  "details": {
+    "iou_calibration": {
+      "brier_loss": 0.03963139568351458,
+      "parameters": {
+        "bias": 7.731586028327158,
+        "jaccard_exponent": -0.9005719940589085,
+        "log_negative_jaccard_rate": -0.7338240196187189,
+        "log_negative_score_rate": -1.250809472171535,
+        "log_negative_shape": 5.837068136549637,
+        "log_positive_jaccard_rate": -0.7527042026961344,
+        "log_positive_score_rate": -1.061620029823908,
+        "log_positive_shape": 5.837324109836015,
+        "score_exponent": 19.014258796362267
+      },
+      "samples": 920
+    },
+    "seq2seq_nms": {
+      "config": {
+        "dropout": 0.025,
+        "feature_dim": 16,
+        "heads": 4,
+        "hidden_dim": 128,
+        "layers": 2,
+        "model_dim": 64,
+        "seed": 1
+      },
+      "epochs": 8,
+      "history": [
+        {
+          "epoch": 1,
+          "mean_loss": 0.6048625827119682,
+          "steps": 48
+        },
+        {
+          "epoch": 2,
+          "mean_loss": 0.46418883991791454,
+          "steps": 96
+        },
+        {
+          "epoch": 3,
+          "mean_loss": 0.38313082943714744,
+          "steps": 144
+        },
+        {
+          "epoch": 4,
+          "mean_loss": 0.3426155848870028,
+          "steps": 192
+        },
+        {
+          "epoch": 5,
+          "mean_loss": 0.2850883613841116,
+          "steps": 240
+        },
+        {
+          "epoch": 6,
+          "mean_loss": 0.24845987591387064,
+          "steps": 288
+        },
+        {
+          "epoch": 7,
+          "mean_loss": 0.22169246371275564,
+          "steps": 336
+        },
+        {
+          "epoch": 8,
+          "mean_loss": 0.2131810737360721,
+          "steps": 384
+        }
+      ],
+      "learning_rate": 0.0001
+    }
+  },
+  "iou_threshold": 0.5,
+  "is_synthetic": true,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/crowdhuman_r50_fpn_focal/manifest.json",
+  "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+  "schema": "dialdet-decoder-models-v1",
+  "seed": 1,
+  "train_image_ids": [
+    "SYNTHETIC:crowdhuman_focal:fit:0000",
+    "SYNTHETIC:crowdhuman_focal:fit:0001",
+    "SYNTHETIC:crowdhuman_focal:fit:0002",
+    "SYNTHETIC:crowdhuman_focal:fit:0003",
+    "SYNTHETIC:crowdhuman_focal:fit:0004",
+    "SYNTHETIC:crowdhuman_focal:fit:0005",
+    "SYNTHETIC:crowdhuman_focal:fit:0006",
+    "SYNTHETIC:crowdhuman_focal:fit:0007",
+    "SYNTHETIC:crowdhuman_focal:fit:0008",
+    "SYNTHETIC:crowdhuman_focal:fit:0009",
+    "SYNTHETIC:crowdhuman_focal:fit:0010",
+    "SYNTHETIC:crowdhuman_focal:fit:0011",
+    "SYNTHETIC:crowdhuman_focal:fit:0012",
+    "SYNTHETIC:crowdhuman_focal:fit:0013",
+    "SYNTHETIC:crowdhuman_focal:fit:0014",
+    "SYNTHETIC:crowdhuman_focal:fit:0015",
+    "SYNTHETIC:crowdhuman_focal:fit:0016",
+    "SYNTHETIC:crowdhuman_focal:fit:0017",
+    "SYNTHETIC:crowdhuman_focal:fit:0018",
+    "SYNTHETIC:crowdhuman_focal:fit:0019",
+    "SYNTHETIC:crowdhuman_focal:fit:0020",
+    "SYNTHETIC:crowdhuman_focal:fit:0021",
+    "SYNTHETIC:crowdhuman_focal:fit:0022",
+    "SYNTHETIC:crowdhuman_focal:fit:0023",
+    "SYNTHETIC:crowdhuman_focal:fit:0024",
+    "SYNTHETIC:crowdhuman_focal:fit:0025",
+    "SYNTHETIC:crowdhuman_focal:fit:0026",
+    "SYNTHETIC:crowdhuman_focal:fit:0027",
+    "SYNTHETIC:crowdhuman_focal:fit:0028",
+    "SYNTHETIC:crowdhuman_focal:fit:0029",
+    "SYNTHETIC:crowdhuman_focal:fit:0030",
+    "SYNTHETIC:crowdhuman_focal:fit:0031",
+    "SYNTHETIC:crowdhuman_focal:fit:0032",
+    "SYNTHETIC:crowdhuman_focal:fit:0033",
+    "SYNTHETIC:crowdhuman_focal:fit:0034",
+    "SYNTHETIC:crowdhuman_focal:fit:0035",
+    "SYNTHETIC:crowdhuman_focal:fit:0036",
+    "SYNTHETIC:crowdhuman_focal:fit:0037",
+    "SYNTHETIC:crowdhuman_focal:fit:0038",
+    "SYNTHETIC:crowdhuman_focal:fit:0039",
+    "SYNTHETIC:crowdhuman_focal:fit:0040",
+    "SYNTHETIC:crowdhuman_focal:fit:0041",
+    "SYNTHETIC:crowdhuman_focal:fit:0042",
+    "SYNTHETIC:crowdhuman_focal:fit:0043",
+    "SYNTHETIC:crowdhuman_focal:fit:0044",
+    "SYNTHETIC:crowdhuman_focal:fit:0045",
+    "SYNTHETIC:crowdhuman_focal:fit:0046",
+    "SYNTHETIC:crowdhuman_focal:fit:0047"
+  ]
+}

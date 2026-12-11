@@ -1,0 +1,19 @@
+% SYNTHETIC rehearsal output of run_SYNTHETIC_replica.py. Not a result of the paper.
+\begin{tabular}{llrrrrrrr}
+\toprule
+Evidence & Decoder & AP50 frozen & AP50 own & MR$-$2 & JI & ms & COCO v8n & COCO FR \\
+\midrule
+native & Greedy NMS, tuned & 91.91 & – & 35.34 & 81.23 & .11 & 73.55 & 73.70 \\
+native & Soft-NMS & 88.63 & 86.69 & 47.06 & 69.90 & .18 & 74.46 & 73.76 \\
+native & DIoU-NMS & 91.75 & – & 36.01 & 79.38 & .15 & 73.55 & 73.93 \\
+native & CP-Cluster & 88.62 & 91.18 & 45.56 & 66.76 & .16 & 78.07 & 77.43 \\
+own & IoU-calibration & 87.67 & 92.55 & 46.49 & 75.58 & .13 & 75.42 & 73.20 \\
+own & Seq2Seq-NMS & 88.25 & – & 46.44 & 68.62 & .60 & – & – \\
+own & ASA-NMS & 91.50 & – & 36.91 & 80.33 & .07 & 78.11 & 76.92 \\
+own & Appearance QUBO & 93.40 & – & 6.95 & 93.94 & .38 & 75.92 & 76.36 \\
+ours & Local rule L & 92.08 & – & 21.78 & 88.37 & 3.70 & 74.36 & 75.46 \\
+ours & ASA-NMS* & 90.07 & – & 14.19 & 89.35 & 3.71 & 74.16 & 72.60 \\
+ours & DPP-MAP* & 89.08 & – & 40.65 & 74.61 & 3.92 & 72.75 & 73.22 \\
+ours & DIAL-Det S & 88.84 & 70.95 & 44.19 & 77.94 & 65.32 & 74.93 & 74.08 \\
+\bottomrule
+\end{tabular}

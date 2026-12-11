@@ -1,0 +1,63 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 33,
+    "mean": 15.833333333333334,
+    "p99": 32.54
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": 5.5449,
+      "measured": 10.1449,
+      "reference": 4.6,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "coco_yolo26s_o2m",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/coco_yolo26s_o2m/seed1/union/manifest.json",
+  "manifest_sha256": "6627c4ab5c30715884dc48a8009911b2bc65d76ee39ca9afd7d70f7548ca07e2",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 135,
+        "matched": 124,
+        "n_images": 24,
+        "pooled_shortfall": 0.08148148148148149
+      },
+      "shortfall_people": 11,
+      "shortfall_percent": 8.148148148148149
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 138,
+        "matched": 124,
+        "n_images": 24,
+        "pooled_shortfall": 0.10144927536231885
+      },
+      "shortfall_people": 14,
+      "shortfall_percent": 10.144927536231885
+    }
+  },
+  "native_decoders": [
+    {
+      "class_aware": true,
+      "iou": 0.7,
+      "max_detections": 300,
+      "type": "nms"
+    }
+  ],
+  "predictions_sha256": "4dbb7b60e843e9d1bd1d798f2ff9e9d6380114dc9db986f51260a79e8900a9ce",
+  "reference": {
+    "metric": "AP",
+    "setting": "COCO YOLO26s O2M",
+    "source": "Table 1, column Native, K = 100",
+    "value": 48.42
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

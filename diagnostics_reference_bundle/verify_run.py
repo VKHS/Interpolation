@@ -84,8 +84,8 @@ def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
         require(isinstance(info["checkpoint_sha256"], str) and len(info["checkpoint_sha256"]) == 64, "missing checkpoint hash")
         if mode == "timing":
             require(inf.get("precision") == "fp16", "timing run not FP16")
-        if mode in ("full", "budgets"):
-            for name, val in {"rho":.08,"eta":.2,"lam":1.25,"p":2,"theta":.05}.items():
+        if mode in ("full", "budgets", "no_price"):
+            for name, val in {"rho":0 if mode == "no_price" else .08,"eta":.2,"lam":1.25,"p":2,"theta":.05}.items():
                 require(summary.get("solver",{}).get(name) == val, "unexpected solver parameter "+name)
         # Bind the actual diagnostics records to the registered primary selections.
         primary = {}
@@ -114,25 +114,29 @@ def verify(path, rows, mode, maps=(), expected_images=2370, rehearsal=False):
                         "candidate digest mismatch: "+str(entry["image_id"]))
         # For the standard pipeline, tie the checkpoint to its training sidecar.
         # If archived separately, use --path-map to restore original paths.
-        if mode != "timing":
+        if mode in ("timing", "no_price"):
+            runs = prediction_dir.parents[2 if mode == "timing" else 3]
+            deployed = runs / "crowdhuman_r50_fpn_focal" / ("seed1" if mode == "timing" else f"seed{seed}") / "run" / "training" / "training_summary.json"
+            summaries = [deployed] if deployed.is_file() else []
+        else:
             summaries = list(prediction_dir.parent.glob("train*/training_summary.json"))
             summaries += list(prediction_dir.parent.glob("training_summary.json"))
             summaries = sorted(set(summaries))
-            require(len(summaries) == 1, "cannot uniquely locate training summary")
-            if len(summaries) == 1:
-                train = document(summaries[0])
-                cfg = train.get("training_config", {})
-                require(cfg.get("seed") == seed, "training seed does not match registered seed")
-                checkpoint = resolve(train["checkpoint"], maps)
-                require(digest(checkpoint) == info["checkpoint_sha256"], "checkpoint hash mismatch")
-                if mode == "no_mass_loss":
-                    require(cfg.get("beta") == 0, "wrong mass-loss configuration")
-                elif mode == "no_transitivity":
-                    require(cfg.get("gamma") == 0, "wrong transitivity configuration")
-                elif mode == "no_rescue":
-                    require(train.get("model_config",{}).get("use_rescue") is False, "wrong rescue configuration")
-                else:
-                    require(cfg.get("beta") == .1 and cfg.get("gamma") == .05, "wrong full-model loss configuration")
+        require(len(summaries) == 1, "cannot uniquely locate training summary")
+        if len(summaries) == 1:
+            train = document(summaries[0])
+            cfg = train.get("training_config", {})
+            require(cfg.get("seed") == (1 if mode == "timing" else seed), "training seed does not match registered seed")
+            checkpoint = resolve(train["checkpoint"], maps)
+            require(digest(checkpoint) == info["checkpoint_sha256"], "checkpoint hash mismatch")
+            if mode == "no_mass_loss":
+                require(cfg.get("beta") == 0, "wrong mass-loss configuration")
+            elif mode == "no_transitivity":
+                require(cfg.get("gamma") == 0, "wrong transitivity configuration")
+            elif mode == "no_rescue":
+                require(train.get("model_config",{}).get("use_rescue") is False, "wrong rescue configuration")
+            else:
+                require(cfg.get("beta") == .1 and cfg.get("gamma") == .05, "wrong full-model loss configuration")
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as e:
         errors.append("provenance unavailable or invalid: "+str(e))
     return info, errors

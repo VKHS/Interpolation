@@ -1,0 +1,63 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 41,
+    "mean": 18.041666666666668,
+    "p99": 39.16
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": 21.8727,
+      "measured": 27.2727,
+      "reference": 5.4,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "citypersons_r50_fpn",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/citypersons_r50_fpn/seed1/union/manifest.json",
+  "manifest_sha256": "1c480eff0169ed680919a18455b5028b349d2fff281254401cc3569f56fcffcd",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 142,
+        "matched": 112,
+        "n_images": 24,
+        "pooled_shortfall": 0.2112676056338028
+      },
+      "shortfall_people": 30,
+      "shortfall_percent": 21.12676056338028
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 154,
+        "matched": 112,
+        "n_images": 24,
+        "pooled_shortfall": 0.2727272727272727
+      },
+      "shortfall_people": 42,
+      "shortfall_percent": 27.27272727272727
+    }
+  },
+  "native_decoders": [
+    {
+      "class_aware": true,
+      "iou": 0.5,
+      "max_detections": 100,
+      "type": "nms"
+    }
+  ],
+  "predictions_sha256": "5b88130708b6c6930a246ad54cadd21096bbc00849f12376b9b1b9eddba598ca",
+  "reference": {
+    "metric": "MR-2",
+    "setting": "CityPersons R50-FPN",
+    "source": "Table 1, column Native, K = 100",
+    "value": 12.9
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

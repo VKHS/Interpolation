@@ -15,9 +15,6 @@ BUDGETS = {"10","25","50","100","200"}
 REFERENCE_ONLY = {"estimate_source","selection_source"}
 ONE_DECIMAL_BUDGETS = {("100","binding"),("200","binding"),("200","full")}
 DERIVED = set()
-WITHOUT_COMPARISON = {
-    "native_focal_total_misses_thousands":"the tables hold no count of annotated objects, so the total misses of the native decoder cannot be formed",
-    "price_removal_unmatched_outputs_difference_per_image":"the job writes no diagnostics of the rho = 0 run, so its difference to the full model cannot be formed"}
 
 def derived_paths(ref):
     entries=(ref.get("table2") or {}).get("external") or []
@@ -35,6 +32,8 @@ def tolerance(path):
         return 0
     if k in ("hp_images","family_size","holm_survivors"):
         return 0
+    if k == "native_total_misses_thousands":
+        return .05
     if path[:2] == ("diagnostics","certificates"):
         if k in ("true_gap_median","certified_gap_median","realized_misses_mean","uncertified","fallback","p50","p90"):
             return .005
@@ -87,10 +86,18 @@ def compare(ref, actual, path=(), out=None):
                     "status":"unavailable" if actual is None else "within_tolerance" if ok else "different"})
     return out
 
-def integrity(a, ref, rehearsal=False):
+def marked_beside(path):
+    try:
+        value=json.loads(Path(path).with_name("SYNTHETIC_ONLY.json").read_text())
+    except (OSError,ValueError):
+        return False
+    return isinstance(value,dict) and value.get("synthetic_only") is True
+
+def integrity(a, ref, rehearsal=False, complete=False, beside=False):
     errors=[]
+    whole=complete or not rehearsal
     pipeline=a.get("schema")=="dialdet-table-values-v1" and bool(a.get("runs")) and not a.get("reference_only")
-    synthetic=bool(a.get("synthetic_only") or a.get("not_experimental_evidence"))
+    synthetic=bool(a.get("synthetic_only") or a.get("not_experimental_evidence") or beside)
     if rehearsal:
         if not pipeline or not synthetic:
             errors.append("rehearsal needs a pipeline-format tables document marked synthetic")
@@ -99,7 +106,7 @@ def integrity(a, ref, rehearsal=False):
     settings=a.get("settings") or []
     keys=[r.get("key") for r in settings]
     known={r["key"] for r in ref["settings"]}
-    if rehearsal:
+    if not whole:
         if not keys or len(set(keys))!=len(keys) or not set(keys)<=known:
             errors.append("rehearsal needs known, distinct setting keys")
     elif len(keys)!=16 or set(keys)!=known:
@@ -124,8 +131,11 @@ def integrity(a, ref, rehearsal=False):
             else:
                 errors.append(f"{key}/{k}: missing metrics")
             if k in ("10","100"):
+                untested=rehearsal and b.get("standard_error")==0
                 for f in ("half_width","standard_error","p_value","holm_p"):
                     v=b.get(f)
+                    if untested and v is None and f in ("p_value","holm_p"):
+                        continue
                     if not isinstance(v,(float,int)) or not math.isfinite(v) or v<0 or (f in ("p_value","holm_p") and v>1):
                         errors.append(f"{key}/{k}: invalid {f}")
             if k=="100":
@@ -134,7 +144,7 @@ def integrity(a, ref, rehearsal=False):
                         errors.append(f"{key}/{k}: missing {f}")
     if a.get("table1",{}).get("rows")!=settings:
         errors.append("table1 rows do not equal settings")
-    if not rehearsal:
+    if whole:
         for k in SECTIONS:
             if not a.get(k):
                 errors.append("missing section "+k)
@@ -202,8 +212,13 @@ def additional(ref, a, rows):
         compare(expected,extra_misses.get(name),("diagnostics","corruption_extra_misses_thousands",name),rows)
     focal=ref["regression"]["leave_out"]["setting"]
     row=next((r for r in a.get("settings") or [] if isinstance(r,dict) and r.get("key")==focal),None)
-    native=native_allocation_misses(row)
+    counted=(row or {}).get("native_miss_decomposition") or {}
+    native=counted.get("allocation_shortfall") if number(counted.get("allocation_shortfall")) else native_allocation_misses(row)
     compare(take("native_focal_allocation_shortfall_thousands"),None if native is None else native/1000,("settings",focal,"native_allocation_misses_thousands"),rows)
+    total=counted.get("total_diagnostic_misses")
+    compare(take("native_focal_total_misses_thousands"),total/1000 if number(total) else None,("settings",focal,"native_total_misses_thousands"),rows)
+    price=(diagnostics.get("price_unmatched") or {}).get("difference_per_image")
+    compare(take("price_removal_unmatched_outputs_difference_per_image"),price if number(price) else None,("diagnostics","price_unmatched","difference_per_image"),rows)
     reported=take("focal_seed_deltas")
     base=("settings",focal,"budgets")
     series={}
@@ -217,22 +232,21 @@ def additional(ref, a, rows):
         values=spreads.get(name)
         usable=isinstance(values,list) and len(values)>1 and all(isinstance(v,(float,int)) and not isinstance(v,bool) for v in values)
         compare(expected,stdev(values) if usable else None,base+("seed_sd",name),rows)
-    unruled=sorted(set(extra)-used-set(WITHOUT_COMPARISON))
+    unruled=sorted(set(extra)-used)
     if unruled:
         raise LookupError("reference entries without a comparison rule: "+", ".join(unruled))
     return rows
-
-def without_comparison(ref):
-    extra=ref.get("reported_additional") or {}
-    return [{"reference":"reported_additional."+name,"reported":extra[name],"reason":reason} for name,reason in WITHOUT_COMPARISON.items() if name in extra]
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("tables")
     p.add_argument("--reference",default=str(REFERENCE))
     p.add_argument("--output",default="tables_comparison.json")
-    p.add_argument("--rehearsal",action="store_true",help="Form checks on a tables file marked synthetic; no comparison with reported values; never evidence")
+    p.add_argument("--rehearsal",action="store_true",help="Form checks on a tables file marked synthetic, in the file or by SYNTHETIC_ONLY.json beside it; no comparison with reported values; never evidence")
+    p.add_argument("--complete",action="store_true",help="With --rehearsal: also require all sixteen settings and every section")
     args=p.parse_args()
+    if args.complete and not args.rehearsal:
+        p.error("--complete goes with --rehearsal; without --rehearsal the document is always checked completely")
     try:
         ref=load(args.reference)
     except (OSError,ValueError) as e:
@@ -247,7 +261,7 @@ def main():
         a=None
     if a is not None:
         try:
-            errors+=integrity(a,ref,args.rehearsal)
+            errors+=integrity(a,ref,args.rehearsal,args.complete,marked_beside(args.tables))
             if not args.rehearsal:
                 DERIVED.clear()
                 DERIVED.update(derived_paths(ref))
@@ -258,9 +272,8 @@ def main():
             errors.append(f"malformed tables document: {type(e).__name__}: {e}")
     counts={s:sum(r["status"]==s for r in rows) for s in ("within_tolerance","different","unavailable")}
     scope="rehearsal on synthetic data: form only, never evidence" if args.rehearsal else "published aggregate comparison, not authenticity verification"
-    untested=[] if args.rehearsal else without_comparison(ref)
-    report={"scope":scope,"rehearsal":args.rehearsal,"integrity_errors":errors,"counts":counts,"without_comparison":untested,"comparisons":rows}
-    summary=json.dumps({"integrity_errors":len(errors),**counts,"without_comparison":len(untested)})
+    report={"scope":scope,"rehearsal":args.rehearsal,"complete":args.complete or not args.rehearsal,"integrity_errors":errors,"counts":counts,"comparisons":rows}
+    summary=json.dumps({"integrity_errors":len(errors),**counts})
     try:
         Path(args.output).write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
     except (OSError,ValueError) as e:

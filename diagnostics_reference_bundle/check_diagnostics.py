@@ -16,6 +16,33 @@ def ratio(n,d): return 100*n/d if d else None
 def quant(x,p):
     if not x:return None
     a=sorted(x); t=(len(a)-1)*p; i=int(t); return a[i]+(a[min(i+1,len(a)-1)]-a[i])*(t-i)
+RESULTS=('optimum','returned_optimal','true_gap_ratio')
+FLAGS=('exact_requested','optimum_solved','offline_milp_attempted','offline_milp_solved')
+def exact_issues(c):
+    found=[]
+    def need(ok,msg):
+        if not ok:found.append(msg)
+    results=[key in c for key in RESULTS]; fallback=c.get('status')=='fallback'; equal=not fallback and c.get('lower')==c.get('upper')
+    if 'exact_requested' in c:
+        solved=c.get('optimum_solved') is True; asked=c.get('exact_requested') is True; tried=c.get('offline_milp_attempted') is True
+        need(all(isinstance(c.get(key),bool) for key in FLAGS),'exact-status flags incomplete')
+        need(all(results) if solved else not any(results),'exact-solution fields do not follow optimum_solved')
+        need(('optimum_source' in c)==solved,'optimum_source does not follow optimum_solved')
+        need(asked or not (solved or tried),'exact result without an exact request')
+        need(tried or c.get('offline_milp_solved') is not True,'offline solve without an attempt')
+        need(tried==(asked and not fallback and not equal),'offline attempt does not follow the request and the bounds')
+        if solved:
+            need(c.get('optimum_source')==('equal_certificate_bounds' if equal else 'milp'),'optimum_source does not fit the bounds')
+            need(equal or c.get('offline_milp_solved') is True,'optimum without a solved offline problem')
+            if 'offline_incumbent' in c and 'optimum' in c:need(c['optimum']>=c['offline_incumbent'],'optimum below the offline incumbent')
+        need(solved or not (asked and equal),'equal bounds not recorded as the optimum')
+    else:
+        fields=results+['optimum_solved' in c]
+        need(all(fields) or not any(fields),'incomplete exact-solution fields')
+    if all(results):
+        need(c['true_gap_ratio']>=0 and c['returned_optimal']==(c['true_gap_ratio']==0),'exact-solution fields disagree')
+        if equal:need(c['returned_optimal'] is True and c.get('optimum_solved') is True and c['optimum']==c['lower'],'equal bounds not marked optimal')
+    return found
 def read(path, mode="full", rehearsal=False):
     out=[]; seen=set(); issues=[]
     with Path(path).open() as stream:lines=list(stream)
@@ -47,11 +74,8 @@ def read(path, mode="full", rehearsal=False):
                 if c['status']=='rounded_optimum':check(c['lower']==c['upper'],'rounded optimum not equal')
                 if c['status']=='certified':check(c['gate_ratio']<=.015+1e-12,'gate exceeded')
                 if c['status']=='uncertified':check(c['gate_ratio']>.015,'uncertified below gate')
-            exact=[key in c for key in ('optimum','optimum_solved','returned_optimal','true_gap_ratio')]
-            check(all(exact) or not any(exact),'incomplete exact-solution fields')
-            if all(exact):
-                check(c['true_gap_ratio']>=0 and c['returned_optimal']==(c['true_gap_ratio']==0),'exact-solution fields disagree')
-                if c['status']=='rounded_optimum':check(c['returned_optimal'] is True and c['optimum_solved'] is True,'rounded optimum not marked optimal')
+            for message in exact_issues(c):check(False,message)
+            if 'oracle_exact_solved' in r:check(isinstance(r['oracle_exact_solved'],bool) and r['oracle_exact_solved']==('both_exact' in r.get('oracle',{})),'oracle exact flag does not follow the oracle outcomes')
             required_budgets = BUDGETS if mode in ('full','budgets') else ()
             for bk in sorted(set(required_budgets) | {int(v) for v in r['budgets']}):
                 b=r['budgets'].get(str(bk))
@@ -99,9 +123,10 @@ def compare(actual,target):
     return out
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','budgets'],default='full');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--rehearsal',action='store_true',help='Form and run-file checks on a run marked synthetic; no comparison with reported values; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('files',nargs='+',help='One diagnostics.jsonl per seed (five for budgets)');p.add_argument('--mode',choices=['full','timing','no_rescue','no_transitivity','no_mass_loss','no_price','budgets'],default='full');p.add_argument('--paired',help='With --mode no_price: diagnostics.jsonl of the full model of the same seed');p.add_argument('--output',default='diagnostics_comparison.json');p.add_argument('--schema-only',action='store_true',help='Skip provenance only for schema tests; never evidence');p.add_argument('--rehearsal',action='store_true',help='Form and run-file checks on a run marked synthetic; no comparison with reported values; never evidence');p.add_argument('--path-map',action='append',default=[],metavar='OLD=NEW');a=p.parse_args(); sets=[]; issues={}; provenance=[]; provenance_issues=[]; maps=[tuple(v.split('=',1)) for v in a.path_map]
     if any(len(v)!=2 for v in maps):p.error('--path-map needs OLD=NEW')
     if a.rehearsal and a.schema_only:p.error('--rehearsal checks the run files; do not combine it with --schema-only')
+    if (a.mode=='no_price')!=bool(a.paired):p.error('--paired goes with --mode no_price and only with it')
     try:t=json.loads(TARGET.read_text())
     except (OSError,ValueError) as e:p.error(f'the targets file cannot be read: {e}')
     digests=[]
@@ -111,6 +136,16 @@ def main():
         sets.append(rows);issues[path]={'rows':len(rows),'issue_count':len(errs),'issues_first_100':errs[:100]}
         if not a.schema_only:
             info,errs=verify(path,rows,a.mode,maps,expected_images=AUDIT_IMAGES,rehearsal=a.rehearsal);provenance.append(info);provenance_issues.extend(errs)
+    paired=[]
+    if a.paired:
+        try:paired,errs=read(a.paired,'budgets',a.rehearsal);digests.append(digest(a.paired))
+        except (OSError,UnicodeError) as e:paired,errs=[],[f'the file cannot be read: {e}']
+        issues[a.paired]={'rows':len(paired),'issue_count':len(errs),'issues_first_100':errs[:100]}
+        if not a.schema_only:
+            info,errs=verify(a.paired,paired,'budgets',maps,expected_images=AUDIT_IMAGES,rehearsal=a.rehearsal);provenance_issues.extend('paired run: '+e for e in errs)
+            for key,text in (('seed','seed'),('manifest_sha256','candidate manifest'),('checkpoint_sha256','checkpoint')):
+                if info.get(key) is None or info.get(key)!=provenance[0].get(key):provenance_issues.append(f'the paired runs differ in {text}')
+            provenance.append(info)
     if len(set(digests))!=len(digests):provenance_issues.append('Repeated input file contents')
     if a.mode=='budgets' and not a.schema_only:provenance_issues.extend(distinct_seeds(provenance))
     aggregate_issues=[]; count=[len(r) for r in sets]; expected=5 if a.mode=='budgets' else 1; complete=len(sets)==expected and all(n>0 if a.rehearsal else n==AUDIT_IMAGES for n in count)
@@ -121,6 +156,12 @@ def main():
         else:
             measured=aggregates(sets[0]);comparison={}
             if a.mode=='timing':comparison['workload']=compare(measured['workload'],t['workload'])
+            elif a.mode=='no_price':
+                left={str(r['image_id']):r for r in paired};right={str(r['image_id']):r for r in sets[0]}
+                if not left or set(left)!=set(right) or any(left[k]['miss_bound']['Q']!=right[k]['miss_bound']['Q'] for k in left):raise ValueError('the paired runs differ in images or in attainable objects')
+                unmatched=lambda rows:sum(r['identity']['selected']-r['miss_bound']['C'] for r in rows.values())
+                measured['price']={'images':len(left),'unmatched_full':unmatched(left),'unmatched_no_price':unmatched(right),'unmatched_difference_per_image':(unmatched(right)-unmatched(left))/len(left)}
+                comparison['price']=compare(measured['price'],t['price'])
             else:
                 comparison['identity']=compare(measured['identity'],t['identity'][a.mode])
                 if a.mode=='full':

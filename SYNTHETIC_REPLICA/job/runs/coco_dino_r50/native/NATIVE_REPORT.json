@@ -1,0 +1,61 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 35,
+    "mean": 17.083333333333332,
+    "p99": 34.54
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": -2.6,
+      "measured": 0.0,
+      "reference": 2.6,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "coco_dino_r50",
+  "images": 24,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/coco_dino_r50/seed1/union/manifest.json",
+  "manifest_sha256": "0d68a497e1df2e6019dcd335ceb7aec9dde1a999136dfd6e129480a360421a9e",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 145,
+        "matched": 139,
+        "n_images": 24,
+        "pooled_shortfall": 0.041379310344827586
+      },
+      "shortfall_people": 6,
+      "shortfall_percent": 4.137931034482759
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 148,
+        "matched": 148,
+        "n_images": 24,
+        "pooled_shortfall": 0.0
+      },
+      "shortfall_people": 0,
+      "shortfall_percent": 0.0
+    }
+  },
+  "native_decoders": [
+    {
+      "max_detections": 300,
+      "type": "topk"
+    }
+  ],
+  "predictions_sha256": "66e89812e1c0bcb0204eec61c87e03b5d4a830fff1b95ae0b5e66839ff2f5509",
+  "reference": {
+    "metric": "AP",
+    "setting": "COCO DINO-R50",
+    "source": "Table 1, column Native, K = 100",
+    "value": 50.62
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

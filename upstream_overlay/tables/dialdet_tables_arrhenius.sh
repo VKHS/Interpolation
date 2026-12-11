@@ -275,8 +275,10 @@ if stage mechanisms; then
       else
         mkdir -p "$out"
         config="$out/solver.json"
+        recorded="$(dirname "$(dirname "$model")")/inference/INFERENCE.json"
+        require "$recorded" "inference record of encoder $encoder, seed $seed"
         "$PYTHON" -c 'import json,sys; s=json.load(open(sys.argv[1]))["solver"]; s.update(json.loads(sys.argv[2])); json.dump({"solver": s}, open(sys.argv[3], "w"), indent=2)' \
-          "$DEPLOYED_CONFIG" "$solver" "$config" < /dev/null
+          "$recorded" "$solver" "$config" < /dev/null
       fi
       retire "$out/inference"
       dial infer --manifest "$FOCAL" --checkpoint "$model" --config "$config" "${mass[@]}" --budgets 100 \

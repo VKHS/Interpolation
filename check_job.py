@@ -16,8 +16,10 @@ SHOWN=5
 
 def cases(runs):
     seed=lambda number:runs/FOCAL/f"seed{number}"/"diagnostics"/"diagnostics.jsonl"
-    listed=[("full",[seed(1)]),("budgets",[seed(number) for number in SEEDS]),("timing",[runs/"timing"/FOCAL/"diagnostics"/"diagnostics.jsonl"])]
-    return listed+[(name,[runs/"mechanisms"/name/"seed1"/"diagnostics"/"diagnostics.jsonl"]) for name in REMOVALS]
+    removal=lambda name:runs/"mechanisms"/name/"seed1"/"diagnostics"/"diagnostics.jsonl"
+    listed=[("full",[seed(1)],[]),("budgets",[seed(number) for number in SEEDS],[]),("timing",[runs/"timing"/FOCAL/"diagnostics"/"diagnostics.jsonl"],[])]
+    listed+=[(name,[removal(name)],[]) for name in REMOVALS]
+    return listed+[("no_price",[removal("no_price")],["--paired",str(seed(1))])]
 
 def document(path):
     try:
@@ -53,8 +55,7 @@ def tables_findings(report):
     for entry in report.get("comparisons") or []:
         if entry.get("status")!="within_tolerance":
             values.setdefault(entry.get("status"),[]).append(f"{entry.get('path')}: printed {entry.get('reference')}"+measured(entry.get("actual")))
-    untested=[f"{entry.get('reference')}: printed {entry.get('reported')}; {entry.get('reason')}" for entry in report.get("without_comparison") or []]
-    return [("tables",errors,len(errors))],[(kind,texts,len(texts)) for kind,texts in values.items()]+[("no comparison",untested,len(untested))]
+    return [("tables",errors,len(errors))],[(kind,texts,len(texts)) for kind,texts in values.items()]
 
 def show(name,code,found,log,meaning=MEANING):
     log(f"{name:<16} exit {code}   {meaning[code]}")
@@ -78,12 +79,12 @@ def run(command,report,findings):
     return code,found
 
 def main(argv=None,log=print):
-    p=argparse.ArgumentParser(description="Run every check of this workspace on one job folder: the six diagnostics modes and the tables.")
+    p=argparse.ArgumentParser(description="Run every check of this workspace on one job folder: the seven diagnostics modes and the tables.")
     p.add_argument("job",type=Path,help="folder that holds runs/ and tables/tables.json, as left by tables/dialdet_tables_arrhenius.sh")
     p.add_argument("--tables",type=Path,help="tables.json, if it is not at JOB/tables/tables.json")
-    p.add_argument("--reports",type=Path,default=Path("validation_reports"),help="folder for the seven report files")
+    p.add_argument("--reports",type=Path,default=Path("validation_reports"),help="folder for the eight report files")
     p.add_argument("--path-map",action="append",default=[],metavar="OLD=NEW",help="for a job folder moved to another root; may be repeated")
-    p.add_argument("--rehearsal",action="store_true",help="for a synthetic tree made by run_SYNTHETIC_fixture.py; never evidence")
+    p.add_argument("--rehearsal",action="store_true",help="for a synthetic tree made by run_SYNTHETIC_fixture.py or run_SYNTHETIC_replica.py; never evidence")
     args=p.parse_args(argv)
     runs=args.job/"runs"
     tables=args.tables or args.job/"tables"/"tables.json"
@@ -95,13 +96,18 @@ def main(argv=None,log=print):
     meaning={**MEANING,0:"form, rows and run files are consistent"} if args.rehearsal else MEANING
     maps=[item for value in args.path_map for item in ("--path-map",value)]
     codes=[]
-    for name,files in cases(runs):
+    for name,files,options in cases(runs):
         report=args.reports/f"diagnostics_{name}.json"
-        code,found=run([sys.executable,"-B",str(DIAGNOSTICS),*map(str,files),"--mode",name,"--output",str(report),*maps,*extra],report,diagnostics_findings)
+        if name=="no_price" and not files[0].is_file():
+            report.unlink(missing_ok=True)
+            code,found=1,([],[("unavailable",["the job wrote no diagnostics of the rho = 0 run, so the price value cannot be compared"],1)])
+        else:
+            code,found=run([sys.executable,"-B",str(DIAGNOSTICS),*map(str,files),"--mode",name,*options,"--output",str(report),*maps,*extra],report,diagnostics_findings)
         show(name,code,found,log,meaning)
         codes.append(code)
     report=args.reports/"tables_comparison.json"
-    code,found=run([sys.executable,"-B",str(TABLES),str(tables),"--output",str(report),*extra],report,tables_findings)
+    complete=["--complete"] if args.rehearsal and (args.job/"exports.list").is_file() else []
+    code,found=run([sys.executable,"-B",str(TABLES),str(tables),"--output",str(report),*extra,*complete],report,tables_findings)
     show("tables",code,found,log,meaning)
     codes.append(code)
     log(f"reports: {args.reports}")

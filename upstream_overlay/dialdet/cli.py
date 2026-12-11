@@ -866,7 +866,7 @@ def dense_groups_command(args):
     models = None
     if args.decoder_models:
         from .comparison import load_decoder_models
-        models = load_decoder_models(args.decoder_models)
+        models, _ = load_decoder_models(args.decoder_models)
     return dense_group_run(args.run, args.output, tuple(args.sizes), args.overlap, args.iou, models)
 
 

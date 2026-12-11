@@ -26,12 +26,17 @@ RUNS is the runs folder written by tables/dialdet_tables_arrhenius.sh.
   python check_diagnostics.py RUNS/mechanisms/no_rescue/seed1/diagnostics/diagnostics.jsonl --mode no_rescue
   python check_diagnostics.py RUNS/mechanisms/no_transitivity/seed1/diagnostics/diagnostics.jsonl --mode no_transitivity
   python check_diagnostics.py RUNS/mechanisms/no_mass_loss/seed1/diagnostics/diagnostics.jsonl --mode no_mass_loss
+  python check_diagnostics.py RUNS/mechanisms/no_price/seed1/diagnostics/diagnostics.jsonl --mode no_price --paired RUNS/crowdhuman_r50_fpn_focal/seed1/diagnostics/diagnostics.jsonl
   python check_diagnostics.py RUNS/crowdhuman_r50_fpn_focal/seed1/diagnostics/diagnostics.jsonl RUNS/crowdhuman_r50_fpn_focal/seed2/diagnostics/diagnostics.jsonl RUNS/crowdhuman_r50_fpn_focal/seed3/diagnostics/diagnostics.jsonl RUNS/crowdhuman_r50_fpn_focal/seed4/diagnostics/diagnostics.jsonl RUNS/crowdhuman_r50_fpn_focal/seed5/diagnostics/diagnostics.jsonl --mode budgets
 
 What is checked
   Rows       one record per image: repeated IDs, counts, component partition,
              certificate status against its bounds and the 1.5% gate, the
-             exact-solution fields (all four or none, and in agreement),
+             exact-solution fields in either form (pinned commit: all four or
+             none, and in agreement; overlay: request, attempt and solved
+             flags, result fields exactly when optimum_solved is true, the
+             source of the optimum against the bounds, the optimum not below
+             the offline incumbent), the oracle exact flag,
              matching bound, the five budgets (full and budgets modes; in the
              other modes the budgets that the run holds), oracle and
              corruption outcomes against the deployed matching, timing values.
@@ -40,9 +45,14 @@ What is checked
              and the training summary: hashes, audit image IDs, 2,370 images,
              seed, folder of the run, budgets, solver constants, and the loss
              settings of the three removals. In budgets mode: five different
-             seeds on one candidate manifest, no file given twice.
+             seeds on one candidate manifest, no file given twice. In no_price
+             mode: rho = 0 with the other solver constants of the full model,
+             the checkpoint of the full model of the same seed, and a paired
+             file of the same seed, candidate manifest and checkpoint.
   Values     aggregates of the rows against the printed values, each within
-             half of its last printed digit.
+             half of its last printed digit. In no_price mode: unmatched
+             outputs per image (selected minus maximum matching at K = 100),
+             the rho = 0 run minus the full model.
 
 Exit codes
   2  invalid or incomplete rows, a file that is missing or cannot be read,
@@ -60,8 +70,11 @@ Options
                      The candidate manifest records every candidate file by
                      its absolute path in the folder of the detector job, so a
                      moved copy needs a second --path-map for that folder.
+  --paired FILE      with --mode no_price: diagnostics.jsonl of the full
+                     model of the same seed
   --schema-only      row checks only, no run files; never evidence
-  --rehearsal        for a synthetic run made by run_SYNTHETIC_fixture.py:
+  --rehearsal        for a synthetic run made by run_SYNTHETIC_fixture.py or
+                     run_SYNTHETIC_replica.py:
                      every row and the run files must be marked synthetic,
                      the population is the manifest's audit list, and no
                      comparison with printed values is made. Exit code 0 means
@@ -74,7 +87,9 @@ Limits
   is not a substitute for predictions.jsonl, frozen candidate inputs or run
   provenance. Timing is comparable only on the same hardware and protocol. AP
   values cannot be reconstructed from diagnostics. The paper reports 30%
-  corruption and the upstream configuration stops at 20%: a run without the
-  30% records is reported as incomplete, not filled in. The offline
-  exact-solved share is computed from the solved status over all audit images
-  and reported separately from the upstream returned-optimal statistic.
+  corruption. At the pinned commit the upstream configuration stops at 20%,
+  and the job writes no diagnostics of the rho = 0 run; the overlay of the
+  workspace adds both. A run without the 30% records is reported as
+  incomplete, not filled in. The offline exact-solved share is computed from
+  the solved status over all audit images and reported separately from the
+  upstream returned-optimal statistic.

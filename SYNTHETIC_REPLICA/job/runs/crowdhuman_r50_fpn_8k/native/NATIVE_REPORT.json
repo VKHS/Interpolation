@@ -1,0 +1,63 @@
+{
+  "budgets": [
+    100,
+    10
+  ],
+  "candidates": {
+    "max": 38,
+    "mean": 19.6875,
+    "p99": 37.38
+  },
+  "checks": {
+    "native_shortfall_percent": {
+      "difference": 19.4522,
+      "measured": 25.6522,
+      "reference": 6.2,
+      "source": "Table 1, column r_N, K = 100"
+    }
+  },
+  "export": "crowdhuman_r50_fpn_8k",
+  "images": 32,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/crowdhuman_r50_fpn_8k/manifest.json",
+  "manifest_sha256": "737a4e06beb61738b96748a2dbc39486ec78536e2e7139c9d7474b5a866e4181",
+  "metrics": {
+    "10": {
+      "matching": {
+        "attainable_under_budget": 218,
+        "matched": 171,
+        "n_images": 32,
+        "pooled_shortfall": 0.21559633027522937
+      },
+      "shortfall_people": 47,
+      "shortfall_percent": 21.55963302752294
+    },
+    "100": {
+      "matching": {
+        "attainable_under_budget": 230,
+        "matched": 171,
+        "n_images": 32,
+        "pooled_shortfall": 0.2565217391304348
+      },
+      "shortfall_people": 59,
+      "shortfall_percent": 25.65217391304348
+    }
+  },
+  "native_decoders": [
+    {
+      "class_aware": true,
+      "iou": 0.5,
+      "max_detections": 100,
+      "type": "nms"
+    }
+  ],
+  "predictions_sha256": "55278123ff5d460d6a42d7063683ea33e3f356c6f9150b4f2d8fb7476b6521c6",
+  "reference": {
+    "metric": "AP50",
+    "setting": "CrowdHuman R50-FPN, 8k",
+    "source": "Table 1, column Native, K = 100",
+    "value": 86.1
+  },
+  "role": "audit",
+  "schema": "dialdet-native-report-v1",
+  "stratum": null
+}

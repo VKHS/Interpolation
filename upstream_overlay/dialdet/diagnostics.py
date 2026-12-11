@@ -207,6 +207,9 @@ def exact_optimum(objective, budget, time_limit=120.):
             "message": str(result.message)}
 
 
+MILP_TOLERANCE_GRID_UNITS = int(1e-6 * GRID_SCALE) + 1
+
+
 def certificate_statistics(certificate, selected, objective=None, budget=None, exact=False, time_limit=120.):
     if not certificate:
         return {"status": "fallback", "exact_requested": bool(exact), "optimum_solved": False,
@@ -231,7 +234,9 @@ def certificate_statistics(certificate, selected, objective=None, budget=None, e
             if result["offline_milp_solved"]:
                 optimum = int(solved["value"])
                 if optimum < returned:
-                    raise ValueError("MILP claimed optimum below a feasible returned objective")
+                    if returned - optimum > MILP_TOLERANCE_GRID_UNITS:
+                        raise ValueError("MILP claimed optimum below a feasible returned objective")
+                    optimum = returned
                 scale = max(2 * certificate["upper_grid"] + certificate["epsilon_twice_grid_units"], 2 * GRID_SCALE)
                 result.update(optimum=optimum, optimum_solved=True, returned_optimal=returned == optimum,
                               true_gap_ratio=2 * (optimum - returned) / scale, optimum_source="milp")

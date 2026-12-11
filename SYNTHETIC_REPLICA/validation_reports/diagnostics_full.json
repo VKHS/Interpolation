@@ -1,0 +1,125 @@
+{
+  "reference_only": true,
+  "mode": "full",
+  "input_checks": {
+    "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/crowdhuman_r50_fpn_focal/seed1/diagnostics/diagnostics.jsonl": {
+      "rows": 32,
+      "issue_count": 0,
+      "issues_first_100": []
+    }
+  },
+  "population_count_and_shape_complete": true,
+  "aggregate_comparison_interpretable": false,
+  "actual_aggregates": {
+    "certificates": {
+      "images": 32,
+      "status": {
+        "rounded_optimum": 78.125,
+        "certified": 0.0,
+        "uncertified": 21.875,
+        "fallback": 0.0
+      },
+      "gate_ratio_percent": {
+        "p50": 15.212095313139343,
+        "p90": 30.424755228236364,
+        "p99": 33.82895235477802
+      },
+      "certified_gap_median": null,
+      "true_gap_median": null,
+      "uncertified_optimal": 100.0,
+      "uncertified_optimal_proven_only": 100.0,
+      "offline_exact_solved_share": 100.0,
+      "repository_exact_optimum_statistic": 100.0,
+      "miss_bound_nonvacuous": 65.625,
+      "miss_bound_mean": 4.46875,
+      "realized_misses_mean": 0.0625
+    },
+    "workload": {
+      "images": 32,
+      "N_mean": 17.96875,
+      "N_p99": 37.14000000000001,
+      "overlap_edges_mean": 61.4375,
+      "rescue_edges_mean": 16.625,
+      "retained_per_candidate": 1.8678260869565217,
+      "components_mean": 7.59375,
+      "component_size_weighted_median": 3.0,
+      "largest_median": 5.0,
+      "largest_p99": 24.0,
+      "enumerated_components": 97.11934156378601,
+      "enumerated_candidates": 77.04347826086956,
+      "split_images": 0.0,
+      "lps_median": 0.0,
+      "lps_p99": 24.0,
+      "stages_ms": {
+        "support": 0.76362225001958,
+        "encoder": 2.549882343743093,
+        "transfer": 0.06354078138315344,
+        "allocation": 36.0826194999504,
+        "checking": 24.634765718758445
+      },
+      "total_ms": {
+        "mean": 64.09443059385467,
+        "p99": 326.5366614407777,
+        "max": 348.3935140011454
+      },
+      "above_soft_target": 40.625,
+      "timed_images": 32
+    },
+    "identity": {
+      "images": 32,
+      "pair_recall": 100.0,
+      "pair_recall_object_balanced": 100.0,
+      "fragmentation": 3.9215686274509802,
+      "bridging": 32.047477744807125,
+      "merges": 12.252747252747254,
+      "splits": 18.036529680365298,
+      "log_mass_p50": 0.20834,
+      "log_mass_p90": 0.548176,
+      "log_mass_units": 575,
+      "mass_robust": 92.3076923076923
+    },
+    "oracle_misses": {
+      "both": 1,
+      "both_exact": 1,
+      "identity": 2,
+      "identity_support": 2,
+      "learned": 2,
+      "quality": 1
+    },
+    "corruption_misses": {
+      "bridging@0": 2,
+      "bridging@0.05": 2,
+      "bridging@0.1": 2,
+      "bridging@0.2": 3,
+      "bridging@0.3": 4,
+      "fragmentation@0": 2,
+      "fragmentation@0.05": 2,
+      "fragmentation@0.1": 2,
+      "fragmentation@0.2": 2,
+      "fragmentation@0.3": 1
+    }
+  },
+  "comparison": {},
+  "limitations": [
+    "Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.",
+    "Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.",
+    "Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.",
+    "Timing comparisons require the same hardware and protocol.",
+    "Offline exact-solve rate and repository returned-optimal statistic have different denominators."
+  ],
+  "provenance": [
+    {
+      "diagnostics_sha256": "c63372e60d3a6a453e544f0ed4a42cf4eb668fc3e6221a4626a77005ea31c5a0",
+      "seed": 1,
+      "checkpoint_sha256": "f7b7d4c1925a70e16fb6a22c149e596194129e06fa5a6430127f50362a854f63",
+      "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+      "predictions_sha256": "92a56dce25b2aba28f0a00bf9628d9e682131f64b865fb4a5ed99770de0bf9e7"
+    }
+  ],
+  "provenance_issues": [],
+  "aggregate_issues": [],
+  "schema_only": false,
+  "rehearsal": true,
+  "rehearsal_scope": "Synthetic run: row form, run files and hashes only. No comparison with reported values. Never evidence.",
+  "provenance_checked_not_authenticity_proven": true
+}

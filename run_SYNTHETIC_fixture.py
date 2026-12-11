@@ -22,9 +22,23 @@ REMOVALS = {"no_rescue":{"beta":.1,"gamma":.05,"use_rescue":False},
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
+def checkout_state(repo):
+    git=lambda *a:subprocess.check_output(["git","-C",str(repo),*a],text=True)
+    if git("rev-parse","HEAD").strip()!=PIN:
+        return None
+    changed=sorted(line[3:] for line in git("status","--porcelain","--untracked-files=no").splitlines() if line.strip())
+    if not changed:
+        return "pinned"
+    overlay=Path(__file__).resolve().parent/"upstream_overlay"
+    listed=json.loads((overlay/"MANIFEST.json").read_text())["original_blobs"]
+    same=lambda path:(overlay/path).is_file() and (repo/path).is_file() and (overlay/path).read_bytes()==(repo/path).read_bytes()
+    if set(changed)<=set(listed) and all(same(path) for path in listed):
+        return "overlay"
+    return None
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--dialdet",required=True,type=Path,help="Local DIAL-Det checkout at the pinned revision")
+    p.add_argument("--dialdet",required=True,type=Path,help="Local DIAL-Det checkout at the pinned revision, clean or with exactly the overlay of this workspace applied")
     p.add_argument("--output",required=True,type=Path)
     p.add_argument("--images",type=int,default=12)
     args=p.parse_args()
@@ -34,11 +48,9 @@ def main():
         p.error("images must be 2..2370")
     if out.exists():
         p.error("use a new output directory")
-    actual=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
-    if actual!=PIN:
-        p.error("checkout must be "+PIN)
-    if subprocess.check_output(["git","-C",str(repo),"status","--porcelain","--untracked-files=no"],text=True).strip():
-        p.error("tracked files of the checkout must be unmodified")
+    state=checkout_state(repo)
+    if state is None:
+        p.error("checkout must be "+PIN+", clean or with exactly the overlay of this workspace applied")
     sys.dont_write_bytecode=True
     sys.path.insert(0,str(repo))
     spec=importlib.util.spec_from_file_location("dialdet_test_fixture",repo/"tests/test_tables.py")
@@ -51,10 +63,11 @@ def main():
     from dialdet.solver import SolverConfig
     quiet=lambda *a,**k:None
     out.mkdir(parents=True)
-    atomic_json(out/"SYNTHETIC_ONLY.json",{"synthetic_only":True,"not_experimental_evidence":True,"source_commit":PIN,"images":args.images,"note":__doc__,
+    atomic_json(out/"SYNTHETIC_ONLY.json",{"synthetic_only":True,"not_experimental_evidence":True,"source_commit":PIN,"source_state":state,"images":args.images,"note":__doc__,
                 "layout":"Folders and run files follow tables/dialdet_tables_arrhenius.sh. Evidence comes from the upstream test helper, not from an encoder.",
                 "stubs":"training_summary.json and calibrated.pt are labelled stand-ins so that the run-file checks can be rehearsed; no model exists.",
                 "removals":"The three removal runs reuse the synthetic evidence generator with other seeds; they exercise layout and modes only.",
+                "no_price":"The rho = 0 run decodes the evidence of the full model of seed 1 again, as the job does. Its diagnostics are written in both source states; the pinned job itself does not write them.",
                 "timing":"All timing fields are null."})
     rng=np.random.default_rng(20261210)
     study=mod.FakeStudy(out,[mod.crowd_record(rng,f"SYNTHETIC:{i:06d}",int(rng.integers(3,10)),background=int(rng.integers(1,5))) for i in range(args.images)],"crowdhuman")
@@ -73,8 +86,8 @@ def main():
                     "model_config":{"use_rescue":settings["use_rescue"]}})
         return checkpoint
 
-    def inference(directory,evidence_seed,methods,budgets,checkpoint,precision):
-        run=study.infer(directory,evidence_seed,methods,budgets,config=SolverConfig())
+    def inference(directory,evidence_seed,methods,budgets,checkpoint,precision,config=None):
+        run=study.infer(directory,evidence_seed,methods,budgets,config=config or SolverConfig())
         pred=run/"predictions.jsonl"
         rows=[json.loads(line) for line in pred.read_text().splitlines()]
         for row in rows:
@@ -105,6 +118,12 @@ def main():
         run=inference(base/"run"/"inference",101+10*number,("dialdet","local","greedy"),[100],checkpoint,"fp32")
         register_run(study.manifest,run,base/"registered")
         diagnose(base,corruption=CORRUPTION if variant=="no_transitivity" else ())
+    base=root/"mechanisms"/"no_price"/"seed1"
+    priceless=SolverConfig(rho=0)
+    atomic_json(base/"solver.json",{"solver":{key:value for key,value in priceless.__dict__.items() if value is not None}})
+    run=inference(base/"inference",1,("dialdet","greedy"),[100],deployed,"fp32",priceless)
+    register_run(study.manifest,run,base/"registered")
+    diagnose(base)
     base=root/"timing"/FOCAL
     run=inference(base/"inference",1,("dialdet",),[100],deployed,"fp16")
     register_run(study.manifest,run,base/"registered")
@@ -119,7 +138,7 @@ def main():
     values=json.loads(result.read_text())
     values.update(synthetic_only=True,not_experimental_evidence=True)
     atomic_json(result,values)
-    print("SYNTHETIC fixture generated with actual DIAL-Det code:",out)
+    print(f"SYNTHETIC fixture generated with actual DIAL-Det code ({state} source):",out)
 
 if __name__=="__main__":
     main()

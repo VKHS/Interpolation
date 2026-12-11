@@ -481,12 +481,19 @@
       "resolution": 10
     }
   },
+  "price": {
+    "unmatched_difference_per_image": {
+      "reported": 0.31,
+      "resolution": 0.01
+    }
+  },
   "notes": [
-    "Table F2 reports 99.6% offline exact optimum obtained. Compare with optimum_solved / audit images; repository certificate_table instead labels returned_optimal / rows with a returned exact incumbent as exact_optimum. Report both, do not equate.",
+    "Section 3 reports .31 unmatched outputs per image removed by the price. Compare with selected minus maximum matching at K = 100, the rho = 0 run minus the full model of the same seed, per audit image.",
+    "Table F2 reports 99.6% offline exact optimum obtained. Compare with optimum_solved / audit images. At the pinned commit certificate_table writes exact_optimum only, which is returned_optimal over the rows with an exact result; with the overlay it also writes offline_exact_solved_share. Report both, do not equate.",
     "Timing table is from a separate timing run when present. Do not compare timing on another device as a replication failure.",
     "Budget statistics use five seeds pooled; do not compare a single seed to pooled targets as if populations were identical.",
     "Oracle and corruption prose uses rounded thousands; differences are rounded separately.",
-    "Current configs/tables.json lists corruption shares 0, .05, .1, .2; manuscript reports .30. Verify original configuration rather than invent .30 records.",
+    "At the pinned commit configs/tables.json and the job list corruption shares 0, .05, .1, .2; the paper reports .30, and the overlay adds it. A run without the .30 records is incomplete; never fill them in.",
     "No published per-image measurements or image IDs are available in the PDFs."
   ]
 }

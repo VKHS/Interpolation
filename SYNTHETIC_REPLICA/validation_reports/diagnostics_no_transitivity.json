@@ -1,0 +1,118 @@
+{
+  "reference_only": true,
+  "mode": "no_transitivity",
+  "input_checks": {
+    "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/mechanisms/no_transitivity/seed1/diagnostics/diagnostics.jsonl": {
+      "rows": 32,
+      "issue_count": 0,
+      "issues_first_100": []
+    }
+  },
+  "population_count_and_shape_complete": true,
+  "aggregate_comparison_interpretable": false,
+  "actual_aggregates": {
+    "certificates": {
+      "images": 32,
+      "status": {
+        "rounded_optimum": 78.125,
+        "certified": 0.0,
+        "uncertified": 21.875,
+        "fallback": 0.0
+      },
+      "gate_ratio_percent": {
+        "p50": 19.26444175274756,
+        "p90": 31.926947988751518,
+        "p99": 36.10242033098184
+      },
+      "certified_gap_median": null,
+      "true_gap_median": null,
+      "uncertified_optimal": null,
+      "uncertified_optimal_proven_only": null,
+      "offline_exact_solved_share": 0.0,
+      "repository_exact_optimum_statistic": null,
+      "miss_bound_nonvacuous": 75.0,
+      "miss_bound_mean": 3.9375,
+      "realized_misses_mean": 0.09375
+    },
+    "workload": {
+      "images": 32,
+      "N_mean": 17.96875,
+      "N_p99": 37.14000000000001,
+      "overlap_edges_mean": 61.4375,
+      "rescue_edges_mean": 16.625,
+      "retained_per_candidate": 1.9930434782608695,
+      "components_mean": 7.53125,
+      "component_size_weighted_median": 3.0,
+      "largest_median": 5.0,
+      "largest_p99": 24.0,
+      "enumerated_components": 97.0954356846473,
+      "enumerated_candidates": 76.52173913043478,
+      "split_images": 0.0,
+      "lps_median": 0.0,
+      "lps_p99": 24.0,
+      "stages_ms": {
+        "support": 0.8128897812298419,
+        "encoder": 2.7833256563098985,
+        "transfer": 0.07321371867874404,
+        "allocation": 43.48699043740112,
+        "checking": 25.502117343791042
+      },
+      "total_ms": {
+        "mean": 72.65853693741064,
+        "p99": 376.82794512944406,
+        "max": 425.8853759993144
+      },
+      "above_soft_target": 40.625,
+      "timed_images": 32
+    },
+    "identity": {
+      "images": 32,
+      "pair_recall": 100.0,
+      "pair_recall_object_balanced": 100.0,
+      "fragmentation": 2.6143790849673203,
+      "bridging": 31.77570093457944,
+      "merges": 13.516483516483516,
+      "splits": 16.210045662100455,
+      "log_mass_p50": 0.20301,
+      "log_mass_p90": 0.5649780000000001,
+      "log_mass_units": 575,
+      "mass_robust": 93.68770764119601
+    },
+    "oracle_misses": {},
+    "corruption_misses": {
+      "bridging@0": 3,
+      "bridging@0.05": 3,
+      "bridging@0.1": 3,
+      "bridging@0.2": 4,
+      "bridging@0.3": 6,
+      "fragmentation@0": 3,
+      "fragmentation@0.05": 3,
+      "fragmentation@0.1": 3,
+      "fragmentation@0.2": 3,
+      "fragmentation@0.3": 3
+    }
+  },
+  "comparison": {},
+  "limitations": [
+    "Checks arithmetic and schema only; cannot establish authenticity or verify model predictions and certificates.",
+    "Image counts/ID equality do not establish correct audit split or independent seeds; check manifests.",
+    "Differences from rounded published values are diagnostic, not proof of error; use the original unrounded values when available.",
+    "Timing comparisons require the same hardware and protocol.",
+    "Offline exact-solve rate and repository returned-optimal statistic have different denominators."
+  ],
+  "provenance": [
+    {
+      "diagnostics_sha256": "86be03fc4bf1074afa8bfa9c4c5ffb4e3a8edcbe7c762077c339561e7b856d48",
+      "seed": 1,
+      "checkpoint_sha256": "9b4a63880f455dc3bb0d0debe3f9963335a3a187056e2965ec735cdb0e334b54",
+      "manifest_sha256": "381a279a173dc147929d6d88b9e61882179f2e049c53cdf721d1c33ceaa42a00",
+      "predictions_sha256": "e6fd826387ea876398ed79f954e88d9fa5a3c65868736428c82eec0396b40147"
+    }
+  ],
+  "provenance_issues": [],
+  "aggregate_issues": [],
+  "schema_only": false,
+  "rehearsal": true,
+  "rehearsal_scope": "Synthetic run: row form, run files and hashes only. No comparison with reported values. Never evidence.",
+  "provenance_checked_not_authenticity_proven": true
+}
