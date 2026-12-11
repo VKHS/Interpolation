@@ -1,0 +1,105 @@
+{
+  "all_tensors": 49,
+  "bytes": 1915418,
+  "content": {
+    "best_dev_loss": 0.45172302424907684,
+    "dev_image_ids": {
+      "list_of": 12,
+      "sha256_of_json": "ae2c1ef78d70035147e4c62a3f6c1efbc8868506c6bc8396b9c955f17ae4d41c"
+    },
+    "epoch": 7,
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "populations": {
+      "dev": {
+        "count": 12,
+        "records": {
+          "list_of": 12,
+          "sha256_of_json": "79043ea3c837a4fd8ceaede9f722a0aaf2527c28378aad9dc6a87149b33f79b3"
+        },
+        "role": "dev",
+        "sha256": "9fed3daa0ddf51f5a1b5becf1371eac6be17dc8e767107bd9689513b3253cc64"
+      },
+      "train": {
+        "count": 48,
+        "records": {
+          "list_of": 48,
+          "sha256_of_json": "822d10d05a4f51f16e0c9bfec8fb835f19a4270131b98f83d9219c75c31df63e"
+        },
+        "role": "train",
+        "sha256": "9cedaf668480a354648f957b87215b69f1599e2487190ee01c5a14987ad887bc"
+      }
+    },
+    "schema": "dialdet-evidence-v1",
+    "temperature": 1.5711523588672516,
+    "temperature_fit": {
+      "edges": 888,
+      "loss_after": 0.36817278131600273,
+      "loss_before": 0.3966786525979201,
+      "normalization": "all eligible unordered support edges, weight one",
+      "population": "development",
+      "status": "FITTED",
+      "temperature": 1.5711523588672516,
+      "temperature_bounds": [
+        0.05,
+        20.0
+      ]
+    },
+    "train_image_ids": {
+      "list_of": 48,
+      "sha256_of_json": "715bb6cd3d28d0046e3ddff189017d683853e1f1b45d0ef3193d5ce7b3594d5e"
+    },
+    "training_config": {
+      "assignment_iou": 0.5,
+      "beta": 0.1,
+      "detector_training": "not performed; frozen candidate exports required",
+      "epoch_selection": "minimum development full evidence loss",
+      "epochs": 30,
+      "gamma": 0.0,
+      "gradient_clip": 5.0,
+      "image_batch_size": 1,
+      "learning_rate": 0.0003,
+      "p": 2.0,
+      "pair_sampling": "all natural unordered support pairs; P=Q; weight=1",
+      "quality_mode": "iou50",
+      "risk_certification": "not performed by evidence training",
+      "seed": 1,
+      "weight_decay": 0.0001
+    }
+  },
+  "epochs_in_history": 7,
+  "file": "runs/mechanisms/no_transitivity/seed1/run/training/calibrated.pt",
+  "is_synthetic": true,
+  "keys": [
+    "best_dev_loss",
+    "dev_image_ids",
+    "epoch",
+    "history",
+    "model_config",
+    "model_state",
+    "populations",
+    "schema",
+    "temperature",
+    "temperature_fit",
+    "train_image_ids",
+    "training_config"
+  ],
+  "lists": "a list of more than 8 entries is given as its length and the SHA-256 of its JSON text",
+  "model_parameters": 471505,
+  "model_tensors": 49,
+  "schema": "dialdet-checkpoint-description-v1",
+  "sha256": "90e39b030b54b71711077bc73f5d72d6f58bb2c590273476e6298551e4121d47"
+}
