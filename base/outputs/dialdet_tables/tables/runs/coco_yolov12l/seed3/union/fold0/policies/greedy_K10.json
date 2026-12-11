@@ -1,0 +1,190 @@
+{
+  "binding_sha256": "2dff835306cf21992e7353d008b26dec5f8542377b5a14cfdd2728f2f9ded52c",
+  "definition": {
+    "audit": {
+      "iou": 0.5,
+      "matching": "maximum_class_consistent_nonignored",
+      "shortfall": "(min(K,H)-C)/min(K,H);zero_if_Q_zero",
+      "waste": "(selected_count-C)/K"
+    },
+    "budget": 10,
+    "candidate_export_protocol": {
+      "coordinate_convention": "original_image_xyxy",
+      "dataset": "coco",
+      "detector": "coco_yolov12l",
+      "export_contract": {
+        "exporter": "SYNTHETIC_generator",
+        "native_decoder": {
+          "class_aware": true,
+          "iou": 0.7,
+          "max_detections": 300,
+          "type": "nms"
+        }
+      },
+      "exporter": "SYNTHETIC_generator",
+      "feature_dimension": 16,
+      "native_candidate_values_immutable": true,
+      "synthetic": true
+    },
+    "checkpoint_sha256": "c564fa218bc5e63baee0f77e83443a8d629d03c234887ccf6403edf5146dea2f",
+    "constraint": "at_most_global_K",
+    "control": {
+      "objective": "same_F",
+      "stop": "nonpositive_marginal"
+    },
+    "fallback": {
+      "large_valid_gap": "return_uncertified_incumbent",
+      "rule": "quality_ordered_local_raw_affinity",
+      "threshold": 0.3,
+      "trigger": "numerical_integrity_failure_only"
+    },
+    "fitting_population_ids": {
+      "dev": [
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0021",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0022",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0023"
+      ],
+      "train": [
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0012",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0013",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0014",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0015",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0016",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0017",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0018",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0019",
+        "SYNTHETIC:coco_val2017_crossfit:evaluation:0020"
+      ]
+    },
+    "identity_mass": "sum_unthresholded_calibrated_r_power_p_before_allocation_threshold",
+    "identity_temperature": 0.05000000000000001,
+    "implementation_sha256": "2b83fba47190b380aad6d138e414862699977d2f5653966e8b2c22539903fa01",
+    "implementation_version": "1.0.0",
+    "method": "greedy_control",
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 91,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "quality_mode": "coco",
+    "ranking": {
+      "complete_method_track": "evaluator_matched_quality_q",
+      "membership_track": "native_detector_scores",
+      "tie_break": "candidate_id"
+    },
+    "solver": {
+      "beam_width": 64,
+      "cert_fraction": 0.015,
+      "eta": 0.2,
+      "exact_limit": 12,
+      "fallback_threshold": 0.3,
+      "lam": 1.25,
+      "lp_time_limit": null,
+      "max_cliques": 2048,
+      "max_cut_rounds": 3,
+      "p": 2.0,
+      "rho": 0.08,
+      "split_limit": 256,
+      "theta": 0.05
+    },
+    "support": {
+      "distance_gate": 2.0,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    }
+  },
+  "policy_sha256": "7dd1f5dfdf08b6238353a6b6f62f98bc59082ec480d0f009847da0958ce46768",
+  "population": {
+    "n_images": 12,
+    "population_sha256": "c3aa88151dde67c0877140cce53ac39c03895193d45aaba1146bbb4893cea932",
+    "records": [
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0000",
+        "numerical_sha256": "df153e533ea3cc3605a97c98fa1593ea7245e5d24e9901006721c0c83e2ba3c2",
+        "role": "audit",
+        "semantic_sha256": "f40c51094233a3b73f9f0eaf77ce603b97ca07fae5ced7b220340ac6cc07be84"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0001",
+        "numerical_sha256": "ddf5c48a15612db3d2fa1d02e60a450ab88a17debc9571609abbc1dbc0864717",
+        "role": "audit",
+        "semantic_sha256": "0ec0f44bd3052b6656902928490e869e7a47de82596b8574aa91b9ce4bcca8ac"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0002",
+        "numerical_sha256": "1828de547f51f59fe9432457e15292db845f979916661d6081f732c9530c6206",
+        "role": "audit",
+        "semantic_sha256": "abf037bbf12bfdaef1182cb23d797091d45dab31894d74c4e0abe14e4bc6beba"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0003",
+        "numerical_sha256": "0ce3e61f88a447f7ef3c045177a6b94aef3a80ffd6cb5aec40906ec3f7c192e5",
+        "role": "audit",
+        "semantic_sha256": "87999d3599d2a1b414b33c52b1bc4766aa978ffbf0943989726cba48ddb25ab4"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0004",
+        "numerical_sha256": "3e11d2ef48b6e240689807dd9021fb8b83ad86802342375b80769ce10310c743",
+        "role": "audit",
+        "semantic_sha256": "642cd4b735d50da8b67c25eb994ac4cc310da41459dee363207e06c67dab4ec9"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0005",
+        "numerical_sha256": "a9548b4e33182cf4ca1491c7bfd93659db07be4f73f103f9d7d07a90ac622212",
+        "role": "audit",
+        "semantic_sha256": "3f13ccd5d4dd5fe2d7a3fe29e69d0a6b2b0c3a302195e57566d7f98efabacf06"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0006",
+        "numerical_sha256": "df95d5b7dd2b8a97cabaaf6f21f6253829f4f0119c5ce2013e963545e472bf2d",
+        "role": "audit",
+        "semantic_sha256": "486bd4e5fb4490d5c8ad36be2327885a8fff73d904274ab457112edca864fdf7"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0007",
+        "numerical_sha256": "26df1a047c4a5a95ac6b19d6beaa81219c096d9b3344cee8cc8c357501b20809",
+        "role": "audit",
+        "semantic_sha256": "e807ae5fadf958bc5ba066727d4bdf100b6cdc113382019a35e97d8b294c23a2"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0008",
+        "numerical_sha256": "0cd81e0a739bbd8dd4dbb26243791e60a11f1c13908a5a2177cc7728106dcbab",
+        "role": "audit",
+        "semantic_sha256": "b165e82822f6c8bb5296e016b5142db6126e56b7f402ad197af848763b4a28ea"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0009",
+        "numerical_sha256": "91ea1f997ac29fe6a9364a8d9c919cbbba3d6f8c9fe945b5105207601cda5eed",
+        "role": "audit",
+        "semantic_sha256": "f5504b27adb802dcfa32a4123c53a6e8a4e1e79b8b705ba9258b29b3f4f29fd4"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0010",
+        "numerical_sha256": "b7e0e240e85dc9e2ce4d2c443d975c559a442f6b9b58bc267908c5649609d86d",
+        "role": "audit",
+        "semantic_sha256": "5c64959d24252e2a5860d667401c0f8e33846fe92bab160ee92837534f27b122"
+      },
+      {
+        "image_id": "SYNTHETIC:coco_val2017_crossfit:evaluation:0011",
+        "numerical_sha256": "9d9ff6827bf74bc20fe1b962996ce63a3e97f56e241a3b5e77fee983b523d1af",
+        "role": "audit",
+        "semantic_sha256": "efb8f4a0b25c54b93ef15cdbc9463dd4d9ad8580fe6db1bc2d076cc612c4b30d"
+      }
+    ],
+    "schema": "dialdet-population-v1"
+  },
+  "schema": "dialdet-complete-policy-v1"
+}
