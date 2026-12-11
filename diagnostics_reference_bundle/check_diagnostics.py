@@ -35,6 +35,15 @@ def exact_issues(c):
             need(c.get('optimum_source')==('equal_certificate_bounds' if equal else 'milp'),'optimum_source does not fit the bounds')
             need(equal or c.get('offline_milp_solved') is True,'optimum without a solved offline problem')
             if 'offline_incumbent' in c and 'optimum' in c:need(c['optimum']>=c['offline_incumbent'],'optimum below the offline incumbent')
+            if 'optimum' in c and 'upper' in c:need(c['optimum']<=c['upper'],'optimum above the certified upper bound')
+            if 'optimum_proof' in c or 'optimum_tolerance_grid_units' in c:
+                proof,tolerance=c.get('optimum_proof'),c.get('optimum_tolerance_grid_units')
+                need(proof in ('integer_bounds','milp_tolerance'),'unknown optimum_proof')
+                need(isinstance(tolerance,int) and not isinstance(tolerance,bool) and (tolerance==0)==(proof=='integer_bounds'),'optimum tolerance does not fit optimum_proof')
+                if 'optimum' in c and 'upper' in c:need((proof=='integer_bounds')==(c['optimum']==c['upper']),'optimum_proof does not fit the certified upper bound')
+        else:
+            need('optimum_proof' not in c and 'optimum_tolerance_grid_units' not in c,'optimum_proof without an established optimum')
+        if 'offline_incumbent' in c and 'upper' in c:need(c['offline_incumbent']<=c['upper'],'offline incumbent above the certified upper bound')
         need(solved or not (asked and equal),'equal bounds not recorded as the optimum')
     else:
         fields=results+['optimum_solved' in c]

@@ -2,7 +2,7 @@
   "budgets": [
     100
   ],
-  "checkpoint_sha256": "9d353a26f2bc0e40bcf95c2c6cfc802d21b57e4794947d889857c6d261483f0e",
+  "checkpoint_sha256": "27ec634da6a325819a6364b2c4661f14eb762264891014c85314887f27272bd7",
   "dataset": "coco",
   "decoder_configuration_sources": {
     "appearance_qubo": "development_tuned",
@@ -28,7 +28,7 @@
       "gamma": 0.05
     },
     "asa_nms_star": {
-      "alpha": 0.15,
+      "alpha": 0.05,
       "gamma": 0.05
     },
     "cp_cluster": {
@@ -40,14 +40,14 @@
       "iou_threshold": 0.3
     },
     "dpp_map_star": {
-      "ridge": 0.01,
-      "scale": 100.0
+      "ridge": 0.0001,
+      "scale": 10.0
     },
     "iou_calibration": {
       "threshold": 0.075
     },
     "local": {
-      "threshold": 0.875
+      "threshold": 0.75
     },
     "nms": {
       "iou_threshold": 0.4,
@@ -61,8 +61,8 @@
       "sigma": 0.1
     }
   },
-  "decoder_models_sha256": "a6741b8e2f282768356d8ef27a72c049d92450b39b0b044cbc47a9f9036d8247",
-  "decoder_tuning_sha256": "29ff10649c4c4fa31a3f9c366697756e9582c30a04b93a8a4980e45f9a3cc029",
+  "decoder_models_sha256": "6c386cfa026e72f9ff9e972088da760c26d1bb64faac4e11b0ad3537e417cdea",
+  "decoder_tuning_sha256": "92c531247da221dcda921be89a19db06988ac8aeb5af21e892fc75b4716c3321",
   "images": 12,
   "is_synthetic": true,
   "manifest_sha256": "1ce108b21548476c36b8816c80d588c885e49d315fececeff8a52a8ac894f17a",
@@ -108,7 +108,7 @@
     "cert_fraction": 0.015,
     "eta": 0.2,
     "exact_limit": 12,
-    "fallback_threshold": 0.875,
+    "fallback_threshold": 0.75,
     "lam": 1.25,
     "lp_time_limit": null,
     "max_cliques": 2048,
@@ -118,6 +118,6 @@
     "split_limit": 256,
     "theta": 0.05
   },
-  "temperature": 1.803526289899071,
+  "temperature": 1.2091858946078204,
   "unit_mass": false
 }

@@ -1,4 +1,4 @@
-% SYNTHETIC rehearsal output of run_SYNTHETIC_replica.py. Not a result of the paper.
+% SYNTHETIC rehearsal: every run comes from synthetic candidates. Not a measured result.
 \begin{tabular}{llr}
 \toprule
 Quantity & Population & Value \\
@@ -7,12 +7,15 @@ Rounded optimum & audit images & 78.1\% \\
 Certified within the gate & audit images & .0\% \\
 Uncertified, S returned & audit images & 21.88\% \\
 Fallback to L & audit images & .00\% \\
-Gate ratio p50 / p90 / p99 & images not rounded optima & 15.21 / 30.42 / 33.8\% \\
-Exact optimum established offline (equal bounds or MILP) & all audit images & 100.0\% \\
-Returned set optimal & images with proven exact optimum & 100.0\% \\
+Gate ratio p50 / p90 / p99 & images not rounded optima & 14.63 / 30.32 / 34.7\% \\
+Optimum established offline (integer bounds or MILP) & all audit images & 100.0\% \\
+Optimum proven by integer bounds & all audit images & 78.1\% \\
+Optimum from the offline MILP, within its tolerance & all audit images & 21.9\% \\
+Incumbent without proof of optimality & all audit images & .00\% \\
+Returned set optimal & images with an established optimum & 100.0\% \\
 Certified gap vs. true gap, median & certified images & – vs. –\% \\
 Returned set optimal & uncertified images & 100\% \\
 Miss bound (C.6) non-vacuous & audit images with Q > 0 & 65.6\% \\
-Miss bound vs. realized misses, mean & audit images & 4.5 vs. .06 \\
+Miss bound vs. realized misses, mean & audit images & 4.4 vs. .09 \\
 \bottomrule
 \end{tabular}

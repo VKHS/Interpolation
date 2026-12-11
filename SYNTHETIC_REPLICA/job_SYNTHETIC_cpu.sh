@@ -327,7 +327,7 @@ if stage risk; then
   if [ ! -f "$RUNS/risk/development/development_scores.json" ]; then
     retire "$RUNS/risk/development"
     dial score-family --manifest "$FOCAL" --checkpoint "$model" --policy-records "$RUNS/risk/collection/policy_records.json" \
-      --allow-matching-proxy --device cpu \
+      --crowdhuman-annotations "$CROWDHUMAN_TRAIN_ODGT" --crowdhuman-evaluator "$CROWDHUMAN_EVALUATOR" --device cpu \
       --output "$RUNS/risk/development" < /dev/null
   fi
   if [ -n "$RISK_PROVENANCE" ]; then
@@ -443,6 +443,9 @@ fi
 echo "[STAGE 13/13] pack"
 if stage pack; then
   TAG="${OUT_TAG}_${RUN_NAME}_${RUN_ID}"
+  if [ -f "$RUN_DIR/tables/tables.json" ] && "$PYTHON" -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("is_synthetic") is True else 1)' "$RUN_DIR/tables/tables.json" < /dev/null; then
+    TAG="SYNTHETIC_$TAG"
+  fi
   MINIMAL="$RUN_DIR/minimal"
   retire "$MINIMAL"
   mkdir -p "$MINIMAL"

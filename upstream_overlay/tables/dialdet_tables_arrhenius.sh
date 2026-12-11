@@ -443,6 +443,9 @@ fi
 echo "[STAGE 13/13] pack"
 if stage pack; then
   TAG="${OUT_TAG}_${RUN_NAME}_${RUN_ID}"
+  if [ -f "$RUN_DIR/tables/tables.json" ] && "$PYTHON" -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("is_synthetic") is True else 1)' "$RUN_DIR/tables/tables.json" < /dev/null; then
+    TAG="SYNTHETIC_$TAG"
+  fi
   MINIMAL="$RUN_DIR/minimal"
   retire "$MINIMAL"
   mkdir -p "$MINIMAL"

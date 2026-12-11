@@ -17,13 +17,13 @@ from run_SYNTHETIC_fixture import PIN, checkout_state
 DESCRIPTION=("Run the DIAL-Det tables job itself on SYNTHETIC candidates, on a CPU, and keep a reading copy of what it writes. "
              "The job script, its commands and the code are those of the checkout. Every candidate, role list and number is synthetic; "
              "nothing is fitted to a reported value, and nothing here is evidence.")
-LABEL="SYNTHETIC rehearsal output of run_SYNTHETIC_replica.py. Not a result of the paper."
 SEED=20261211
 SIZES={"crossfit_half":12,"crossfit_dev":3,"fit":48,"dev":12,"audit":32,"calibration":800}
-FIRST=("manifests","settings","native","mechanisms","comparison","risk","timing","diagnostics","clone","dense","tables")
-ADAPTATIONS=(("--device cuda","--device cpu","the replica runs without a GPU"),
-             ('--crowdhuman-annotations "$CROWDHUMAN_TRAIN_ODGT" --crowdhuman-evaluator "$CROWDHUMAN_EVALUATOR"',"--allow-matching-proxy",
-              "synthetic images have no CrowdHuman annotation file, so the development score of the 24 rules is the command's own matching proxy"))
+ENCODERS=("manifests","settings")
+OTHERS=("native","mechanisms","comparison","risk","timing","diagnostics","clone","dense","tables")
+DEVICE=("--device cuda","--device cpu","the replica runs without a GPU")
+PROXY=('--crowdhuman-annotations "$CROWDHUMAN_TRAIN_ODGT" --crowdhuman-evaluator "$CROWDHUMAN_EVALUATOR"',"--allow-matching-proxy",
+       "no checkout of the official CrowdHuman toolkit was given, so the development score of the 24 rules is the command's own matching proxy")
 TEXT={".json",".jsonl",".md",".csv",".tex",".dat",".txt",".list",".out",".err",".sh"}
 PER_IMAGE={"certificates","evidence","crowdhuman_predictions","records"}
 EXAMPLES=("runs/crowdhuman_r50_fpn_focal/seed1","runs/crowdhuman_r50_fpn_focal/native","runs/coco_yolov8n/seed1","runs/coco_yolov8n/native",
@@ -32,6 +32,7 @@ EXAMPLES=("runs/crowdhuman_r50_fpn_focal/seed1","runs/crowdhuman_r50_fpn_focal/n
           "runs/clone/dialdet/seed1","runs/dense/seed1")
 WHOLE=("tables","ledger","manifests")
 LIMIT=2*1024*1024
+COMPLETE="branch synthetic-replica-full of https://github.com/VKHS/Interpolation holds every file of the job folder, the inputs and readable descriptions of the binary files"
 
 def digest(path):
     h=hashlib.sha256()
@@ -125,10 +126,17 @@ def build_inputs(checkout,root,sizes):
                                                      else {"type":"topk","max_detections":300})
         rng=np.random.default_rng([SEED,number])
         folder=root/"detectors"/"exports"/export
-        entries=[]
+        entries,annotations=[],[]
         for image_id in sorted({value for values in listed[protocol].values() for value in values}):
-            path=save_record(scene(rng,image_id,dataset,export,native,CandidateRecord),folder/"records"/(image_id.replace(":","_")+".npz"))
+            record=scene(rng,image_id,dataset,export,native,CandidateRecord)
+            path=save_record(record,folder/"records"/(image_id.replace(":","_")+".npz"))
             entries.append({"image_id":image_id,"path":str(path.relative_to(folder)),"role":"pool","sha256":digest(path)})
+            annotations.append({"ID":image_id,"width":int(record.image_size[1]),"height":int(record.image_size[0]),
+                                "gtboxes":[{"tag":"person","fbox":[float(a),float(b),float(c-a),float(d-b)],
+                                            "hbox":[float(a+(c-a)/4),float(b),float((c-a)/2),float((d-b)/6)],"extra":{"ignore":0}}
+                                           for a,b,c,d in record.gt_boxes]})
+        if kind=="focal":
+            (root/"annotation_SYNTHETIC.odgt").write_text("".join(json.dumps(row,sort_keys=True)+"\n" for row in annotations))
         write_json(folder/"manifest.json",{"schema_version":1,"dataset":dataset,"quality_mode":"coco" if dataset=="coco" else "iou50","is_synthetic":True,
                                           "warning":"SYNTHETIC candidates for a form rehearsal; never evidence.","records":entries})
         if kind in ("focal","replicate"):
@@ -136,10 +144,10 @@ def build_inputs(checkout,root,sizes):
         summary[export]={"protocol":protocol,"type":kind,"dataset":dataset,"images":len(entries),"native_decoder":native}
     return summary
 
-def adapted_script(checkout):
+def adapted_script(checkout,official=False):
     text=(checkout/"tables"/"dialdet_tables_arrhenius.sh").read_text()
     changes=[]
-    for old,new,reason in ADAPTATIONS:
+    for old,new,reason in (DEVICE,) if official else (DEVICE,PROXY):
         count=text.count(old)
         if not count:
             raise SystemExit(f"the job script of the checkout no longer holds: {old}")
@@ -147,28 +155,33 @@ def adapted_script(checkout):
         changes.append({"from":old,"to":new,"occurrences":count,"reason":reason})
     return text,changes
 
-def run_job(work,checkout,stages,options):
+def toolkit(root):
+    return any((folder/"database.py").is_file() and (folder/"image.py").is_file() and folder.name=="APMRToolkits"
+               for folder in (root,root/"APMRToolkits",root/"evaluate"/"APMRToolkits",root/"lib"/"evaluate"/"APMRToolkits"))
+
+def write_provenance(work,job,inputs,seed):
+    focal=next(name for name,entry in inputs.items() if entry["type"]=="focal")
+    ids=lambda role:(work/"inputs"/"roles"/inputs[focal]["protocol"]/f"{role}.txt").read_text().split()
+    path=work/"inputs"/"RISK_PROVENANCE_SYNTHETIC.json"
+    write_json(path,{"synthetic_only":True,"not_experimental_evidence":True,
+                     "note":"SYNTHETIC rehearsal of the risk workflow. The declarations describe the synthetic generator; no detector and no real population stand behind them.",
+                     "protocol":"independent_focal_detector","complete_policy_including_fallback":True,"iid_deployment_population":True,
+                     "encoder_fixed_before_calibration":True,"policy_family_fixed_before_calibration":True,"budget_fixed_before_calibration":True,
+                     "detector_unseen_calibration":None,"encoder_sha256":digest(job/"runs"/focal/f"seed{seed}"/"run"/"training"/"calibrated.pt"),
+                     "train_ids":ids("fit"),"dev_ids":ids("dev"),"audit_ids":ids("audit")})
+    return path
+
+def run_job(work,checkout,stages,options,extra=None):
     logs=work/"base"/"logs"
     logs.mkdir(parents=True,exist_ok=True)
     env={key:value for key,value in os.environ.items() if not key.startswith(("SLURM_","DIAL_")) and key not in
          ("EXPORTS","SEEDS","BUDGETS","CORRUPTION","RUN_NAME","DEPLOYED_SEED","RISK_PROVENANCE","PYTHONPATH")}
     env.update(DIAL_BASE=str(work/"base"),DIAL_CODE_DIR=str(checkout),DIAL_PYTHON=sys.executable,DETECTORS_RUN=str(work/"inputs"/"detectors"),
                ROLES_DIR=str(work/"inputs"/"roles"),STAGES=" ".join(stages),EPOCHS=str(options.epochs),WARMUP=str(options.warmup),
-               TABLE_WORKERS=str(options.workers),PYTHONDONTWRITEBYTECODE="1")
+               TABLE_WORKERS=str(options.workers),PYTHONDONTWRITEBYTECODE="1",**(extra or {}))
     with (logs/"dialdet_tables_manual.out").open("ab") as out,(logs/"dialdet_tables_manual.err").open("ab") as err:
         return subprocess.run(["bash","-c",'module() { :; }; export -f module; exec bash "$0"',str(work/"job_SYNTHETIC_cpu.sh")],
                               env=env,stdout=out,stderr=err,cwd=work).returncode
-
-def label_texts(folder):
-    marked=[]
-    for path in sorted(folder.rglob("*")):
-        if path.is_file() and ".previous_" not in str(path) and path.suffix in (".md",".tex"):
-            first="> "+LABEL+"\n\n" if path.suffix==".md" else "% "+LABEL+"\n"
-            text=path.read_text()
-            if not text.startswith(first):
-                path.write_text(first+text)
-                marked.append(str(path.relative_to(folder.parent)))
-    return marked
 
 def mark_archives(work,job,marker):
     shutil.copyfile(marker,job/"minimal"/"SYNTHETIC_ONLY.json")
@@ -204,8 +217,10 @@ def outline(value,depth=0):
 
 def chosen(relative,size,minimal):
     parts,text=relative.parts,relative.as_posix()
-    if relative.suffix not in TEXT or size>LIMIT:
+    if size>LIMIT:
         return False
+    if relative.suffix not in TEXT:
+        return relative.suffix==".png" and parts[0]=="ledger"
     return len(parts)==1 or parts[0] in WHOLE or text in minimal or any(text.startswith(example+"/") for example in EXAMPLES)
 
 def reading_copy(work,target):
@@ -242,7 +257,6 @@ def reading_copy(work,target):
                 entry["outline"]=outline(json.loads(path.read_text()))
             except ValueError:
                 pass
-    labelled=[name for folder in ("tables","ledger") if (target/"job"/folder).is_dir() for name in label_texts(target/"job"/folder)]
     for name in ("SYNTHETIC_ONLY.json","job_SYNTHETIC_cpu.sh"):
         shutil.copyfile(work/name,target/name)
     for folder,source in (("logs",work/"base"/"logs"),("validation_reports",work/"validation_reports"),("inputs/roles",work/"inputs"/"roles")):
@@ -253,23 +267,24 @@ def reading_copy(work,target):
     copied=sum(entry["in_this_copy"] for entry in files)+sum(folder["files_in_this_copy"] for folder in folders.values())
     write_json(target/"FILES.json",{"synthetic_only":True,"not_experimental_evidence":True,"job_folder":str(job),"files_of_the_job_folder":count,
                                    "bytes_of_the_job_folder":sum(entry["bytes"] for entry in files)+sum(folder["bytes"] for folder in folders.values()),
-                                   "files_in_this_copy":copied,"archives":archives,
+                                   "files_in_this_copy":copied,"archives":archives,"complete_collection":COMPLETE,
                                    "rule":"In this copy: every file of the job's minimal zip, all of tables/, ledger/ and manifests/, and every text file of the example runs "
-                                          "named in EXAMPLES of run_SYNTHETIC_replica.py; of each per-image folder the first three files; no file above 2 MB and no binary file. "
-                                          "A JSON file whose name appears nowhere in this copy is outlined once. The files named under "
-                                          "label_line_added_in_this_copy start with one label line that the job folder does not have; every other file is a plain copy.",
-                                   "label_line_added_in_this_copy":labelled,"per_image_folders":folders,"files":files})
+                                          "named in EXAMPLES of run_SYNTHETIC_replica.py; of each per-image folder the first three files; no file above 2 MB and no binary file except the figures of ledger/. "
+                                          "A JSON file whose name appears nowhere in this copy is outlined once. Every file is a plain copy.",
+                                   "per_image_folders":folders,"files":files})
     return count
 
 def main():
     p=argparse.ArgumentParser(description=DESCRIPTION)
     p.add_argument("--dialdet",required=True,type=Path,help="DIAL-Det checkout at the pinned revision, clean or with exactly the overlay of this workspace applied")
     p.add_argument("--work",required=True,type=Path,help="folder of the replica: inputs/, base/ (job outputs and logs) and the adapted job script")
-    p.add_argument("--epochs",type=int,default=12)
+    p.add_argument("--epochs",type=int,default=30)
     p.add_argument("--warmup",type=int,default=2)
     p.add_argument("--workers",type=int,default=2)
     p.add_argument("--audit-images",type=int,default=SIZES["audit"])
     p.add_argument("--calibration-images",type=int,default=SIZES["calibration"])
+    p.add_argument("--crowdhuman-evaluator",type=Path,help="checkout of the official CrowdHuman toolkit (CrowdDetection, with evaluate/APMRToolkits), as "
+                   "CROWDHUMAN_EVALUATOR of the job; with it the development scores come from that toolkit and risk-report runs")
     p.add_argument("--resume",action="store_true",help="continue in an existing --work folder; the job keeps what is finished")
     p.add_argument("--copy",type=Path,help="after the job, write the reading copy and FILES.json to this new folder")
     p.add_argument("--copy-only",action="store_true",help="write the reading copy of a finished --work folder and do nothing else")
@@ -294,16 +309,21 @@ def main():
     sys.dont_write_bytecode=True
     sys.path.insert(0,str(repo))
     sizes={**SIZES,"audit":args.audit_images,"calibration":args.calibration_images}
-    text,changes=adapted_script(repo)
+    evaluator=args.crowdhuman_evaluator.resolve() if args.crowdhuman_evaluator else None
+    if evaluator and not toolkit(evaluator):
+        p.error("--crowdhuman-evaluator must hold APMRToolkits with database.py and image.py")
+    text,changes=adapted_script(repo,bool(evaluator))
+    risk="official toolkit and risk-report" if evaluator else "matching proxy, no risk-report"
     record={"synthetic_only":True,"not_experimental_evidence":True,"note":DESCRIPTION,"source_commit":PIN,"source_state":state,"sizes":sizes,
-            "epochs":args.epochs,"generator_seed":SEED,
+            "epochs":args.epochs,"generator_seed":SEED,"risk_stage":risk,
             "candidates":"Each image holds 2 to 16 boxes of people. Every second image of the person datasets and every fourth COCO image holds one tight group "
                          "of 2 to 8 people with three candidates each. Any other person has one to three candidates, one in twenty of them has none, and each image "
                          "has one to five background candidates. Features are a random direction per person plus noise.",
             "job_script":{"copy":"job_SYNTHETIC_cpu.sh","source":"tables/dialdet_tables_arrhenius.sh","changes":changes,
-                          "environment":"module is a shell function that does nothing; DIAL_BASE, DIAL_CODE_DIR, DIAL_PYTHON, DETECTORS_RUN, ROLES_DIR, EPOCHS, WARMUP and TABLE_WORKERS are set"},
-            "not_in_the_replica":["a detector, images or annotation files","the official CrowdHuman and COCO evaluators","a GPU and its timing","risk-report (it needs RISK_PROVENANCE)"],
-            "marker_files":"This file is copied into the job folder, into its tables/, ledger/ and minimal/ folders and into the minimal zip. No file that the job wrote is changed."}
+                          "environment":"module is a shell function that does nothing; DIAL_BASE, DIAL_CODE_DIR, DIAL_PYTHON, DETECTORS_RUN, ROLES_DIR, EPOCHS, WARMUP and "
+                                        "TABLE_WORKERS are set; with the official toolkit also CROWDHUMAN_TRAIN_ODGT, CROWDHUMAN_EVALUATOR and RISK_PROVENANCE"},
+            "not_in_the_replica":["a detector and images","annotation files of a dataset: inputs/annotation_SYNTHETIC.odgt holds the synthetic boxes","a GPU and its timing"],
+            "marker_files":"This file is copied into the job folder, into its minimal/ folder and into the minimal zip. No file that the job wrote is changed."}
     if not work.exists():
         work.mkdir(parents=True)
         write_json(marker,record)
@@ -311,15 +331,16 @@ def main():
         (work/"job_SYNTHETIC_cpu.sh").write_text(text)
     else:
         earlier=json.loads(marker.read_text())
-        if (earlier.get("sizes"),earlier.get("epochs"),earlier.get("source_state"))!=(sizes,args.epochs,state):
-            p.error("--resume needs the sizes, epochs and source state of the first run")
+        if (earlier.get("sizes"),earlier.get("epochs"),earlier.get("source_state"),earlier.get("risk_stage"))!=(sizes,args.epochs,state,risk):
+            p.error("--resume needs the sizes, epochs, source state and evaluator choice of the first run")
         record["inputs"]=earlier.get("inputs")
     write_json(marker,record)
     job=work/"base"/"outputs"/"dialdet_tables"/"tables"
     print(f"job folder: {job}")
     print(f"monitor:    tail -f {work/'base'/'logs'/'dialdet_tables_manual.out'}   and   .err",flush=True)
+    extra={}
     def stage(names,required=True):
-        code=run_job(work,repo,names,args)
+        code=run_job(work,repo,names,args,extra)
         if code:
             lines=(work/"base"/"logs"/"dialdet_tables_manual.err").read_text(errors="replace").strip().splitlines()
             last=lines[-1] if lines else "no message"
@@ -328,13 +349,18 @@ def main():
                 raise SystemExit(code)
             record.setdefault("stages_that_stopped",[]).append({"stages":list(names),"exit_code":code,"last_line":last})
         return code
-    stage(FIRST)
+    if evaluator:
+        stage(ENCODERS)
+        seed=json.loads((repo/"configs"/"tables.json").read_text())["deployed_seed"]
+        extra.update(CROWDHUMAN_TRAIN_ODGT=str(work/"inputs"/"annotation_SYNTHETIC.odgt"),CROWDHUMAN_EVALUATOR=str(evaluator),
+                     RISK_PROVENANCE=str(write_provenance(work,job,record["inputs"],seed)))
+        stage(OTHERS)
+    else:
+        stage(ENCODERS+OTHERS)
     stage(["ledger"],required=False)
     record["files_the_code_wrote_with_is_synthetic_false"]=unmarked(job)
     write_json(marker,record)
-    for folder in ("","tables","ledger"):
-        if (job/folder).is_dir():
-            shutil.copyfile(marker,job/folder/"SYNTHETIC_ONLY.json")
+    shutil.copyfile(marker,job/"SYNTHETIC_ONLY.json")
     stage(["pack"])
     mark_archives(work,job,marker)
     print(f"finished: {job}")

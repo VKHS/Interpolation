@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from .data import CandidateRecord, atomic_json, manifest_document
-from .diagnostics import run_paths
+from .diagnostics import MILP_TOLERANCE_GRID_UNITS, run_paths
 from .evaluation_core import LOWER_IS_BETTER, image_entry, metric_function
 from .metrics import audit_record, high_pressure_ids, maximum_matching
 from .risk import empirical_bernstein
@@ -459,6 +459,10 @@ def certificate_table(entries_):
     certified = [e for e in exact if e["certificate"]["status"] == "certified"]
     uncertified = [e for e in exact if e["certificate"]["status"] == "uncertified"]
     positive = [e for e in entries_ if e["miss_bound"]["Q"] > 0]
+    complete = len(requested) == total
+    proven = [e for e in exact if e["certificate"].get("optimum_proof") == "integer_bounds"]
+    tolerant = [e for e in exact if e["certificate"].get("optimum_proof") == "milp_tolerance"]
+    unproven = [e for e in requested if e["certificate"].get("optimum_solved") is not True]
     return {"images": total,
             "status": {name: share(statuses.get(name, 0), total) for name in ("rounded_optimum", "certified", "uncertified", "fallback")},
             "gate_ratio_percent": dict(zip(("p50", "p90", "p99"), quantiles(ratios, (.5, .9, .99)))),
@@ -466,7 +470,13 @@ def certificate_table(entries_):
             "offline_exact_solved_share": share(len(exact), total) if len(requested) == total else None,
             "offline_exact_requested": len(requested), "offline_milp_attempted": len(attempted),
             "offline_milp_solved": len(milp_solved), "offline_milp_solved_share": share(len(milp_solved), len(attempted)),
-            "offline_exact_definition": "proven objective optimum from equal checked bounds or successful offline MILP; denominator all audit images",
+            "offline_exact_definition": "optimum of the grid objective known: proven by integer bounds, or reported optimal by the offline MILP within its absolute tolerance; denominator all audit images",
+            "proven_integer_optimum": len(proven), "proven_integer_optimum_share": share(len(proven), total) if complete else None,
+            "milp_optimum_within_tolerance": len(tolerant),
+            "milp_optimum_within_tolerance_share": share(len(tolerant), total) if complete else None,
+            "incumbent_without_proof": len(unproven), "incumbent_without_proof_share": share(len(unproven), total) if complete else None,
+            "milp_tolerance_grid_units": MILP_TOLERANCE_GRID_UNITS,
+            "optimum_proof_definition": "integer_bounds: a feasible set attains the certified upper bound in exact integer arithmetic; milp_tolerance: the offline MILP ended optimal and its value holds within milp_tolerance_grid_units of the grid of 2^30; incumbent_without_proof: neither",
             "certified_gap_median": quantiles([100 * e["certificate"]["gate_ratio"] for e in certified], (.5,))[0],
             "true_gap_median": quantiles([100 * e["certificate"]["true_gap_ratio"] for e in certified], (.5,))[0],
             "uncertified_optimal": share(sum(e["certificate"]["returned_optimal"] for e in uncertified), len(uncertified)),
@@ -832,8 +842,11 @@ def render_extended(results, spec):
                 ["Uncertified, S returned", "audit images", f"{paper(s['uncertified'], 2)}%"],
                 ["Fallback to L", "audit images", f"{paper(s['fallback'], 2)}%"],
                 ["Gate ratio p50 / p90 / p99", "images not rounded optima", f"{paper(g['p50'])} / {paper(g['p90'])} / {paper(g['p99'], 1)}%"],
-                ["Exact optimum established offline (equal bounds or MILP)", "all audit images", f"{paper(cert['offline_exact_solved_share'], 1)}%"],
-                ["Returned set optimal", "images with proven exact optimum", f"{paper(cert['exact_optimum'], 1)}%"],
+                ["Optimum established offline (integer bounds or MILP)", "all audit images", f"{paper(cert['offline_exact_solved_share'], 1)}%"],
+                ["Optimum proven by integer bounds", "all audit images", f"{paper(cert['proven_integer_optimum_share'], 1)}%"],
+                ["Optimum from the offline MILP, within its tolerance", "all audit images", f"{paper(cert['milp_optimum_within_tolerance_share'], 1)}%"],
+                ["Incumbent without proof of optimality", "all audit images", f"{paper(cert['incumbent_without_proof_share'], 2)}%"],
+                ["Returned set optimal", "images with an established optimum", f"{paper(cert['exact_optimum'], 1)}%"],
                 ["Certified gap vs. true gap, median", "certified images", f"{paper(cert['certified_gap_median'])} vs. {paper(cert['true_gap_median'])}%"],
                 ["Returned set optimal", "uncertified images", f"{paper(cert['uncertified_optimal'], 0)}%"],
                 ["Miss bound (C.6) non-vacuous", "audit images with Q > 0", f"{paper(cert['miss_bound_nonvacuous'], 1)}%"],
@@ -976,7 +989,23 @@ def latex(table):
     return "\n".join(lines) + "\n"
 
 
-def write_tables(tables, output):
+SYNTHETIC_NOTE = "SYNTHETIC rehearsal: every run comes from synthetic candidates. Not a measured result."
+
+
+def synthetic_runs(root):
+    for path in sorted(Path(root).rglob("RUN.json")):
+        if ".previous_" in str(path):
+            continue
+        try:
+            document = json.loads(path.read_text())
+        except ValueError:
+            continue
+        if isinstance(document, dict) and document.get("is_synthetic") is True:
+            return True
+    return False
+
+
+def write_tables(tables, output, synthetic=False):
     output = Path(output)
     for folder in ("csv", "latex"):
         (output / folder).mkdir(parents=True, exist_ok=True)
@@ -985,8 +1014,9 @@ def write_tables(tables, output):
             writer = csv.writer(stream)
             writer.writerow(table["header"])
             writer.writerows(table["rows"])
-        (output / "latex" / f"{table['id']}.tex").write_text(latex(table))
-    (output / "TABLES.md").write_text("# DIAL-Det tables\n\n" + "\n".join(markdown(table) for table in tables))
+        (output / "latex" / f"{table['id']}.tex").write_text(("% " + SYNTHETIC_NOTE + "\n" if synthetic else "") + latex(table))
+    (output / "TABLES.md").write_text("# DIAL-Det tables\n\n" + ("> " + SYNTHETIC_NOTE + "\n\n" if synthetic else "")
+                                      + "\n".join(markdown(table) for table in tables))
 
 
 def _setting_worker(arguments):
@@ -1024,7 +1054,8 @@ def make_tables(root, output, specification=None, workers=1, only=None, log=prin
             settings.append(_setting_worker(job))
             log(f"[TABLES] setting {job[2]} done", flush=True)
     settings = [row for row in settings if row]
-    results = {"schema": "dialdet-table-values-v1", "runs": str(Path(root).resolve()), "settings": settings}
+    synthetic = synthetic_runs(root)
+    results = {"schema": "dialdet-table-values-v1", "runs": str(Path(root).resolve()), "is_synthetic": synthetic, "settings": settings}
     results["table1"] = table1(settings, spec)
     results["regression"] = regression(settings, spec)
     log("[TABLES] Table 1 and the heterogeneity regression done", flush=True)
@@ -1046,8 +1077,8 @@ def make_tables(root, output, specification=None, workers=1, only=None, log=prin
         tables.append(record_table)
     results = clean(results)
     atomic_json(output / "tables.json", results)
-    write_tables(tables, output)
+    write_tables(tables, output, synthetic)
     summary = {"tables": [table["id"] for table in tables], "output": str(output.resolve()),
-               "settings": len(settings)}
+               "settings": len(settings), "is_synthetic": synthetic}
     atomic_json(output / "TABLES.json", summary)
     return summary

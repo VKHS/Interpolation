@@ -12,9 +12,14 @@ This is a **validation workspace, not a measured experimental release**. The pap
 - `diagnostics_reference_bundle.zip`: the bundle folder as one file. `build_bundle_zip.py` rebuilds it, and the tests fail when it differs from the folder.
 - `upstream_overlay/` and `apply_upstream_fixes.py`: corrected Dial-Det sources for the pinned commit, and the script that copies them into a separate clean checkout.
 - `run_SYNTHETIC_replica.py`: runs the job script of a checkout, all thirteen stages, on synthetic candidates on a CPU.
-- `SYNTHETIC_REPLICA/`: reading copy of the job folder that this script produced from the overlay, with the log, the reports of the checks and a list of every file the job wrote.
+- Branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full): the complete job folder that this script produced from the overlay, 54,157 files with all checkpoints, certificates and evidence arrays, a readable form of every binary file, and the full solver test with every certificate.
+- Branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive): the two archives of the pack stage, the full one in parts.
+- `SYNTHETIC_REPLICA/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
 - `run_SYNTHETIC_fixture.py`: a three-second run tree of the focal diagnostics without PyTorch, for rehearsing the checks.
-- `scale_test/`: generator and verifier of a 310 MB synthetic file set for file-handling and schema tests.
+- `check_certificates.py`: runs the independent certificate checker of a checkout on every certificate file of a job folder, the risk collection included.
+- `export_artifacts.py`: writes readable descriptions of the binary files of a job folder: metadata, tensor inventory and tensor statistics of every checkpoint, history and SHA-256 list of every training folder, JSON copies of the evidence arrays.
+- `scale_test/solver_stress_SYNTHETIC.py` and `scale_test/SYNTHETIC_STRESS/`: the allocation solver of the overlaid source on synthetic evidence of the paper's size, 2,370 images with about 300 candidates each, and on a harder set at the candidate limit; one row per image and a summary.
+- `scale_test/generate_SYNTHETIC.py`, `scale_test/verify_SYNTHETIC.py`: generator and verifier of a 310 MB synthetic file set for file-handling and schema tests.
 - `tests/test_validation.py`: tests of all of the above.
 - [Historical full-size synthetic stress test](https://github.com/VKHS/Interpolation/releases/tag/synthetic-benchmark-v1.0): 50,470,399 bytes compressed; made by the first generator and contains the old reference checker. Use current main for validation. The historical tag and release are intentionally preserved.
 
@@ -45,13 +50,13 @@ The run is judged in two layers.
 
 ## The overlay
 
-`upstream_overlay/` holds five corrected files for Dial-Det commit `3957adbaa14c76ccfc11d37abcc5db88c3789d51`. They add the five results of the paper that the pinned job does not produce (last section), and they record in every certificate whether the exact optimum was requested, attempted and proven.
+`upstream_overlay/` holds eight corrected files for Dial-Det commit `3957adbaa14c76ccfc11d37abcc5db88c3789d51`. They add the five results of the paper that the pinned job does not produce (last section), they record in every certificate whether the exact optimum was requested, attempted and proven and by which kind of proof, and they carry the mark of a synthetic run from the candidate manifests to the archives.
 
 ```bash
 git clone https://github.com/VKHS/Dial-Det.git
 git -C Dial-Det checkout 3957adbaa14c76ccfc11d37abcc5db88c3789d51
 python apply_upstream_fixes.py Dial-Det            # checks the revision and the original files
-python apply_upstream_fixes.py Dial-Det --apply    # copies the five files
+python apply_upstream_fixes.py Dial-Det --apply    # copies the eight files
 ```
 
 Running the overlaid job on the replica found three faults that stop the job. They are corrected in the overlay:
@@ -60,35 +65,62 @@ Running the overlaid job on the replica found three faults that stop the job. Th
 2. **Price comparison** (`tables/dialdet_tables_arrhenius.sh`, mechanisms stage). The full model decodes with the fallback threshold tuned on its development images; the ρ = 0 run took the fixed solver of `configs/ablations/full.json`, whose threshold is .5. The tables stage then stopped with `Price comparison changes more than rho` whenever the tuned threshold was not .5. The ρ = 0 run now takes the solver recorded by its encoder's run and changes ρ only.
 3. **Offline optimum** (`dialdet/diagnostics.py`, `certificate_statistics`). The stop `MILP claimed optimum below a feasible returned objective` also fired when the offline solver ended inside its own tolerance below the returned set: 8 of 1,514 offline solves on near-tie instances, 7 to 513 grid units of 2^30, where the solver's absolute tolerance is 1,074. Inside that tolerance the returned set is now recorded as the optimum and the solver's value stays in `offline_incumbent`; beyond it the stop remains.
 
+Two further corrections concern what the job records:
+
+4. **Kind of proof of the optimum** (`dialdet/diagnostics.py`, `dialdet/tables.py`). An optimum is established in one of two ways, and every row now says which. `optimum_proof: "integer_bounds"`: the returned set, or the offline incumbent, attains the upper bound of the certificate. Both are integers on the grid of 2^30, so this is a proof in exact arithmetic, with `optimum_tolerance_grid_units: 0`. `optimum_proof: "milp_tolerance"`: the offline MILP ended with status optimal, which holds within the solver's tolerance of 10^-6, 1,074 grid units; the optimum is the larger of the solver's value and the returned set. An image whose exact problem was requested and not solved carries the incumbent and no proof. Table F2 prints the three cases as separate rows: optimum proven by integer bounds, optimum from the offline MILP within its tolerance, incumbent without proof of optimality. An offline incumbent above the certified upper bound stops the stage.
+5. **Mark of a synthetic run** (`dialdet/crossfit.py`, `dialdet/mechanisms.py`, `dialdet/diagnostics.py`, `dialdet/tables.py`, `tools/dial_values.py`, pack stage of the job script). At the pinned commit the mark of the candidate manifests reaches the inference records and ends there: `merge-crossfit` writes `is_synthetic: false` for the dataset names `coco`, `crowdhuman` and `citypersons` whatever the manifests say, and registration, diagnostics, tables and ledger carry no mark. On the first replica 225 files said `false`. Now the union of a cross-fitted run, every registration, `DIAGNOSTICS.json`, `CLONE.json`, `DENSE_GROUPS.json`, `tables.json` and `LEDGER.json` carry `is_synthetic`; the Markdown and LaTeX tables, `LEDGER.md`, `values.tex` and the `.dat` blocks start with a note; the figures carry the note in a text field of the PNG file, with unchanged pixels; and the two archives are named `SYNTHETIC_…`. On measured candidates the fields say `false`, and the job writes no note and no prefix.
+
 With these corrections the 217 tests of Dial-Det pass on the overlaid source, and the job runs through all thirteen stages on the replica.
 
 Seen on the replica and left as they are:
 
 - The retuned inference-only variants (`quadratic`, `quadratic_no_mass_loss`, `unit_mass`) still take the fallback threshold .5 of `configs/ablations/full.json`, while the trained variants use the tuned one. Only images that fall back are affected.
 - `price_unmatched` stops unless the evidence arrays of the two inference runs are identical bit for bit. On one CPU they are. Two GPU nodes of different type may differ in the last bits; then run the ρ = 0 inference on the node type of the full model.
-- A synthetic run is marked in its manifests and inference records only. `merge-crossfit` writes `is_synthetic: false` for the dataset names `coco`, `crowdhuman` and `citypersons` whatever the manifests say, so each cross-fitted union and its registration are recorded as not synthetic; the diagnostics rows, the tables and the ledger carry no mark at all. The replica script puts a marker file beside them and lists the files that say `false`.
+- A risk certificate with `risk_certificate_eligible: true` takes two submissions. The provenance file names the SHA-256 of the deployed encoder, and stage 2 of the same job trains that encoder. Submit `STAGES="manifests settings"`, write the provenance file with the hash of the deployed `calibrated.pt`, then submit the job again with `RISK_PROVENANCE` set; finished runs are kept. Without the file the risk stage ends after the development scores, and Table F1 takes (ρ, λ) from them.
 
 ## Replica of the whole job
 
-`SYNTHETIC_REPLICA/` is what the job script of the overlaid source wrote on synthetic candidates: sixteen settings, five encoder seeds, all thirteen stages, the same commands as on Arrhenius. Every candidate box, score, feature and role list is synthetic, the encoders are trained on those candidates for a few epochs on a CPU, and no number in it is related to a number of the paper. It shows the form of every output and proves that the stages fit together; it shows nothing about detection quality.
+The job script of the overlaid source was run on synthetic candidates: sixteen settings, five encoder seeds, 30 epochs, all thirteen stages, the same commands as on Arrhenius, the risk report included. Every candidate box, score, feature and role list is synthetic, the encoders are trained on those candidates on a CPU, and no number in it is related to a number of the paper. It shows the form of every output and proves that the stages fit together; it shows nothing about detection quality.
 
-- `SYNTHETIC_REPLICA/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder. Checkpoints, evidence arrays, figures and files above 2 MB are left out.
-- `SYNTHETIC_REPLICA/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy. A JSON file that is not in the copy is outlined once.
+**The complete result is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**: every file of the job folder as the job wrote it (54,157 files, 4.78 GB), with all 480 checkpoints, all 38,352 certificates, all 5,392 evidence arrays and the 25 array files of the comparison decoders, the inputs, the logs, and a readable form of every binary file. The two archives of the pack stage are on the branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive).
+
+```bash
+git clone --depth 1 --branch synthetic-replica-full https://github.com/VKHS/Interpolation.git SYNTHETIC_COLLECTION
+git clone --single-branch https://github.com/VKHS/Interpolation.git      # main alone, without the two large branches
+```
+
+The branch holds 68,158 files with the readable forms and the solver test; a shallow clone of it downloads about 4 GB and unpacks to 13.6 GB. `SHA256SUMS` on the branch lists every file, and a clone works as a job folder: `python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --rehearsal --path-map /SYNTHETIC/replica=$PWD/SYNTHETIC_COLLECTION`.
+
+`SYNTHETIC_REPLICA/` on `main` is a reading copy of the same run, 28 MB:
+
+- `SYNTHETIC_REPLICA/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
+- `SYNTHETIC_REPLICA/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
+- `SYNTHETIC_REPLICA/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
 - `SYNTHETIC_REPLICA/logs/`: the `.out` and `.err` files of the job.
-- `SYNTHETIC_REPLICA/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and the report of upstream `tools/audit_run.py` on it: 1,379 passed, 362 warnings, 0 failed. The warnings are the audit's notice of a synthetic run on 359 stage records, the marker file in `tables/`, and the 11 orderings of the ledger.
+- `SYNTHETIC_REPLICA/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
 - `SYNTHETIC_REPLICA/SYNTHETIC_ONLY.json`: how the replica was made.
 
-To produce the complete folder, with checkpoints and both zips:
+What the run shows beyond the form of the files:
+
+- **Risk report.** The 24 development scores come from the official CrowdHuman toolkit (`CROWDHUMAN_EVALUATOR`, metric `official_crowdhuman_AP50`) on an annotation file in ODGT form that holds the synthetic boxes, and `risk-report` ran with a provenance file. The policy records are sealed and verified, the development scores are verified, 6 of 24 rules are feasible. The binding is synthetic, so the report says `risk_certificate_eligible: false` and `bounds_only_unverified_population`, and Table F1 takes its rule from the risk report.
+- **Mark of a synthetic run.** No file of the job says `is_synthetic: false` or `synthetic: false`; 1,726 JSON files say `is_synthetic: true`, 524 say `synthetic: true`, and the archives are named `SYNTHETIC_…`.
+- **Kind of proof.** Of the 32 focal audit images, 25 have an optimum proven by integer bounds and 7 an optimum from the offline MILP within its tolerance; none is left with an incumbent only. Table F2 prints the three rows.
+
+To produce the complete folder again:
 
 ```bash
 python -m pip install numpy scipy matplotlib torch
-python run_SYNTHETIC_replica.py --dialdet Dial-Det --work SYNTHETIC_REPLICA_RUN
+git clone https://github.com/megvii-model/CrowdDetection.git      # the official CrowdHuman toolkit, for the development scores
+python run_SYNTHETIC_replica.py --dialdet Dial-Det --work SYNTHETIC_REPLICA_RUN --crowdhuman-evaluator CrowdDetection
 python check_job.py SYNTHETIC_REPLICA_RUN/base/outputs/dialdet_tables/tables --rehearsal
+python export_artifacts.py SYNTHETIC_REPLICA_RUN/base/outputs/dialdet_tables/tables --output SYNTHETIC_READABLE --evidence 1000000
 ```
 
-`--dialdet` is a checkout at the pinned commit, clean or with the overlay applied. On the clean checkout the dense-group command stops with the first fault above, so the job ends at stage 10. The run took 73 minutes on two CPU cores and wrote 53,269 files of 4.8 GB, and the two zips of 1.7 GB and 2.2 MB. While it runs, `tail -f SYNTHETIC_REPLICA_RUN/base/logs/dialdet_tables_manual.out` shows the stages; `--resume` continues a stopped run.
+`--dialdet` is a checkout at the pinned commit, clean or with the overlay applied. On the clean checkout the dense-group command stops with the first fault above, so the job ends at stage 10. The run executed 514 commands in about two hours on a two-core CPU. While it runs, `tail -f SYNTHETIC_REPLICA_RUN/base/logs/dialdet_tables_manual.out` shows the stages; `--resume` continues a stopped run. Without `--crowdhuman-evaluator` the development scores use the command's own matching proxy and `risk-report` does not run, as in a job without `RISK_PROVENANCE`.
 
-The script changes two things in its copy of the job script, `job_SYNTHETIC_cpu.sh`, and nothing in the checkout: `--device cuda` becomes `--device cpu`, and the development scores of the 24 risk rules use the command's own matching proxy (`--allow-matching-proxy`) because synthetic images have no CrowdHuman annotation file. `module` is a shell function that does nothing. `risk-report` does not run, as in a job without `RISK_PROVENANCE`. The script changes no file that the job writes. It puts `SYNTHETIC_ONLY.json` into the job folder, into `tables/`, `ledger/` and `minimal/` and into the minimal zip; `check_tables.py` reads that file beside `tables.json`. In the reading copy of this repository the Markdown and LaTeX files of `tables/` and `ledger/` start with one added label line.
+With `--crowdhuman-evaluator` the script changes one thing in its copy of the job script, `job_SYNTHETIC_cpu.sh`, and nothing in the checkout: `--device cuda` becomes `--device cpu`. Without it, the script also replaces the evaluator arguments of the development scores by `--allow-matching-proxy`. `module` is a shell function that does nothing. It runs stages 1 and 2 first, writes the provenance file with the hash of the deployed encoder, and then runs the other stages, as a job on measured candidates does in two submissions. The script changes no file that the job writes; the marks in the tables, the ledger and the archive names come from the overlaid code. It puts `SYNTHETIC_ONLY.json` into the job folder, into `minimal/` and into the minimal zip.
+
+`export_artifacts.py` works on any job folder, also on one of measured candidates. It reads every checkpoint with PyTorch's restricted loader and writes for each one, in the output folder under the path of the checkpoint, `checkpoint_metadata.json` (architecture, training configuration, seed, epoch, temperature, sizes), `tensor_inventory.json` (name, shape, type and SHA-256 of every tensor), `tensor_statistics.csv` (minimum, maximum, mean, standard deviation, norm, zeros, values that are not finite) and `tensor_values.json` (every value as text that reads back to the stored value, checked while writing); per training folder `training_history.json` and `SHA256SUMS`; with `--evidence N` a JSON copy of the first N evidence arrays of every folder, here all of them; and a JSON copy of every other array file. `--no-values` leaves out the text of the tensor values, which takes about three times the space of the checkpoints. The binary files stay as they are.
 
 ## Rehearse the checks without PyTorch
 
@@ -127,13 +159,55 @@ python check_job.py /path/to/outputs/dialdet_tables/tables
 
 Run upstream `tools/audit_run.py --root` on the same folder first. The checks need Python 3.9 or later and no other package.
 
+The audit replays 25 certificates per folder; `--certificates 1000000` makes it replay all of them. `python check_certificates.py /path/to/outputs/dialdet_tables/tables --dialdet Dial-Det --jobs 8` runs the upstream independent checker on every certificate file, also on those of the risk collection, which the audit does not replay.
+
 For a copy of the job folder in another place, add `--path-map /original/root=/new/root`. The candidate manifest records every candidate file by its absolute path in the folder of the detector job, so a copy needs a second `--path-map` for that folder. The copy must hold the candidate files, the predictions and the training folders; the job's `_minimal.zip` does not.
 
 In budgets mode pass the five distinct seed files. In timing and removal modes pass one file from the appropriate registered run. In `no_price` mode pass the file of the ρ = 0 run and, with `--paired`, the file of the full model of the same seed. Exit 2 means invalid/incomplete inputs, a file that is missing or cannot be read, or provenance failure; exit 1 means missing/different numerical targets; exit 0 means the tested comparisons agreed. `--schema-only` skips provenance and is never evidence. Run layout is checked, but paths and hashes alone cannot prove authenticity; use the upstream audit and certificate replay. Timing and other modes are not interchangeable. This checker deliberately fails closed if sidecars or the original data are missing.
 
 Printed values are compared at their printed precision. Differences of rounded Table 2 entries are compared within 0.015. Notes that exist only in the reference (`estimate_source`, `selection_source`) are not compared. Counts that the paper prints in thousands (oracle and corruption misses, the misses of the native decoder) are formed from the tables' own counts. Certificates are accepted in the form of the pinned commit and in the form of the overlay; in the overlay's form the request, attempt and solved flags must agree with the bounds and with the result fields.
 
-## Scale test
+## The solver at the paper's size
+
+The replica has about 18 candidates per image. `scale_test/solver_stress_SYNTHETIC.py` runs the allocation solver of a checkout, the code that the job runs, on synthetic evidence of the size the paper reports: `paper` has 2,370 images, the size of the focal audit set. The number of candidates is drawn around 312 and cut at the limit of 500, which gives a mean of 299; there are many small components and a few large ones, and about two linked pairs per candidate. `hard` has 120 images at the candidate limit of 500, with larger components, people whose candidates are weakly linked, strong false links between people, a component above the split limit of 256 in about every tenth image, and a quality value that is not finite in about one image of twenty. The evidence is drawn at random with fixed seeds; nothing in it is fitted to the paper, and the outcome says nothing about the method.
+
+| | `paper` | `hard` |
+|---|---|---|
+| images | 2,370 | 120 |
+| candidates per image: mean, 99th percentile, maximum | 299, 500, 500 | 500, 500, 500 |
+| linked pairs per candidate: mean, maximum | 1.95, 4.95 | 3.44, 5.02 |
+| components per image, mean | 112 | 82 |
+| largest component: median, 99th percentile | 27, 196 | 30, 256 |
+| components solved by enumeration | 96.3% | 85.7% |
+| images with a split component | 23 (1.0%) | 16 (13.3%) |
+| status: rounded optimum | 973 (41.1%) | 27 (22.5%) |
+| status: certified within the gate | 1,184 (50.0%) | 76 (63.3%) |
+| status: uncertified | 213 (9.0%) | 13 (10.8%) |
+| status: fallback to the local rule | 0 (0.0%) | 4 (3.3%) |
+| offline optimum: attempted, solved, returned set optimal | 120, 116, 112 | 40, 40, 31 |
+| optimum proven by integer bounds | 973 | 27 |
+| optimum from the offline MILP within its tolerance | 116 | 40 |
+| exact problem requested and not solved | 4 | 0 |
+| stops of a safeguard | 0 | 0 |
+| processor time of the solver per image in seconds: mean, median, 99th percentile, maximum | 2.42, 1.44, 22.5, 35.2 | 10.03, 5.38, 38.7, 40.3 |
+| certificate files, evidence files | 2,370, 2,370 | 116, 120 |
+
+Every stored certificate was checked again with the upstream independent checker, and 36 images were solved again from their stored evidence with the same result. The offline optimum was computed for the first 60 images with differing bounds of each half of `paper` and for the first 40 of `hard`. Four offline problems of `paper`, three of them on images with a split component, ended at the limit of 30 seconds of elapsed time on a shared processor, about 10 seconds of processor time; these rows carry the incumbent and no proof. The four fallbacks of `hard` are the images with a value that is not finite: the solver answers them with its local rule and the reason `Quality and affinity must be finite.` Times are processor time of one thread on the CPU of the replica; they are not the latency of the paper, which is measured on a GPU node.
+
+- `scale_test/SYNTHETIC_STRESS/paper/` and `hard/`: `stress_rows.jsonl`, one row per image (candidates, linked pairs, status, bounds, components, split, time, kind of proof, hashes of its two files), and `STRESS_SUMMARY.json`.
+- Branch `synthetic-replica-full`, `stress/paper/` and `stress/hard/`: the same, and for every image `certificates/<image>.json`, the complete certificate of the solver (about 1 MB each), and `evidence/<image>.npz` with `q`, `r`, `mass`, `candidate_ids` and `budget` as the solver received them.
+
+```bash
+python scale_test/solver_stress_SYNTHETIC.py --dialdet Dial-Det --output SYNTHETIC_STRESS_RUN/half1 --images 1185 --seed 1 --offline 60
+python scale_test/solver_stress_SYNTHETIC.py --dialdet Dial-Det --output SYNTHETIC_STRESS_RUN/half2 --images 1185 --seed 2 --offline 60
+python scale_test/solver_stress_SYNTHETIC.py --merge SYNTHETIC_STRESS_RUN/half1 SYNTHETIC_STRESS_RUN/half2 --output SYNTHETIC_STRESS_RUN/paper
+python scale_test/solver_stress_SYNTHETIC.py --dialdet Dial-Det --profile hard --output SYNTHETIC_STRESS_RUN/hard --images 120 --offline 40
+python scale_test/solver_stress_SYNTHETIC.py --dialdet Dial-Det --output SYNTHETIC_STRESS_RUN/paper --verify --replay 24
+```
+
+`--dialdet` is a checkout with the overlay applied; the kind of proof is recorded by the overlay. The solver took 96 minutes of processor time for `paper` and 20 minutes for `hard`.
+
+## File-size test
 
 ```bash
 python scale_test/generate_SYNTHETIC.py --out SYNTHETIC_SCALE --target-mb 300
@@ -149,7 +223,7 @@ python -m unittest discover -s tests
 DIALDET_CHECKOUT=./Dial-Det python -m unittest discover -s tests
 ```
 
-The second form takes a checkout at the pinned commit. It also applies the overlay to a clone of it, tests the three corrections, builds the replica's synthetic inputs, and rehearses all eight checks on the fixture from the pinned and from the overlaid source.
+The second form takes a checkout at the pinned commit. It also applies the overlay to a clone of it, tests the five corrections, runs the solver through the stress tool, builds the replica's synthetic inputs, and rehearses all eight checks on the fixture from the pinned and from the overlaid source. The tests of the checkpoint export need PyTorch and are skipped without it.
 
 ## What the pinned commit does not produce
 

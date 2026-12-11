@@ -36,7 +36,12 @@ What is checked
              none, and in agreement; overlay: request, attempt and solved
              flags, result fields exactly when optimum_solved is true, the
              source of the optimum against the bounds, the optimum not below
-             the offline incumbent), the oracle exact flag,
+             the offline incumbent and neither above the upper bound, and the
+             kind of proof where the overlay records it: optimum_proof is
+             integer_bounds with tolerance 0 exactly when the optimum equals
+             the integer upper bound, otherwise milp_tolerance with the
+             solver's tolerance in grid units; an image without an
+             established optimum carries neither field), the oracle exact flag,
              matching bound, the five budgets (full and budgets modes; in the
              other modes the budgets that the run holds), oracle and
              corruption outcomes against the deployed matching, timing values.

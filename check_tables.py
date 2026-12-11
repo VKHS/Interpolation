@@ -97,7 +97,7 @@ def integrity(a, ref, rehearsal=False, complete=False, beside=False):
     errors=[]
     whole=complete or not rehearsal
     pipeline=a.get("schema")=="dialdet-table-values-v1" and bool(a.get("runs")) and not a.get("reference_only")
-    synthetic=bool(a.get("synthetic_only") or a.get("not_experimental_evidence") or beside)
+    synthetic=bool(a.get("synthetic_only") or a.get("not_experimental_evidence") or a.get("is_synthetic") is True or beside)
     if rehearsal:
         if not pipeline or not synthetic:
             errors.append("rehearsal needs a pipeline-format tables document marked synthetic")
@@ -242,7 +242,7 @@ def main():
     p.add_argument("tables")
     p.add_argument("--reference",default=str(REFERENCE))
     p.add_argument("--output",default="tables_comparison.json")
-    p.add_argument("--rehearsal",action="store_true",help="Form checks on a tables file marked synthetic, in the file or by SYNTHETIC_ONLY.json beside it; no comparison with reported values; never evidence")
+    p.add_argument("--rehearsal",action="store_true",help="Form checks on a tables file marked synthetic (is_synthetic or synthetic_only in the file, or SYNTHETIC_ONLY.json beside it); no comparison with reported values; never evidence")
     p.add_argument("--complete",action="store_true",help="With --rehearsal: also require all sixteen settings and every section")
     args=p.parse_args()
     if args.complete and not args.rehearsal:

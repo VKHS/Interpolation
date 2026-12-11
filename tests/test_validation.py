@@ -1,4 +1,6 @@
+import contextlib
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -18,6 +20,7 @@ import check_tables
 from check_tables import additional,compare,integrity,load,tolerance
 import build_bundle_zip
 import check_job
+import export_artifacts
 try:
     import run_SYNTHETIC_fixture
     import run_SYNTHETIC_replica
@@ -242,6 +245,9 @@ class TableTests(unittest.TestCase):
             marker=write(tables.with_name("SYNTHETIC_ONLY.json"),json.dumps({"synthetic_only":True}))
             self.assertIs(check_tables.marked_beside(tables),True)
             self.assertNotIn(message,integrity(document,self.reference,True,beside=True))
+            self.assertNotIn(message,integrity({**document,"is_synthetic":True},self.reference,True))
+            self.assertIn(message,integrity({**document,"is_synthetic":False},self.reference,True))
+            self.assertIn("not a genuine pipeline-format tables document",integrity({**document,"is_synthetic":True},self.reference))
             self.assertIn("not a genuine pipeline-format tables document",integrity(document,self.reference,beside=True))
             report=Path(d)/"report.json"
             run=lambda *options:subprocess.run([sys.executable,"-B",str(ROOT/"check_tables.py"),str(tables),"--output",str(report),*options],capture_output=True,text=True)
@@ -411,6 +417,9 @@ class ExactFieldTests(unittest.TestCase):
         equal=dict(status="rounded_optimum",upper=100,offline_milp_attempted=False,offline_milp_solved=False,offline_incumbent=None,optimum=100,
                    returned_optimal=True,true_gap_ratio=0.,optimum_source="equal_certificate_bounds")
         self.assertEqual(exact_issues(self.certificate(**equal)),[])
+        self.assertEqual(exact_issues(self.certificate(**equal,optimum_proof="integer_bounds",optimum_tolerance_grid_units=0)),[])
+        self.assertEqual(exact_issues(self.certificate(optimum_proof="milp_tolerance",optimum_tolerance_grid_units=1074)),[])
+        self.assertEqual(exact_issues(self.certificate(optimum=120,offline_incumbent=120,optimum_proof="integer_bounds",optimum_tolerance_grid_units=0)),[])
         fallback={"status":"fallback","exact_requested":True,"optimum_solved":False,"offline_milp_attempted":False,"offline_milp_solved":False}
         self.assertEqual(exact_issues(fallback),[])
     def test_contradictions_are_named(self):
@@ -426,6 +435,13 @@ class ExactFieldTests(unittest.TestCase):
                (dict(offline_milp_solved=None),"exact-status flags incomplete"),
                (dict(returned_optimal=True),"exact-solution fields disagree"),
                (dict(**unsolved,offline_milp_attempted=False),"offline attempt does not follow the request and the bounds"),
+               (dict(optimum=121,offline_incumbent=121),"optimum above the certified upper bound"),
+               (dict(**unsolved,offline_incumbent=121),"offline incumbent above the certified upper bound"),
+               (dict(**unsolved,optimum_proof="milp_tolerance"),"optimum_proof without an established optimum"),
+               (dict(optimum_proof="exact",optimum_tolerance_grid_units=0),"unknown optimum_proof"),
+               (dict(optimum_proof="milp_tolerance",optimum_tolerance_grid_units=0),"optimum tolerance does not fit optimum_proof"),
+               (dict(optimum_proof="integer_bounds",optimum_tolerance_grid_units=0),"optimum_proof does not fit the certified upper bound"),
+               (dict(optimum=120,offline_incumbent=120,optimum_proof="milp_tolerance",optimum_tolerance_grid_units=1074),"optimum_proof does not fit the certified upper bound"),
                (dict(**unsolved,status="rounded_optimum",upper=100,offline_milp_attempted=False,offline_incumbent=None),"equal bounds not recorded as the optimum"),
                (dict(status="rounded_optimum",upper=100,optimum=100,returned_optimal=True,true_gap_ratio=0.),"offline attempt does not follow the request and the bounds")]
         for changes,message in cases:
@@ -605,6 +621,177 @@ class RehearsalTests(unittest.TestCase):
             self.assertEqual(check_job.main([str(out),"--rehearsal","--reports",str(Path(d)/"job_reports")],log=lines.append),0)
             self.assertEqual(sum(line.split()[1:3]==["exit","0"] for line in lines if not line.startswith(" ")),8)
             self.assertEqual(check_job.main([str(out),"--reports",str(Path(d)/"job_reports")],log=lines.append),2)
+            tool=[sys.executable,"-B",str(ROOT/"check_certificates.py"),str(out),"--dialdet",CHECKOUT,"--report",str(Path(d)/"certificates.json")]
+            done=subprocess.run(tool+["--jobs","2"],capture_output=True,text=True)
+            self.assertEqual(done.returncode,0,done.stdout+done.stderr)
+            report=json.loads((Path(d)/"certificates.json").read_text())
+            self.assertGreater(report["certificates"],0)
+            self.assertEqual((report["valid"],report["rejected"],report["fallback_without_certificate"]),(report["certificates"],0,0))
+            first=sorted(out.rglob("certificates/*.json"))[0]
+            wrapped=first.parent.parent.parent/"wrapped"/"certificates"
+            wrapped.mkdir(parents=True)
+            record=json.loads(first.read_text())
+            write(wrapped/"image0_policy00.json",json.dumps({"status":record["status"],"fallback_reason":None,"certificate":record}))
+            write(wrapped/"image1_policy00.json",json.dumps({"status":"fallback","fallback_reason":"Evidence must be finite.","certificate":None}))
+            done=subprocess.run(tool,capture_output=True,text=True)
+            again=json.loads((Path(d)/"certificates.json").read_text())
+            self.assertEqual((done.returncode,again["files"],again["certificates"],again["valid"],again["fallback_without_certificate"]),
+                             (0,report["files"]+2,report["certificates"]+1,report["valid"]+1,1))
+            record["lower_grid"]+=1
+            write(first,json.dumps(record))
+            done=subprocess.run(tool,capture_output=True,text=True)
+            self.assertEqual((done.returncode,json.loads((Path(d)/"certificates.json").read_text())["rejected"]),(1,1))
+
+def has(module):
+    import importlib.util
+    return importlib.util.find_spec(module) is not None
+
+class ExportTests(unittest.TestCase):
+    @unittest.skipUnless(has("numpy"),"needs numpy")
+    def test_evidence_copy(self):
+        import numpy
+        with tempfile.TemporaryDirectory() as d:
+            job=Path(d)/"job"
+            folder=job/"runs"/"x"/"seed1"/"run"/"inference"/"evidence"
+            folder.mkdir(parents=True)
+            write(job/"SYNTHETIC_ONLY.json",json.dumps({"synthetic_only":True}))
+            for number in range(3):
+                numpy.savez(folder/f"{number:06d}_a.npz",q=numpy.asarray([.5,.25]),support=numpy.asarray([[True,False],[False,True]]))
+            models=job/"runs"/"comparison"/"x"/"seed1"/"decoder_models"
+            models.mkdir(parents=True)
+            numpy.savez(models/"iou_calibration.npz",knots=numpy.asarray([0.,1.]))
+            self.assertEqual(export_artifacts.main([str(job),"--output",str(Path(d)/"out"),"--evidence","2"]),0)
+            self.assertEqual(json.loads((Path(d)/"out"/"runs"/"comparison"/"x"/"seed1"/"decoder_models"/"iou_calibration.json").read_text())["arrays"]["knots"]["values"],[0.,1.])
+            copies=sorted(path.name for path in (Path(d)/"out"/"runs"/"x"/"seed1"/"run"/"inference"/"evidence").iterdir())
+            self.assertEqual(copies,["000000_a.json","000001_a.json"])
+            copy=json.loads((Path(d)/"out"/"runs"/"x"/"seed1"/"run"/"inference"/"evidence"/"000000_a.json").read_text())
+            self.assertEqual(copy["arrays"]["q"],{"shape":[2],"dtype":"float64","values":[.5,.25]})
+            self.assertEqual(copy["arrays"]["support"]["values"],[[True,False],[False,True]])
+            self.assertEqual(copy["sha256"],sha(folder/"000000_a.npz"))
+            index=json.loads((Path(d)/"out"/"CHECKPOINTS.json").read_text())
+            self.assertEqual((index["checkpoints"],index["evidence_copies"],index["other_array_copies"],index["is_synthetic"]),(0,2,1,True))
+            with self.assertRaises(SystemExit):
+                export_artifacts.main([str(job),"--output",str(Path(d)/"out")])
+    @unittest.skipUnless(has("torch"),"needs torch")
+    def test_checkpoint_description(self):
+        import torch
+        with tempfile.TemporaryDirectory() as d:
+            job=Path(d)/"job"
+            folder=job/"runs"/"x"/"seed1"/"run"/"training"
+            folder.mkdir(parents=True)
+            state={"layer.weight":torch.tensor([[1.,-2.],[0.,3.]]),"layer.bias":torch.tensor([0.,float("nan")])}
+            torch.save({"schema":"dialdet-evidence-v1","model_config":{"hidden_dim":160},"model_state":state,"epoch":2,"temperature":1.5,
+                        "history":[{"epoch":1},{"epoch":2}],"train_image_ids":[f"image{i}" for i in range(20)],
+                        "optimizer_state":{"state":{0:{"step":torch.tensor(7.)}},"param_groups":[{"lr":.1}]}},folder/"last.pt")
+            write(folder/"history.json",json.dumps([{"epoch":1},{"epoch":2}]))
+            write(job/"tables"/"tables.json",json.dumps({"is_synthetic":False}))
+            before=sha(folder/"last.pt")
+            self.assertEqual(export_artifacts.main([str(job),"--output",str(Path(d)/"out")]),0)
+            self.assertEqual(sha(folder/"last.pt"),before)
+            out=Path(d)/"out"/"runs"/"x"/"seed1"/"run"/"training"
+            metadata=json.loads((out/"last"/"checkpoint_metadata.json").read_text())
+            self.assertEqual((metadata["sha256"],metadata["model_parameters"],metadata["model_tensors"],metadata["all_tensors"],metadata["epochs_in_history"],metadata["is_synthetic"]),
+                             (before,6,2,3,2,False))
+            self.assertEqual(metadata["content"]["model_config"],{"hidden_dim":160})
+            self.assertEqual(metadata["content"]["train_image_ids"]["list_of"],20)
+            self.assertNotIn("model_state",metadata["content"])
+            inventory=json.loads((out/"last"/"tensor_inventory.json").read_text())["tensors"]
+            self.assertEqual([(t["name"],t["shape"],t["dtype"],t["elements"]) for t in inventory],
+                             [("model_state.layer.weight","2x2","float32",4),("model_state.layer.bias","2","float32",2),("optimizer_state.state.0.step","scalar","float32",1)])
+            with (out/"last"/"tensor_statistics.csv").open() as stream:
+                rows=list(__import__("csv").DictReader(stream))
+            weight=rows[0]
+            self.assertEqual((float(weight["minimum"]),float(weight["maximum"]),float(weight["mean"]),int(weight["zeros"]),int(weight["not_finite"])),(-2.,3.,.5,1,0))
+            self.assertAlmostEqual(float(weight["l2_norm"]),14**.5)
+            self.assertEqual((rows[1]["not_finite"],rows[1]["maximum"]),("1","0.0"))
+            self.assertEqual(json.loads((out/"training_history.json").read_text())["epochs"],[{"epoch":1},{"epoch":2}])
+            self.assertEqual((out/"SHA256SUMS").read_text().splitlines(),[f"{sha(folder/'history.json')}  history.json",f"{before}  last.pt"])
+            index=json.loads((Path(d)/"out"/"CHECKPOINTS.json").read_text())
+            self.assertEqual((index["checkpoints"],index["training_folders"],index["files"][0]["file"]),(1,1,"runs/x/seed1/run/training/last.pt"))
+            self.assertEqual((index["not_described"],index["per_checkpoint"][-1]),(0,"tensor_values.json"))
+            import hashlib as h
+            import numpy as np
+            self.assertEqual(inventory[0]["sha256"],h.sha256(np.asarray([[1.,-2.],[0.,3.]],dtype=np.float32).tobytes()).hexdigest())
+            values=json.loads((out/"last"/"tensor_values.json").read_text())
+            self.assertEqual((values["schema"],values["file"],values["is_synthetic"]),("dialdet-tensor-values-v1","runs/x/seed1/run/training/last.pt",False))
+            self.assertEqual(values["tensors"]["model_state.layer.weight"],{"shape":[2,2],"dtype":"float32","values":[[1.,-2.],[0.,3.]]})
+            self.assertEqual(values["tensors"]["model_state.layer.bias"]["values"],[0.,None])
+            self.assertEqual(values["tensors"]["optimizer_state.state.0.step"],{"shape":[],"dtype":"float32","values":7.})
+            torch.save({"model_state":{"w":torch.tensor([.1,1e-5,123456.79,16777217.])}},folder/"best.pt")
+            torch.save([1,2],folder/"other.pt")
+            write(folder.parent/"PIPELINE.json",json.dumps({"is_synthetic":True}))
+            self.assertEqual(export_artifacts.main([str(job),"--output",str(Path(d)/"second"),"--jobs","2"]),0)
+            second=Path(d)/"second"/"runs"/"x"/"seed1"/"run"/"training"
+            stored=torch.load(folder/"best.pt",weights_only=True)["model_state"]["w"].numpy()
+            text=json.loads((second/"best"/"tensor_values.json").read_text())
+            self.assertTrue(np.array_equal(np.asarray(text["tensors"]["model_state.w"]["values"],dtype=np.float32),stored))
+            self.assertIs(text["is_synthetic"],True)
+            index=json.loads((Path(d)/"second"/"CHECKPOINTS.json").read_text())
+            self.assertEqual((index["checkpoints"],index["not_described"],index["is_synthetic"]),(3,1,True))
+            self.assertEqual(export_artifacts.main([str(job),"--output",str(Path(d)/"third"),"--no-values"]),0)
+            self.assertFalse((Path(d)/"third"/"runs"/"x"/"seed1"/"run"/"training"/"last"/"tensor_values.json").exists())
+            self.assertIsNone(json.loads((Path(d)/"third"/"runs"/"x"/"seed1"/"run"/"training"/"last"/"tensor_inventory.json").read_text())["values"])
+
+def stress_tool():
+    import importlib.util
+    spec=importlib.util.spec_from_file_location("solver_stress_SYNTHETIC",ROOT/"scale_test"/"solver_stress_SYNTHETIC.py")
+    module=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def stress_row(number,seed="1",status="certified",**changes):
+    row={"image_id":f"SYNTHETIC:stress:{seed}:{number:05d}","synthetic":True,"N":300,"pairs_above_theta":600,"K":100,"status":status,"selected":100,"allocate_seconds":2.,"allocate_cpu_seconds":1.,
+         "components":100,"largest_component":20,"enumerated_components":97,"split":False,"fallback_reason":None,
+         "certificate":{"status":status,"exact_requested":True,"optimum_solved":True,"optimum_proof":"milp_tolerance","offline_milp_attempted":True,"offline_milp_solved":True,"returned_optimal":True},
+         "offline_seconds":.5,"offline_cpu_seconds":.4}
+    row.update(changes)
+    return row
+
+@unittest.skipUnless(has("numpy"),"needs numpy")
+class StressTests(unittest.TestCase):
+    def test_evidence_of_both_profiles(self):
+        import numpy as np
+        stress=stress_tool()
+        for profile in ("paper","hard"):
+            first=[stress.evidence(np.random.default_rng([7,3]),profile) for _ in range(2)]
+            self.assertTrue(np.array_equal(first[0][0],first[1][0],equal_nan=True) and np.array_equal(first[0][1],first[1][1]))
+            rng=np.random.default_rng([20261211,1])
+            for q,r in (stress.evidence(rng,profile) for _ in range(12)):
+                self.assertTrue(20<=len(q)<=500 and r.shape==(len(q),len(q)))
+                self.assertTrue(np.array_equal(r,r.T) and np.all(np.diag(r)==1) and r.min()>=0 and r.max()<=1)
+                self.assertEqual(len(q)==500,profile=="hard" or len(q)==500)
+                self.assertLessEqual(int(np.isnan(q).sum()),int(profile=="hard"))
+        rng=np.random.default_rng([20261211,1])
+        self.assertTrue(any(np.isnan(stress.evidence(rng,"hard")[0]).any() for _ in range(120)))
+    def test_merge_of_parts(self):
+        stress=stress_tool()
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d)
+            parts={"a":[stress_row(0),stress_row(1,status="rounded_optimum",split=True,certificate={"status":"rounded_optimum","exact_requested":True,"optimum_solved":True,"optimum_proof":"integer_bounds"})],
+                   "b":[stress_row(0,seed="2",status="fallback",fallback_reason="Evidence must be finite.",selected=37),
+                        stress_row(1,seed="2",status="uncertified",certificate={"status":"uncertified","exact_requested":False,"optimum_solved":False})]}
+            for row in parts["a"][1:]+parts["b"]:
+                row.pop("offline_seconds"); row.pop("offline_cpu_seconds")
+            parts["b"][0].pop("certificate")
+            for name,rows in parts.items():
+                (d/name).mkdir()
+                write(d/name/"stress_rows.jsonl","".join(json.dumps(row)+"\n" for row in rows))
+            with contextlib.redirect_stdout(io.StringIO()):
+                stress.merge([d/"a",d/"b"],d/"merged","paper")
+            summary=json.loads((d/"merged"/"STRESS_SUMMARY.json").read_text())
+            self.assertTrue(summary["synthetic_only"] and summary["not_experimental_evidence"])
+            self.assertEqual((summary["images"],summary["split_images"],summary["seeds"],summary["profile_name"]),(4,1,["1","2"],"paper"))
+            self.assertEqual(summary["status"],{"rounded_optimum":1,"certified":1,"uncertified":1,"fallback":1})
+            self.assertEqual(summary["fallback_reasons"],["Evidence must be finite."])
+            self.assertEqual(summary["optimum_proof"],{"integer_bounds":1,"milp_tolerance":1,"requested_without_proof":0,"not_requested":1})
+            self.assertEqual((summary["offline"]["attempted"],summary["offline"]["solved"],summary["offline"]["returned_optimal"]),(1,1,1))
+            self.assertEqual(summary["allocate_cpu_seconds"]["maximum"],1.)
+            self.assertEqual(summary["pairs_above_theta_per_candidate"],{"mean":2.,"maximum":2.})
+            self.assertEqual(len((d/"merged"/"stress_rows.jsonl").read_text().splitlines()),4)
+            (d/"c").mkdir()
+            write(d/"c"/"stress_rows.jsonl",json.dumps(stress_row(0))+"\n")
+            with self.assertRaises(SystemExit):
+                stress.merge([d/"a",d/"c"],d/"again","paper")
 
 @unittest.skipUnless(run_SYNTHETIC_replica,"needs numpy")
 class ReplicaTests(unittest.TestCase):
@@ -618,7 +805,8 @@ class ReplicaTests(unittest.TestCase):
                "runs/coco_dfine_l/seed2/fold_0/PIPELINE.json":json.dumps({"is_synthetic":True,"list":[1,2]}),
                "runs/coco_dfine_l/seed2/fold_0/OTHER.json":json.dumps({"rows":[{"a":1}],"n":2.5}),
                "runs/coco_dfine_l/seed2/union/MERGE.json.previous_1/x.json":"{}","minimal/tables/tables.json":"{}",
-               "minimal.list":"tables/tables.json\nruns/coco_dfine_l/seed2/union/MERGE.json\n"}
+               "minimal.list":"tables/tables.json\nruns/coco_dfine_l/seed2/union/MERGE.json\n",
+               "ledger/figures/figure_1.png":"png","runs/timing/plot.png":"png"}
         files.update({f"{focal}/run/inference/certificates/{i:06d}_K100.json":json.dumps({"i":i}) for i in range(5)})
         for name,text in files.items():
             write(job/name,text)
@@ -633,18 +821,17 @@ class ReplicaTests(unittest.TestCase):
             root=Path(d).resolve()/"work"
             job=self.work(root)
             target=Path(d)/"copy"
-            self.assertEqual(run_SYNTHETIC_replica.reading_copy(root,target),17)
+            self.assertEqual(run_SYNTHETIC_replica.reading_copy(root,target),19)
             copied=sorted(path.relative_to(target/"job").as_posix() for path in (target/"job").rglob("*") if path.is_file())
             focal="runs/crowdhuman_r50_fpn_focal/seed1/run"
             self.assertEqual(copied,sorted(["exports.list","minimal.list","tables/tables.json","tables/TABLES.md","tables/latex/table1.tex","tables/csv/table1.csv",
-                                           f"{focal}/PIPELINE.json",f"{focal}/inference/INFERENCE.json","runs/coco_dfine_l/seed2/union/MERGE.json"]
+                                           f"{focal}/PIPELINE.json",f"{focal}/inference/INFERENCE.json","runs/coco_dfine_l/seed2/union/MERGE.json","ledger/figures/figure_1.png"]
                                           +[f"{focal}/inference/certificates/{i:06d}_K100.json" for i in range(3)]))
             listed=json.loads((target/"FILES.json").read_text())
-            self.assertEqual((listed["files_of_the_job_folder"],listed["files_in_this_copy"]),(17,12))
-            self.assertEqual(listed["label_line_added_in_this_copy"],["tables/TABLES.md","tables/latex/table1.tex"])
-            self.assertTrue((target/"job"/"tables"/"TABLES.md").read_text().startswith("> SYNTHETIC rehearsal output"))
-            self.assertEqual((job/"tables"/"TABLES.md").read_text(),"# DIAL-Det tables\n")
-            self.assertEqual((target/"job"/"tables"/"tables.json").read_text(),(job/"tables"/"tables.json").read_text())
+            self.assertEqual((listed["files_of_the_job_folder"],listed["files_in_this_copy"]),(19,13))
+            self.assertIn("synthetic-replica-full",listed["complete_collection"])
+            for name in ("TABLES.md","tables.json","latex/table1.tex"):
+                self.assertEqual((target/"job"/"tables"/name).read_bytes(),(job/"tables"/name).read_bytes())
             self.assertEqual(listed["per_image_folders"],{f"{focal}/inference/certificates/":{"files":5,"bytes":40,"files_in_this_copy":3}})
             entries={entry["path"]:entry for entry in listed["files"]}
             self.assertIs(entries[f"{focal}/training/calibrated.pt"]["in_this_copy"],False)
@@ -656,16 +843,9 @@ class ReplicaTests(unittest.TestCase):
                 self.assertTrue((target/name).is_file(),name)
             with self.assertRaises(SystemExit):
                 run_SYNTHETIC_replica.reading_copy(root,target)
-    def test_marks(self):
+    def test_files_that_say_not_synthetic(self):
         with tempfile.TemporaryDirectory() as d:
             job=self.work(Path(d).resolve()/"work")
-            original=(job/"tables"/"tables.json").read_text()
-            self.assertEqual(run_SYNTHETIC_replica.label_texts(job/"tables"),["tables/TABLES.md","tables/latex/table1.tex"])
-            self.assertEqual((job/"tables"/"tables.json").read_text(),original)
-            self.assertTrue((job/"tables"/"TABLES.md").read_text().startswith("> SYNTHETIC rehearsal output"))
-            self.assertTrue((job/"tables"/"latex"/"table1.tex").read_text().startswith("% SYNTHETIC rehearsal output"))
-            self.assertEqual((job/"tables"/"csv"/"table1.csv").read_text(),"a,b\n")
-            self.assertEqual(run_SYNTHETIC_replica.label_texts(job/"tables"),[])
             self.assertEqual(run_SYNTHETIC_replica.unmarked(job),["runs/coco_dfine_l/seed2/union/MERGE.json"])
     def test_role_lists(self):
         sizes=run_SYNTHETIC_replica.SIZES
@@ -688,7 +868,7 @@ class Objective:
         return 1000000
 certificate={"status":"certified","lower_grid":1000000,"upper_grid":1500000,"epsilon_twice_grid_units":4}
 results={}
-for name,below in (("equal",0),("inside",500),("outside",5000),("better",-300)):
+for name,below in (("equal",0),("inside",500),("outside",5000),("better",-300),("attains",-500000),("above",-500001)):
     module.exact_optimum=lambda objective,budget,limit,below=below:{"selected":[0],"value":1000000-below,"optimal":True,"message":""}
     try:
         results[name]=module.certificate_statistics(certificate,[0],Objective(),2,exact=True)
@@ -756,6 +936,10 @@ class OverlayTests(unittest.TestCase):
         self.assertEqual((better["optimum"],better["returned_optimal"]),(1000300,False))
         self.assertGreater(better["true_gap_ratio"],0)
         self.assertEqual(exact_issues(better),[])
+        self.assertEqual({name:(results[name]["optimum_proof"],results[name]["optimum_tolerance_grid_units"]) for name in ("equal","inside","better","attains")},
+                         {"equal":("milp_tolerance",1074),"inside":("milp_tolerance",1074),"better":("milp_tolerance",1074),"attains":("integer_bounds",0)})
+        self.assertEqual(exact_issues(results["attains"]),[])
+        self.assertEqual(results["above"],"Offline incumbent exceeds the certified upper bound")
     def test_dense_groups_receive_the_fitted_models(self):
         self.assertEqual(self.probe(MODELS_PROBE),{"iou_calibration":"fitted"})
     def test_job_script(self):
@@ -766,10 +950,73 @@ class OverlayTests(unittest.TestCase):
         self.assertNotIn('"$DEPLOYED_CONFIG" "$solver" "$config"',text)
         self.assertIn("--sizes 2 3 4 5 6 7 8",text)
         self.assertIn('CORRUPTION="${CORRUPTION:-0 0.05 0.1 0.2 0.3}"',text)
+        self.assertIn('TAG="SYNTHETIC_$TAG"',text)
         adapted,changes=run_SYNTHETIC_replica.adapted_script(self.clone)
         self.assertNotIn("--device cuda",adapted)
         self.assertNotIn("CROWDHUMAN_EVALUATOR\"",adapted.split("STAGE 6/13",1)[1].split("STAGE 7/13",1)[0])
         self.assertEqual([change["occurrences"]>0 for change in changes],[True,True])
+        official,changes=run_SYNTHETIC_replica.adapted_script(self.clone,True)
+        self.assertIn('--crowdhuman-evaluator "$CROWDHUMAN_EVALUATOR" --device cpu',official)
+        self.assertEqual(len(changes),1)
+    def test_synthetic_mark_is_carried(self):
+        code="""
+import importlib.util,json,sys
+from pathlib import Path
+sys.dont_write_bytecode=True
+sys.path.insert(0,sys.argv[1])
+from dialdet.crossfit import merge_runs
+from dialdet.mechanisms import register_run
+root=Path(sys.argv[2])
+def half(name,fold,ids,marked):
+    folder=root/name/f"fold_{fold}"
+    folder.mkdir(parents=True)
+    entries=[{"image_id":i,"path":f"{i}.npz","role":"audit","sha256":"0"*64} for i in ids]
+    entries+=[{"image_id":i,"path":f"{i}.npz","role":"train","sha256":"0"*64} for i in ("a","b","c","d") if i not in ids]
+    document={"schema_version":1,"dataset":"coco","part":f"fold_{fold}","protocol":"data_roles:x","source_manifests":[{"sha256":"1"*64}],"records":entries}
+    if marked:
+        document["is_synthetic"]=True
+    (folder/"manifest.json").write_text(json.dumps(document))
+    for entry in entries:
+        (folder/entry["path"]).write_text("record")
+    (folder/"predictions.jsonl").write_text("".join(json.dumps({"image_id":i,"method":"dialdet","K":100})+"\\n" for i in ids))
+    return folder
+out={}
+for name,marked in (("marked",True),("plain",False)):
+    halves=[half(name,0,("a","b"),marked),half(name,1,("c","d"),marked)]
+    merged=merge_runs([h/"manifest.json" for h in halves],halves,root/name/"union")
+    run=register_run(merged["manifest"],root/name/"union",root/name/"registered")
+    out[name]=[merged["is_synthetic"],json.loads(Path(merged["manifest"]).read_text()).get("is_synthetic"),run["is_synthetic"]]
+spec=importlib.util.spec_from_file_location("dial_values",Path(sys.argv[1])/"tools"/"dial_values.py")
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+ledger=root/"ledger"
+(ledger/"data").mkdir(parents=True)
+(ledger/"data"/"table1.dat").write_text("x y\\n1 2\\n")
+try:
+    from PIL import Image
+except ImportError:
+    Image=None
+if Image:
+    Image.new("RGB",(4,4),"white").save(ledger/"figure.png")
+module.write_macros({"a":1.5},ledger/"values.tex",True)
+module.mark_synthetic(ledger)
+if Image:
+    with Image.open(ledger/"figure.png") as image:
+        out["png"]=[image.text.get("Description"),image.size,image.getpixel((1,1))]
+out["dat"]=(ledger/"data"/"table1.dat").read_text().splitlines()[0]
+out["tex"]=(ledger/"values.tex").read_text().splitlines()[0]
+out["note"]=module.SYNTHETIC_NOTE
+print(json.dumps(out))
+"""
+        with tempfile.TemporaryDirectory() as d:
+            done=subprocess.run([sys.executable,"-B","-c",code,str(self.clone),d],capture_output=True,text=True)
+            self.assertEqual(done.returncode,0,done.stderr[-1500:])
+            out=json.loads(done.stdout)
+            self.assertEqual(out["marked"],[True,True,True])
+            self.assertEqual(out["plain"],[False,None,False])
+            if has("PIL"):
+                self.assertEqual(out["png"],[out["note"],[4,4],[255,255,255]])
+            self.assertEqual((out["dat"],out["tex"]),("# "+out["note"],"% "+out["note"]))
     def test_replica_inputs(self):
         code="""
 import json,sys
@@ -817,8 +1064,39 @@ print(json.dumps({"exports":len(summary),"audit":len(audit),"synthetic":all(clas
             self.assertEqual(counted["candidate_absence"]+counted["capacity_loss"]+counted["allocation_shortfall"],counted["total_diagnostic_misses"])
             certificates=tables["diagnostics"]["certificates"]
             self.assertEqual(certificates["offline_exact_solved_share"],100.)
+            self.assertEqual(certificates["proven_integer_optimum"]+certificates["milp_optimum_within_tolerance"]+certificates["incumbent_without_proof"],certificates["images"])
+            self.assertEqual(certificates["milp_tolerance_grid_units"],1074)
+            self.assertIs(tables["is_synthetic"],True)
+            self.assertIn("> SYNTHETIC rehearsal",(out/"tables"/"TABLES.md").read_text().splitlines()[2])
+            self.assertTrue((out/"tables"/"latex"/"tableF2.tex").read_text().startswith("% SYNTHETIC rehearsal"))
+            focal=out/"runs"/"crowdhuman_r50_fpn_focal"/"seed1"
+            self.assertIs(json.loads((focal/"registered"/"RUN.json").read_text())["is_synthetic"],True)
+            self.assertIs(json.loads((focal/"diagnostics"/"DIAGNOSTICS.json").read_text())["is_synthetic"],True)
             rows=[json.loads(line) for line in (out/"runs"/"crowdhuman_r50_fpn_focal"/"seed1"/"diagnostics"/"diagnostics.jsonl").read_text().splitlines()]
             self.assertTrue(all(row["certificate"]["exact_requested"] is True and row["oracle_exact_solved"] is True for row in rows))
+            self.assertTrue(all(row["certificate"]["optimum_proof"] in ("integer_bounds","milp_tolerance") for row in rows))
+    def test_stress_tool_runs_the_solver(self):
+        import numpy as np
+        stress=stress_tool()
+        seed=next(seed for seed in range(1,400) if np.isnan(stress.evidence(np.random.default_rng([20261211,seed]),"hard")[0]).any())
+        tool=[sys.executable,"-B",str(ROOT/"scale_test"/"solver_stress_SYNTHETIC.py"),"--dialdet",str(self.clone)]
+        with tempfile.TemporaryDirectory() as d:
+            d=Path(d)
+            hard=subprocess.run(tool+["--profile","hard","--images","1","--seed",str(seed),"--output",str(d/"hard")],capture_output=True,text=True)
+            self.assertEqual(hard.returncode,0,hard.stdout+hard.stderr)
+            row=json.loads((d/"hard"/"stress_rows.jsonl").read_text())
+            self.assertEqual((row["status"],row["image_id"],"certificate" in row),("fallback",f"SYNTHETIC:stress:hard-{seed}:00000",False))
+            self.assertTrue(row["fallback_reason"])
+            paper=subprocess.run(tool+["--images","2","--offline","1","--offline-seconds","20","--seed","3","--output",str(d/"paper")],capture_output=True,text=True)
+            self.assertEqual(paper.returncode,0,paper.stdout+paper.stderr)
+            summary=json.loads((d/"paper"/"STRESS_SUMMARY.json").read_text())
+            rows=[json.loads(line) for line in (d/"paper"/"stress_rows.jsonl").read_text().splitlines()]
+            self.assertEqual((summary["images"],len(rows),summary["source_files_changed"]),(2,2,8))
+            self.assertTrue(all(row["status"] in ("rounded_optimum","certified","uncertified") and row["allocate_cpu_seconds"]>0 for row in rows))
+            self.assertTrue(all(row["certificate"]["lower"]<=row["certificate"]["upper"] for row in rows))
+            self.assertTrue(all(row["certificate"].get("optimum_proof") in ("integer_bounds","milp_tolerance") for row in rows if row["certificate"].get("optimum_solved")))
+            again=subprocess.run(tool+["--images","1","--output",str(d/"paper")],capture_output=True,text=True)
+            self.assertEqual(again.returncode,2)
 
 if __name__=="__main__":
     unittest.main()
