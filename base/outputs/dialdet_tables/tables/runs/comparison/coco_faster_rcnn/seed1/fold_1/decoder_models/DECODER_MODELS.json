@@ -1,0 +1,104 @@
+{
+  "dataset": "coco",
+  "decoders": {
+    "iou_calibration": {
+      "path": "iou_calibration.json",
+      "seconds": 0.104,
+      "sha256": "17be3377bde4ea4d8e0524da1576626210e0df09a2b9bc3a50680b3eaae9f24c"
+    },
+    "seq2seq_nms": {
+      "path": "seq2seq_nms.npz",
+      "seconds": 0.399,
+      "sha256": "bf34b4e4c288c62c4b0a558ca718088475465a4070f5ab633de63b9a19797c9b"
+    }
+  },
+  "details": {
+    "iou_calibration": {
+      "brier_loss": 0.02750039773862642,
+      "parameters": {
+        "bias": 1.786437500091492,
+        "jaccard_exponent": -0.7097394162500541,
+        "log_negative_jaccard_rate": -3.2496879476118963,
+        "log_negative_score_rate": -10.89182304617506,
+        "log_negative_shape": 16.375666943515768,
+        "log_positive_jaccard_rate": -3.2496931068227632,
+        "log_positive_score_rate": -10.826060102857358,
+        "log_positive_shape": 16.375667405751102,
+        "score_exponent": 40.31480772370471
+      },
+      "samples": 145
+    },
+    "seq2seq_nms": {
+      "config": {
+        "dropout": 0.025,
+        "feature_dim": 16,
+        "heads": 4,
+        "hidden_dim": 128,
+        "layers": 2,
+        "model_dim": 64,
+        "seed": 1
+      },
+      "epochs": 8,
+      "history": [
+        {
+          "epoch": 1,
+          "mean_loss": 0.6169375276518728,
+          "steps": 27
+        },
+        {
+          "epoch": 2,
+          "mean_loss": 0.5368871465302669,
+          "steps": 54
+        },
+        {
+          "epoch": 3,
+          "mean_loss": 0.47072301496736163,
+          "steps": 81
+        },
+        {
+          "epoch": 4,
+          "mean_loss": 0.44673230615641313,
+          "steps": 108
+        },
+        {
+          "epoch": 5,
+          "mean_loss": 0.409938560403371,
+          "steps": 135
+        },
+        {
+          "epoch": 6,
+          "mean_loss": 0.4001767163368637,
+          "steps": 162
+        },
+        {
+          "epoch": 7,
+          "mean_loss": 0.3874670821921073,
+          "steps": 189
+        },
+        {
+          "epoch": 8,
+          "mean_loss": 0.3590257176579731,
+          "steps": 216
+        }
+      ],
+      "learning_rate": 0.0001
+    }
+  },
+  "iou_threshold": 0.5,
+  "is_synthetic": true,
+  "manifest": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/manifests/coco_faster_rcnn/fold_1.json",
+  "manifest_sha256": "1ce108b21548476c36b8816c80d588c885e49d315fececeff8a52a8ac894f17a",
+  "schema": "dialdet-decoder-models-v1",
+  "seed": 1,
+  "train_image_ids": [
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0000",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0001",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0002",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0003",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0004",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0005",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0006",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0007",
+    "SYNTHETIC:coco_val2017_crossfit:evaluation:0008"
+  ]
+}

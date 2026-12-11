@@ -1,0 +1,123 @@
+{
+  "budgets": [
+    100
+  ],
+  "checkpoint_sha256": "0f7a16520969d8fc2b0b427f50fc4b36176bdb82a841456dbe09eebce6f76ce7",
+  "dataset": "coco",
+  "decoder_configuration_sources": {
+    "appearance_qubo": "development_tuned",
+    "asa_nms": "development_tuned",
+    "asa_nms_star": "development_tuned",
+    "cp_cluster": "development_tuned",
+    "diou_nms": "development_tuned",
+    "dpp_map_star": "development_tuned",
+    "iou_calibration": "development_tuned",
+    "local": "development_tuned",
+    "nms": "development_tuned",
+    "seq2seq_nms": "development_tuned",
+    "soft_nms": "development_tuned"
+  },
+  "decoder_configurations": {
+    "appearance_qubo": {
+      "appearance_weight": 0.5,
+      "overlap_weight": 0.2,
+      "unary_weight": 0.4
+    },
+    "asa_nms": {
+      "alpha": 0.05,
+      "gamma": 0.05
+    },
+    "asa_nms_star": {
+      "alpha": 0.05,
+      "gamma": 0.05
+    },
+    "cp_cluster": {
+      "iou_threshold": 0.4,
+      "wfa_threshold": 0.75
+    },
+    "diou_nms": {
+      "distance_exponent": 0.6,
+      "iou_threshold": 0.3
+    },
+    "dpp_map_star": {
+      "ridge": 0.0001,
+      "scale": 100.0
+    },
+    "iou_calibration": {
+      "threshold": 0.075
+    },
+    "local": {
+      "threshold": 0.775
+    },
+    "nms": {
+      "iou_threshold": 0.4,
+      "score_floor": 0.001
+    },
+    "seq2seq_nms": {
+      "threshold": 0.0
+    },
+    "soft_nms": {
+      "score_floor": 0.01,
+      "sigma": 0.1
+    }
+  },
+  "decoder_models_sha256": "740c91a48f52465a5593c651b7af3102ff4f7a9fd0d0adaf2780fe0437e1e14b",
+  "decoder_tuning_sha256": "b632bd3e319aaf3fa6be776ce6e4a797b3e4c4dcb7a87376b739bc881a9271d2",
+  "images": 12,
+  "is_synthetic": true,
+  "manifest_sha256": "1ce108b21548476c36b8816c80d588c885e49d315fececeff8a52a8ac894f17a",
+  "methods": [
+    "dialdet",
+    "greedy",
+    "nms",
+    "soft_nms",
+    "diou_nms",
+    "cp_cluster",
+    "iou_calibration",
+    "seq2seq_nms",
+    "asa_nms",
+    "appearance_qubo",
+    "local",
+    "asa_nms_star",
+    "dpp_map_star"
+  ],
+  "output": "/SYNTHETIC/replica/base/outputs/dialdet_tables/tables/runs/comparison/coco_faster_rcnn/seed5/fold_1/inference",
+  "policies": [
+    "policies/dialdet_K100.json",
+    "policies/greedy_K100.json",
+    "policies/nms_K100.json",
+    "policies/soft_nms_K100.json",
+    "policies/diou_nms_K100.json",
+    "policies/cp_cluster_K100.json",
+    "policies/iou_calibration_K100.json",
+    "policies/seq2seq_nms_K100.json",
+    "policies/asa_nms_K100.json",
+    "policies/appearance_qubo_K100.json",
+    "policies/local_K100.json",
+    "policies/asa_nms_star_K100.json",
+    "policies/dpp_map_star_K100.json"
+  ],
+  "policy_schema": "dialdet-complete-policy-v1",
+  "precision": "fp16",
+  "predictions": 156,
+  "quality_mode": "coco",
+  "role": "audit",
+  "scores": "native detector scores preserved; own_scores hold each method's output scores",
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.775,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "temperature": 1.4284058554933896,
+  "unit_mass": false
+}

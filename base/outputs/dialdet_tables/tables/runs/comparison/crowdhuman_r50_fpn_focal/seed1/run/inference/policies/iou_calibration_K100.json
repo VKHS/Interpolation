@@ -1,0 +1,367 @@
+{
+  "binding_sha256": "25854eca008a4db85850e1f011aa8256397aa170eefb749b85e2635cf81310b8",
+  "definition": {
+    "audit": {
+      "iou": 0.5,
+      "matching": "maximum_class_consistent_nonignored",
+      "shortfall": "(min(K,H)-C)/min(K,H);zero_if_Q_zero",
+      "waste": "(selected_count-C)/K"
+    },
+    "budget": 100,
+    "candidate_export_protocol": {
+      "coordinate_convention": "original_image_xyxy",
+      "dataset": "crowdhuman",
+      "detector": "crowdhuman_r50_fpn_focal",
+      "export_contract": {
+        "exporter": "SYNTHETIC_generator",
+        "native_decoder": {
+          "class_aware": true,
+          "iou": 0.5,
+          "max_detections": 100,
+          "type": "nms"
+        }
+      },
+      "exporter": "SYNTHETIC_generator",
+      "feature_dimension": 16,
+      "native_candidate_values_immutable": true,
+      "synthetic": true
+    },
+    "checkpoint_sha256": "2aed4a77df8bd2ded4f0d9ced1a4f83856767033393c2d5677c70d1f480c9c20",
+    "constraint": "at_most_global_K",
+    "control": {
+      "class_consistent": true,
+      "configuration": {
+        "threshold": 0.125
+      },
+      "configuration_source": "development_tuned",
+      "decoder": "iou_calibration",
+      "evidence": "learned calibrator",
+      "label": "IoU-aware calibration",
+      "membership_track_scores": "restored_native_scores",
+      "models_sha256": "fece19d3505d7acf049467e551497b1f2620023d3bec91ae12478055e483c37f",
+      "tuning_sha256": "5f78b470fc2ee3799669c99830f8bfc65e4e1499ac17dedba4ee177cd9d57922"
+    },
+    "fallback": {
+      "large_valid_gap": "return_uncertified_incumbent",
+      "rule": "quality_ordered_local_raw_affinity",
+      "threshold": 0.6000000000000001,
+      "trigger": "numerical_integrity_failure_only"
+    },
+    "fitting_population_ids": {
+      "dev": [
+        "SYNTHETIC:crowdhuman_focal:dev:0000",
+        "SYNTHETIC:crowdhuman_focal:dev:0001",
+        "SYNTHETIC:crowdhuman_focal:dev:0002",
+        "SYNTHETIC:crowdhuman_focal:dev:0003",
+        "SYNTHETIC:crowdhuman_focal:dev:0004",
+        "SYNTHETIC:crowdhuman_focal:dev:0005",
+        "SYNTHETIC:crowdhuman_focal:dev:0006",
+        "SYNTHETIC:crowdhuman_focal:dev:0007",
+        "SYNTHETIC:crowdhuman_focal:dev:0008",
+        "SYNTHETIC:crowdhuman_focal:dev:0009",
+        "SYNTHETIC:crowdhuman_focal:dev:0010",
+        "SYNTHETIC:crowdhuman_focal:dev:0011"
+      ],
+      "train": [
+        "SYNTHETIC:crowdhuman_focal:fit:0000",
+        "SYNTHETIC:crowdhuman_focal:fit:0001",
+        "SYNTHETIC:crowdhuman_focal:fit:0002",
+        "SYNTHETIC:crowdhuman_focal:fit:0003",
+        "SYNTHETIC:crowdhuman_focal:fit:0004",
+        "SYNTHETIC:crowdhuman_focal:fit:0005",
+        "SYNTHETIC:crowdhuman_focal:fit:0006",
+        "SYNTHETIC:crowdhuman_focal:fit:0007",
+        "SYNTHETIC:crowdhuman_focal:fit:0008",
+        "SYNTHETIC:crowdhuman_focal:fit:0009",
+        "SYNTHETIC:crowdhuman_focal:fit:0010",
+        "SYNTHETIC:crowdhuman_focal:fit:0011",
+        "SYNTHETIC:crowdhuman_focal:fit:0012",
+        "SYNTHETIC:crowdhuman_focal:fit:0013",
+        "SYNTHETIC:crowdhuman_focal:fit:0014",
+        "SYNTHETIC:crowdhuman_focal:fit:0015",
+        "SYNTHETIC:crowdhuman_focal:fit:0016",
+        "SYNTHETIC:crowdhuman_focal:fit:0017",
+        "SYNTHETIC:crowdhuman_focal:fit:0018",
+        "SYNTHETIC:crowdhuman_focal:fit:0019",
+        "SYNTHETIC:crowdhuman_focal:fit:0020",
+        "SYNTHETIC:crowdhuman_focal:fit:0021",
+        "SYNTHETIC:crowdhuman_focal:fit:0022",
+        "SYNTHETIC:crowdhuman_focal:fit:0023",
+        "SYNTHETIC:crowdhuman_focal:fit:0024",
+        "SYNTHETIC:crowdhuman_focal:fit:0025",
+        "SYNTHETIC:crowdhuman_focal:fit:0026",
+        "SYNTHETIC:crowdhuman_focal:fit:0027",
+        "SYNTHETIC:crowdhuman_focal:fit:0028",
+        "SYNTHETIC:crowdhuman_focal:fit:0029",
+        "SYNTHETIC:crowdhuman_focal:fit:0030",
+        "SYNTHETIC:crowdhuman_focal:fit:0031",
+        "SYNTHETIC:crowdhuman_focal:fit:0032",
+        "SYNTHETIC:crowdhuman_focal:fit:0033",
+        "SYNTHETIC:crowdhuman_focal:fit:0034",
+        "SYNTHETIC:crowdhuman_focal:fit:0035",
+        "SYNTHETIC:crowdhuman_focal:fit:0036",
+        "SYNTHETIC:crowdhuman_focal:fit:0037",
+        "SYNTHETIC:crowdhuman_focal:fit:0038",
+        "SYNTHETIC:crowdhuman_focal:fit:0039",
+        "SYNTHETIC:crowdhuman_focal:fit:0040",
+        "SYNTHETIC:crowdhuman_focal:fit:0041",
+        "SYNTHETIC:crowdhuman_focal:fit:0042",
+        "SYNTHETIC:crowdhuman_focal:fit:0043",
+        "SYNTHETIC:crowdhuman_focal:fit:0044",
+        "SYNTHETIC:crowdhuman_focal:fit:0045",
+        "SYNTHETIC:crowdhuman_focal:fit:0046",
+        "SYNTHETIC:crowdhuman_focal:fit:0047"
+      ]
+    },
+    "identity_mass": "sum_unthresholded_calibrated_r_power_p_before_allocation_threshold",
+    "identity_temperature": 1.5584201978530448,
+    "implementation_sha256": "2b83fba47190b380aad6d138e414862699977d2f5653966e8b2c22539903fa01",
+    "implementation_version": "1.0.0",
+    "method": "iou_calibration_control",
+    "model_config": {
+      "appearance_dim": 128,
+      "class_embedding_dim": 16,
+      "distance_gate": 2.0,
+      "feature_dim": 16,
+      "heads": 4,
+      "hidden_dim": 160,
+      "layers": 2,
+      "num_classes": 2,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    },
+    "quality_mode": "iou50",
+    "ranking": {
+      "complete_method_track": "evaluator_matched_quality_q",
+      "membership_track": "native_detector_scores",
+      "tie_break": "candidate_id"
+    },
+    "solver": {
+      "beam_width": 64,
+      "cert_fraction": 0.015,
+      "eta": 0.2,
+      "exact_limit": 12,
+      "fallback_threshold": 0.6000000000000001,
+      "lam": 1.25,
+      "lp_time_limit": null,
+      "max_cliques": 2048,
+      "max_cut_rounds": 3,
+      "p": 2.0,
+      "rho": 0.08,
+      "split_limit": 256,
+      "theta": 0.05
+    },
+    "support": {
+      "distance_gate": 2.0,
+      "overlap_threshold": 0.25,
+      "rescue_k": 4,
+      "rescue_same_class": true,
+      "use_appearance": true,
+      "use_rescue": true
+    }
+  },
+  "policy_sha256": "981ca5786fe4a537ad87b31a77ec5f567823a6e4ac984d2b11a94e7af9f7834c",
+  "population": {
+    "n_images": 32,
+    "population_sha256": "a2061c4fe706398c62c0391e5e2a16485f7cf16d912707a50c43eed4a8195261",
+    "records": [
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0000",
+        "numerical_sha256": "d458e33042710b264f094027ff483b667bb1215fdeb2aaddeacf565892c1d667",
+        "role": "audit",
+        "semantic_sha256": "88019b8f71ccf0ed2bfb15ff3e4d81896f84a484b96ef04082637b62da3e5d2d"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0001",
+        "numerical_sha256": "4d3384d1af3133e616192273729c367fd118fb91831409d92ff95a009088f32c",
+        "role": "audit",
+        "semantic_sha256": "dfa334750a4fcb450ed70dfd55b3ec213e3e26d370da87ccd8c2ca9a07cfbeb0"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0002",
+        "numerical_sha256": "0d4f446ae4fe7e3936dc2f1f0c072bb7e9c249f5e1a5bec1aaeb630ae0f11767",
+        "role": "audit",
+        "semantic_sha256": "b1ce87a44aba854862ad61b3d65e6cbe07c851ef006832d01ca5975fdee200a5"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0003",
+        "numerical_sha256": "259309e0ceb7ed8affb082a3ec73ad80e48151f91772c156c80527a4dd0d9bab",
+        "role": "audit",
+        "semantic_sha256": "24540095f7c3a19c6b1dcab2ab02543ce9931119b7fabbb69bd938b36a2c91be"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0004",
+        "numerical_sha256": "4673efd5928481bcb5e457b79c3e6f34b094f151ab5c1ada3da06f67fa7ccc21",
+        "role": "audit",
+        "semantic_sha256": "fa11b316a5ccec62e1aed9d653804b0f9fa762ca84803d8c8fedbf5a1ad7ba57"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0005",
+        "numerical_sha256": "c3676b7c3b8389de910c48fe183b9976e88507ed5feeff8f2dd020730322d467",
+        "role": "audit",
+        "semantic_sha256": "50793440859fd53d58b8d826c09556bff42cafb051ee0e3cbaf78e5caa1f6fa3"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0006",
+        "numerical_sha256": "6f59c2e1132629a0c0b78c0b4b8eddb31f67724b13d2f425d622bca99fbe4864",
+        "role": "audit",
+        "semantic_sha256": "018e3f42471c838aa2858fedcde71cf15f426191f52380a07e332e9975cdabf5"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0007",
+        "numerical_sha256": "ab3d94341907cf31b1b81f026d53312d562cb28c513ce7dbd1646ced94265914",
+        "role": "audit",
+        "semantic_sha256": "5b00ca022cb33594aadcac0f852aecf23848a9512809a5ba688c01ceb47e146d"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0008",
+        "numerical_sha256": "c3c81b57564856e6f481cd90aa7f84fb5374e925908bb154f41a691e2d0ddade",
+        "role": "audit",
+        "semantic_sha256": "1afb100a325f56acc04070e15c470d931d7cd2d7170108a01fd1868b136798b7"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0009",
+        "numerical_sha256": "e24593a3cfd872c3ff56ed3717f5fac9fe54fcfe8f8cc00ff3ff8dfb745e9b01",
+        "role": "audit",
+        "semantic_sha256": "015a3fcc2d3d9a7e6e62fb5c2367bc83527a5e822a76903166ee337fcf996e7a"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0010",
+        "numerical_sha256": "75366b1041264b2dd7dbae555b0a41f400d52645ecd96ff5169174d65b01904d",
+        "role": "audit",
+        "semantic_sha256": "a07d4e3ef495478b5d032d8894ace1028d18940bd28ac9d18e48b6469e5b97b4"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0011",
+        "numerical_sha256": "21849b5779098e34678066d6325a772d126fa1c57b6965db9381f68d6e9bf3a8",
+        "role": "audit",
+        "semantic_sha256": "190005678e4cf26a122fcef6034f03f23af63b4cbb8fac3c0e9b0b2d3b675a8a"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0012",
+        "numerical_sha256": "9997b1db8653fde1336631e361411978b0a8a8dbb54993b9c246ab5a6c3542ea",
+        "role": "audit",
+        "semantic_sha256": "c6bb1f7abc1804a3123df61eb5ed310fd6f5be75f83252cfd7b8eebef9a5a9bb"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0013",
+        "numerical_sha256": "f4f04b737ff322e6549cd2af7db3fb825062f8ebf7dd6fea059153e8e0020e5a",
+        "role": "audit",
+        "semantic_sha256": "9d5b2cfcdd1ec20449089e58fbb1cdfebf1cf514eae9b631518decbccfa95b13"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0014",
+        "numerical_sha256": "7fc345d49135500cc83e8bd1d40e4382daaa255d621555468e52eb19ccefd3b8",
+        "role": "audit",
+        "semantic_sha256": "ae8147cc15862cdc40af349a78669f888bdad3264785c5aec675396c64c5e37e"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0015",
+        "numerical_sha256": "4aed887b6c774b8962f1c8e48b1b28fd6cb93f90f47def60d24ae9a18e063c7b",
+        "role": "audit",
+        "semantic_sha256": "7fa439cba41ea8930db2a3f3370340eb31f72771c7d3a2d7d66b1e3790fa44c6"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0016",
+        "numerical_sha256": "67be06cfd3badfdad809f5b6d6806a0d38803232c0e50fb74936a83f6aef5be2",
+        "role": "audit",
+        "semantic_sha256": "7fbc4f78592cdde49cde0e21da168e973b50d66619ca941aab756416b9bb8ccb"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0017",
+        "numerical_sha256": "53305d70b08cda370cb57f7c192cfd9f22b5e636aeccb24e4dc306086bc84385",
+        "role": "audit",
+        "semantic_sha256": "8a20ad0ab02a1caa37bacbf3b2e4a9ec4c39a74f4e42685f47438b8e920075ce"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0018",
+        "numerical_sha256": "b8acf1542f35462550b2d982f30111983169dba0b316c8db6af928c115550be0",
+        "role": "audit",
+        "semantic_sha256": "c29238214b49c116607c63e5584f9143336a9966ad64d2e37d95b45615153bdb"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0019",
+        "numerical_sha256": "7a2528f450c2a48a99efbc0be247ff9ed2d52617a53ef1e58a8d757ceba5a908",
+        "role": "audit",
+        "semantic_sha256": "b2eb08745a157ef299ac8ce5ad01b9a36e6cf0247e91ed0fd983885d8e9790eb"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0020",
+        "numerical_sha256": "7103e39b60e3cca4e3ed5d7cb17b6cb8144e1c5e5b79e165cea4214bbb2812e8",
+        "role": "audit",
+        "semantic_sha256": "54c420e94ef4f1e67dae275d7e9b09809fec5ef093fbba1be95cd9d6efe8d005"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0021",
+        "numerical_sha256": "fd2793c5559dcfd86b52e958f1ce483db33e8cd4386804548038925520cefc80",
+        "role": "audit",
+        "semantic_sha256": "2e56ee0305cd387953860b33e4fe4582641db7bc854d1dcec05d3783babf22f5"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0022",
+        "numerical_sha256": "ca2c3b8f3c23404941ec70b85f72e89954f5214b3e619c22593fddb1aa42b5c7",
+        "role": "audit",
+        "semantic_sha256": "6eced57f9dea2ef8a4f701da0231e1bb637328a4ce37051fe65c6daccc00d04c"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0023",
+        "numerical_sha256": "df4530e9d64b42b6b99436693c66567230061ad301c112d00f4e094a5bafd1bc",
+        "role": "audit",
+        "semantic_sha256": "12378c1c0b527f42bee72380e61e6cd7fae1d9d2f91d70d40798604b530d647e"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0024",
+        "numerical_sha256": "01f1b29a8ca3962a1aff2e91d7c101412a9299a1537b982fab7c0db31a0821da",
+        "role": "audit",
+        "semantic_sha256": "b018b978394699f3f30b828a46bb5a6104829db3782d3159e45f25b111286788"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0025",
+        "numerical_sha256": "615dfa96cb5929f22bede5b3ed3f1c15664b27ab5869e41a5c9e0f772ff46647",
+        "role": "audit",
+        "semantic_sha256": "7bb43cb07cfbeaf9ea0f0839a5c5e24424de476922f7be1d57f68fce40c65262"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0026",
+        "numerical_sha256": "9b77daa2e6aa47cbe226b04698aa59d65ae4af9e2d00e9192ffe6da3fa45e623",
+        "role": "audit",
+        "semantic_sha256": "999fcbb28683b517d48dd8f35dbeaf34ea6d4ee356beaaf80d85c604e4bd16fa"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0027",
+        "numerical_sha256": "2a8402f7dda192b307fcbeab4e5fc3b61f3a6c60b2e3ff0691e683951a1d4986",
+        "role": "audit",
+        "semantic_sha256": "36422db3695a98bd55eee2efcba5f5252f8c54f0a6555d36f5b986f6f3264630"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0028",
+        "numerical_sha256": "f8370a5e1ff2e5392acb5e2197590f2ffc8a4eac69be62b8afd3ba208399a773",
+        "role": "audit",
+        "semantic_sha256": "94fa8b46d9c6af186042b5459078e56f3583939cf877a90ab28efd1749ca7be1"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0029",
+        "numerical_sha256": "8b2d6a2d4cbb3600dd94dbb95c453a0e1d49dafdd6607af165907ec8d3295667",
+        "role": "audit",
+        "semantic_sha256": "8f257e6b5ca649b68dbba39e675b891ae3e50a23b7ecc2ddda58b7750799e585"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0030",
+        "numerical_sha256": "b35b267b360bb12844dd35043177f2db40814174a69b2a50da75e9d03a530f9b",
+        "role": "audit",
+        "semantic_sha256": "2fa894c823bfda510bf162f39715f65408dd235c917769738dd86f43fdb25461"
+      },
+      {
+        "image_id": "SYNTHETIC:crowdhuman_focal:audit:0031",
+        "numerical_sha256": "34cacef7bd485d6c2fda15132c07a5122be238b7153b32b238477f0fb5b83108",
+        "role": "audit",
+        "semantic_sha256": "d81d3ca701635e4d4d72bb327c4ec5501f43fe4d82431d242a25f07f03d80ed4"
+      }
+    ],
+    "schema": "dialdet-population-v1"
+  },
+  "schema": "dialdet-complete-policy-v1"
+}
