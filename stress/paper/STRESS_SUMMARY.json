@@ -1,0 +1,110 @@
+{
+  "allocate_cpu_seconds": {
+    "maximum": 35.217309055999976,
+    "mean": 2.4208891550168823,
+    "p50": 1.4429495125000358,
+    "p99": 22.50858486870998
+  },
+  "allocate_seconds": {
+    "maximum": 190.52366099699975,
+    "mean": 5.714568861263277,
+    "p50": 2.651509979000366,
+    "p99": 59.49127359821
+  },
+  "candidates": {
+    "maximum": 500,
+    "mean": 299.0329113924051,
+    "p99": 500.0
+  },
+  "components": {
+    "enumerated_share": 0.9633809495138032,
+    "largest_median": 27.0,
+    "largest_p99": 195.85999999999967,
+    "mean_per_image": 112.12489451476793
+  },
+  "fallback_reasons": [],
+  "files": {
+    "certificates": 2370,
+    "certificates_schema": "the certificate of allocate(), unchanged",
+    "evidence": 2370,
+    "evidence_arrays": "q, r, mass, candidate_ids, budget: what the solver was given"
+  },
+  "images": 2370,
+  "merged_from": [
+    "seed1",
+    "seed2"
+  ],
+  "not_experimental_evidence": true,
+  "note": "Run the allocation solver of a DIAL-Det checkout on SYNTHETIC evidence of the paper's size: about 312 candidates per image, at most 500, many small components and a few large ones. It records status, bounds, components, splits and time for every image, and the offline optimum with its kind of proof for the first images whose bounds differ. For every image it keeps the evidence arrays in evidence/ and the complete certificate of the solver in certificates/. The evidence is drawn at random; nothing here is evidence about the method.",
+  "offline": {
+    "attempted": 120,
+    "cpu_seconds": {
+      "maximum": 9.90206888800003,
+      "p50": 0.7404881634999896,
+      "p90": 2.324817068200003
+    },
+    "returned_optimal": 112,
+    "seconds": {
+      "maximum": 30.09540749200005,
+      "p50": 2.3208386019996396,
+      "p90": 8.136291837200407
+    },
+    "solved": 116
+  },
+  "offline_time_limit_seconds": 30.0,
+  "optimum_proof": {
+    "integer_bounds": 973,
+    "milp_tolerance": 116,
+    "not_requested": 1277,
+    "requested_without_proof": 4
+  },
+  "pairs_above_theta_per_candidate": {
+    "maximum": 4.953367875647668,
+    "mean": 1.9528386360260441
+  },
+  "profile": {
+    "affinity": "Beta(9,1.5) within a person; between people of a component Beta(2,5) on min(35%, 6/size) of the pairs, else 0",
+    "budget": 100,
+    "candidates": "gamma with mean 312, clipped to 20..500",
+    "component_sizes": "70% single, 25% of 2 to 6, 4.92% of 7 to 30, 0.08% of 31 to 200",
+    "people": "one per 3.5 candidates of a component",
+    "split_images": "one component of 257 to 400 candidates in 1% of the images"
+  },
+  "profile_name": "paper",
+  "safeguards_that_stopped": [],
+  "seeds": [
+    "1",
+    "2"
+  ],
+  "solver": {
+    "beam_width": 64,
+    "cert_fraction": 0.015,
+    "eta": 0.2,
+    "exact_limit": 12,
+    "fallback_threshold": 0.5,
+    "lam": 1.25,
+    "lp_time_limit": null,
+    "max_cliques": 2048,
+    "max_cut_rounds": 3,
+    "p": 2.0,
+    "rho": 0.08,
+    "split_limit": 256,
+    "theta": 0.05
+  },
+  "source_commit": "3957adbaa14c76ccfc11d37abcc5db88c3789d51",
+  "source_files_changed": 8,
+  "split_images": 23,
+  "status": {
+    "certified": 1184,
+    "fallback": 0,
+    "rounded_optimum": 973,
+    "uncertified": 213
+  },
+  "synthetic_only": true,
+  "time_note": "allocate_seconds is elapsed time and includes waiting when the processor is shared; allocate_cpu_seconds is the processor time of the solver process on one thread",
+  "versions": {
+    "numpy": "2.5.3",
+    "python": "3.13.18",
+    "scipy": "1.18.1"
+  }
+}
