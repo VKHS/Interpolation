@@ -1,6 +1,6 @@
 # SYNTHETIC replica of the DIAL-Det tables job: the complete collection
 
-**Everything on this branch is synthetic.** It is the complete output of `tables/dialdet_tables_arrhenius.sh` of Dial-Det commit `3957adb` with the overlay of the `main` branch applied, on synthetic candidates, made by `run_SYNTHETIC_replica.py` of `main`. No image, detector or dataset annotation stands behind it, no number is a result of the paper, and nothing is fitted to the paper. The `main` branch explains the tools and holds a reading copy of 28 MB.
+**Everything on this branch is synthetic.** It is the complete output of `tables/dialdet_tables_arrhenius.sh` of Dial-Det commit `3957adb` with the overlay of the `main` branch applied, on synthetic candidates, made by `run_SYNTHETIC_replica.py` of `main`. No image, detector or dataset annotation stands behind it, no number is a result of the paper, and nothing is fitted to the paper. The `main` branch explains the tools and holds a reading copy of 28 MB in `executed_synthetic_replica/`.
 
 ```bash
 git clone --depth 1 --branch synthetic-replica-full https://github.com/VKHS/Interpolation.git SYNTHETIC_COLLECTION
@@ -68,6 +68,7 @@ python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --re
 | components per image, mean | 112 | 82 |
 | largest component: median, 99th percentile | 27, 196 | 30, 256 |
 | components solved by enumeration | 96.3% | 85.7% |
+| LPs per image: median, 99th percentile | 87, 233 | 297, 375 |
 | images with a split component | 23 (1.0%) | 16 (13.3%) |
 | status: rounded optimum | 973 (41.1%) | 27 (22.5%) |
 | status: certified within the gate | 1,184 (50.0%) | 76 (63.3%) |
@@ -80,6 +81,8 @@ python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --re
 | stops of a safeguard | 0 | 0 |
 | processor time of the solver per image in seconds: mean, median, 99th percentile, maximum | 2.42, 1.44, 22.5, 35.2 | 10.03, 5.38, 38.7, 40.3 |
 | certificate files, evidence files | 2,370, 2,370 | 116, 120 |
+
+Candidates, components and linked pairs follow the workload that Table F3 of the paper reports. The number of LPs does not: Table F3 gives a median of 6 LPs per image and 64 at the 99th percentile, and both sets need many more, so their times are not the times of the paper's workload.
 
 Per set: `stress_rows.jsonl` with one row per image, `STRESS_SUMMARY.json`, `certificates/<image>.json` with the complete certificate of the solver, and `evidence/<image>.npz` with `q`, `r`, `mass`, `candidate_ids` and `budget` as the solver received them. Every stored certificate was checked again with the upstream independent checker, and 36 images were solved again from their stored evidence with the same result:
 
