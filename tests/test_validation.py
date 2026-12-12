@@ -591,6 +591,13 @@ class PackagingTests(unittest.TestCase):
             shard.write_text("\n".join(lines[:-1])+"\n")
             broken=subprocess.run([sys.executable,"-B",str(ROOT/"scale_test"/"verify_SYNTHETIC.py"),str(folder)],capture_output=True,text=True)
             self.assertNotEqual(broken.returncode,0)
+            manifest=json.loads((folder/"SYNTHETIC_MANIFEST.json").read_text())
+            manifest.pop("placeholder_fields")
+            write(folder/"SYNTHETIC_MANIFEST.json",json.dumps(manifest))
+            first=subprocess.run([sys.executable,"-B",str(ROOT/"scale_test"/"verify_SYNTHETIC.py"),str(folder)],capture_output=True,text=True)
+            self.assertEqual(first.returncode,1)
+            self.assertIn("first generator",first.stderr)
+            self.assertNotIn("Traceback",first.stderr)
 
 @unittest.skipUnless(CHECKOUT,"set DIALDET_CHECKOUT to a Dial-Det checkout at the pinned commit; needs numpy and scipy")
 class RehearsalTests(unittest.TestCase):

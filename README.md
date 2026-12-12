@@ -2,9 +2,9 @@
 
 **Project maintainer:** [Abdolvahab Khalili Sadaghiani (VKHS)](https://github.com/VKHS).
 
-This is a research-software artifact and validation workspace. It includes genuine execution outputs—trained encoder checkpoints, optimization certificates, diagnostic records and logs—from reference experiments on synthetic candidate inputs. The project owner reports executing these experiments on their server. Synthetic refers to the experimental inputs, not whether the computational pipeline was executed.
+This is a research-software artifact and validation workspace for [DIAL-Det](https://github.com/VKHS/Dial-Det). It includes genuine execution outputs—trained encoder checkpoints, optimization certificates, diagnostic records and logs—from the synthetic replica, an execution of the complete tables job on synthetic candidate inputs. Every value in them was computed by the code, and the logs hold each command. Synthetic refers to the inputs, not to whether the computational pipeline was executed.
 
-The manuscript-derived numerical targets, executed synthetic reference experiments and schema examples serve different purposes. These are not measured results on the real benchmark datasets. See [research project and artifact provenance](AUTHORSHIP_AND_PROVENANCE.md).
+The manuscript-derived numerical targets, the executed synthetic replica and the schema examples serve different purposes. The outputs of the synthetic replica are not measurements on COCO, CrowdHuman or CityPersons and not results of the paper, and they are not to be cited as detection performance. See [research project and artifact provenance](AUTHORSHIP_AND_PROVENANCE.md).
 
 ## Contents
 
@@ -18,18 +18,18 @@ The manuscript-derived numerical targets, executed synthetic reference experimen
 - `run_SYNTHETIC_replica.py`: runs the job script of a checkout, all thirteen stages, on synthetic candidates on a CPU.
 - Branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full): the complete job folder that this script produced from the overlay, 54,157 files with all checkpoints, certificates and evidence arrays, a readable form of every binary file, and the full solver test with every certificate.
 - Branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive): the two archives of the pack stage, the full one in parts.
-- `executed_reference_experiments/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
+- `executed_synthetic_replica/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
 - `run_SYNTHETIC_fixture.py`: a three-second run tree of the focal diagnostics without PyTorch, for rehearsing the checks.
 - `check_certificates.py`: runs the independent certificate checker of a checkout on every certificate file of a job folder, the risk collection included.
 - `export_artifacts.py`: writes readable descriptions of the binary files of a job folder: metadata, tensor inventory and tensor statistics of every checkpoint, history and SHA-256 list of every training folder, JSON copies of the evidence arrays.
 - `scale_test/solver_stress_SYNTHETIC.py` and `scale_test/SYNTHETIC_STRESS/`: the allocation solver of the overlaid source on synthetic evidence of the paper's size, 2,370 images with about 300 candidates each, and on a harder set at the candidate limit; one row per image and a summary.
 - `scale_test/generate_SYNTHETIC.py`, `scale_test/verify_SYNTHETIC.py`: generator and verifier of a 310 MB synthetic file set for file-handling and schema tests.
 - `tests/test_validation.py`: tests of all of the above.
-- [Historical full-size synthetic stress test](https://github.com/VKHS/Interpolation/releases/tag/synthetic-benchmark-v1.0): 50,470,399 bytes compressed; made by the first generator and contains the old reference checker. Use current main for validation. The historical tag and release are intentionally preserved.
+- [Release `synthetic-benchmark-v1.0`](https://github.com/VKHS/Interpolation/releases/tag/synthetic-benchmark-v1.0), a superseded file-size test set: `DIAL_Det_SYNTHETIC_305MB_scale_test.zip`, 50,470,399 bytes, SHA-256 `d67edb90509afacb4bfec984f4df3553cd6b33445ca2ccc1fc5045b5d8c1f5eb`. It holds 26 files of artificial blocks from the first generator, for file handling and schema; no solver ran on it, and it is not the solver test of this page. Its rows do not declare the three placeholder fields, and their gate ratio differs from the solver's for images with fewer than 100 candidates, so `scale_test/verify_SYNTHETIC.py` of `main` refuses the set and says why; the verifier inside the archive reads it. The checker inside the archive is an early version without the corrections made since. The tag marks commit `4de5267`; tag and release stay as they are.
 
 ## What a correct run looks like
 
-`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `executed_reference_experiments/job/` shows that folder, and `executed_reference_experiments/FILES.json` lists every file of it with its size.
+`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `executed_synthetic_replica/job/` shows that folder, and `executed_synthetic_replica/FILES.json` lists every file of it with its size.
 
 | Stage | Written below the job folder | Used for |
 |---|---|---|
@@ -95,14 +95,14 @@ git clone --single-branch https://github.com/VKHS/Interpolation.git      # main 
 
 The branch holds 68,158 files with the readable forms and the solver test; a shallow clone of it downloads about 4 GB and unpacks to 13.6 GB. `SHA256SUMS` on the branch lists every file, and a clone works as a job folder: `python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --rehearsal --path-map /SYNTHETIC/replica=$PWD/SYNTHETIC_COLLECTION`.
 
-`executed_reference_experiments/` on `main` is a reading copy of the same run, 28 MB:
+`executed_synthetic_replica/` on `main` is a reading copy of the same run, 28 MB:
 
-- `executed_reference_experiments/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
-- `executed_reference_experiments/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
-- `executed_reference_experiments/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
-- `executed_reference_experiments/logs/`: the `.out` and `.err` files of the job.
-- `executed_reference_experiments/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
-- `executed_reference_experiments/SYNTHETIC_ONLY.json`: how the replica was made.
+- `executed_synthetic_replica/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
+- `executed_synthetic_replica/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
+- `executed_synthetic_replica/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
+- `executed_synthetic_replica/logs/`: the `.out` and `.err` files of the job.
+- `executed_synthetic_replica/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
+- `executed_synthetic_replica/SYNTHETIC_ONLY.json`: how the replica was made.
 
 What the run shows beyond the form of the files:
 
@@ -196,7 +196,7 @@ The replica has about 18 candidates per image. `scale_test/solver_stress_SYNTHET
 | processor time of the solver per image in seconds: mean, median, 99th percentile, maximum | 2.42, 1.44, 22.5, 35.2 | 10.03, 5.38, 38.7, 40.3 |
 | certificate files, evidence files | 2,370, 2,370 | 116, 120 |
 
-Every stored certificate was checked again with the upstream independent checker, and 36 images were solved again from their stored evidence with the same result. The offline optimum was computed for the first 60 images with differing bounds of each half of `paper` and for the first 40 of `hard`. Four offline problems of `paper`, three of them on images with a split component, ended at the limit of 30 seconds of elapsed time on a shared processor, about 10 seconds of processor time; these rows carry the incumbent and no proof. The four fallbacks of `hard` are the images with a value that is not finite: the solver answers them with its local rule and the reason `Quality and affinity must be finite.` Times are processor time of one thread on the CPU of the replica; they are not the latency of the paper, which is measured on a GPU node.
+Every stored certificate was checked again with the upstream independent checker, and 36 images were solved again from their stored evidence with the same result. The offline optimum was computed for the first 60 images with differing bounds of each half of `paper` and for the first 40 of `hard`. Four offline problems of `paper`, three of them on images with a split component, ended at the limit of 30 seconds of elapsed time on a shared processor, about 10 seconds of processor time; these rows carry the incumbent and no proof. The four fallbacks of `hard` are the images with a value that is not finite: the solver answers them with its local rule and the reason `Quality and affinity must be finite.` Times are processor time of one thread on the CPU of the replica, an Intel Xeon at 2.1 GHz. In the timing protocol of the paper the allocation and checking stages run on one CPU core as well, so these times are of the same kind as the stage times of Table F3; `check_diagnostics.py --mode timing` compares the times of a measured run with that table.
 
 - `scale_test/SYNTHETIC_STRESS/paper/` and `hard/`: `stress_rows.jsonl`, one row per image (candidates, linked pairs, status, bounds, components, split, time, kind of proof, hashes of its two files), and `STRESS_SUMMARY.json`.
 - Branch `synthetic-replica-full`, `stress/paper/` and `stress/hard/`: the same, and for every image `certificates/<image>.json`, the complete certificate of the solver (about 1 MB each), and `evidence/<image>.npz` with `q`, `r`, `mass`, `candidate_ids` and `budget` as the solver received them.
@@ -218,7 +218,7 @@ python scale_test/generate_SYNTHETIC.py --out SYNTHETIC_SCALE --target-mb 300
 python scale_test/verify_SYNTHETIC.py SYNTHETIC_SCALE
 ```
 
-This writes 26 files of 2,370 rows, about 310 MB, for testing file handling at realistic size. Each row is an artificial image of symmetric blocks of 1–12 identical candidates and carries synthetic marks; the checker rejects every row. Certificate bounds, status and gate ratio were checked against the pinned Dial-Det solver on a sample of rows. The fields named in `placeholder_fields` hold fixed stand-in values, timing is null, and oracle and corruption outputs are absent. For what each field of a real row contains, use the replica or the fixture, where the real code computes all of them. The archive of the historical release came from the first generator: its gate ratio differs from the solver's for images with fewer than 100 candidates.
+This writes 26 files of 2,370 rows, about 310 MB, for testing file handling at realistic size. Each row is an artificial image of symmetric blocks of 1–12 identical candidates and carries synthetic marks; the checker rejects every row. Certificate bounds, status and gate ratio were checked against the pinned Dial-Det solver on a sample of rows. The fields named in `placeholder_fields` hold fixed stand-in values, timing is null, and oracle and corruption outputs are absent. For what each field of a real row contains, use the replica or the fixture, where the real code computes all of them. The archive of the release `synthetic-benchmark-v1.0` came from the first generator: it does not declare the placeholder fields, and its gate ratio differs from the solver's for images with fewer than 100 candidates. `verify_SYNTHETIC.py` stops on it with that message.
 
 ## Tests
 

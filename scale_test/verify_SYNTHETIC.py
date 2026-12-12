@@ -5,13 +5,14 @@ from pathlib import Path
 
 def verify(folder):
     m=json.loads((folder/'SYNTHETIC_MANIFEST.json').read_text()); count=0; total=0; seen=set(); S=1<<30
+    if 'placeholder_fields' not in m: raise SystemExit(f"{folder}: this set does not declare its placeholder fields (exchanges.robust, miss_bound.bound, miss_bound.nonvacuous). It comes from the first generator, as the archive of the release synthetic-benchmark-v1.0 does, and its gate ratio differs from the solver's for images with fewer than 100 candidates. The verifier inside that archive reads it. Write a current set with generate_SYNTHETIC.py.")
     for item in m['files']:
         sha=hashlib.sha256(); nbytes=0; nrows=0
         with (folder/item['file']).open('rb') as f:
             for b in f:
                 sha.update(b); nbytes+=len(b); nrows+=1; r=json.loads(b)
                 assert r['synthetic'] is True and r['not_experimental_evidence'] is True and r['image_id'].startswith('SCHEMA_EXAMPLE_SYNTHETIC_')
-                assert r['placeholder_fields']==m['placeholder_fields']==['exchanges.robust','miss_bound.bound','miss_bound.nonvacuous'] and r['exchanges']['robust']==0 and r['miss_bound']['nonvacuous'] is False and r['miss_bound']['bound']==r['miss_bound']['Q']
+                assert r.get('placeholder_fields')==m['placeholder_fields']==['exchanges.robust','miss_bound.bound','miss_bound.nonvacuous'] and r['exchanges']['robust']==0 and r['miss_bound']['nonvacuous'] is False and r['miss_bound']['bound']==r['miss_bound']['Q']
                 assert r['image_id'] not in seen; seen.add(r['image_id']); w=r['workload']; d=r['identity']; c=r['certificate']; blocks=r['synthetic_block_parameters']; sizes=[z[0] for z in blocks]
                 assert w['N']==sum(sizes)<=500 and w['component_sizes']==sizes and w['components']==len(sizes) and w['largest']==max(sizes,default=0)
                 pairs=sum(z*(z-1)//2 for z in sizes); assert w['retained_edges']==w['overlap_edges']==d['same_pairs']==d['same_joined']==pairs
