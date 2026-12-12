@@ -6,6 +6,10 @@ This is a research-software artifact and validation workspace for [DIAL-Det](htt
 
 The manuscript-derived numerical targets, the executed synthetic replica and the schema examples serve different purposes. The outputs of the synthetic replica are not measurements on COCO, CrowdHuman or CityPersons and not results of the paper, and they are not to be cited as detection performance. See [research project and artifact provenance](AUTHORSHIP_AND_PROVENANCE.md).
 
+## Artifact versions and release status
+
+**Use the executed reference collection, not the historical tagged fixture, for software-validation inspection.** See [artifact release notes and immutable version references](ARTIFACT_RELEASE_NOTES.md) for the proposed `executed-reference-v1.0` release, the exact source and artifact commits, archive hashes, reported verification and limitations. The existing `synthetic-benchmark-v1.0` release is a superseded analytical I/O and schema fixture, not an executed solver benchmark. The new release notes do not themselves create a tag or publish a release.
+
 ## Contents
 
 - `check_job.py`: runs every check of this workspace on one job folder and prints one summary.
