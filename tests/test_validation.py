@@ -1102,6 +1102,11 @@ print(json.dumps({"exports":len(summary),"audit":len(audit),"synthetic":all(clas
             self.assertTrue(all(row["status"] in ("rounded_optimum","certified","uncertified") and row["allocate_cpu_seconds"]>0 for row in rows))
             self.assertTrue(all(row["certificate"]["lower"]<=row["certificate"]["upper"] for row in rows))
             self.assertTrue(all(row["certificate"].get("optimum_proof") in ("integer_bounds","milp_tolerance") for row in rows if row["certificate"].get("optimum_solved")))
+            checked=subprocess.run(tool+["--output",str(d/"paper"),"--verify","--replay","1"],capture_output=True,text=True)
+            self.assertEqual(checked.returncode,0,checked.stdout+checked.stderr)
+            report=json.loads(checked.stdout.splitlines()[0])
+            self.assertEqual((report["images"],report["certificates_checked"],report["images_solved_again"],report["problems"]),(2,2,1,0))
+            self.assertGreaterEqual(report["lps_per_image"]["maximum"],report["lps_per_image"]["median"])
             again=subprocess.run(tool+["--images","1","--output",str(d/"paper")],capture_output=True,text=True)
             self.assertEqual(again.returncode,2)
 

@@ -142,7 +142,7 @@ def verify(folder,repo,replay):
     from dialdet.certificate import check_certificate
     from dialdet.solver import SolverConfig, allocate
     rows=[json.loads(line) for line in (folder/"stress_rows.jsonl").read_text().splitlines()]
-    problems,checked,replayed=[],0,0
+    problems,checked,replayed,lps=[],0,0,[]
     chosen=set(range(len(rows))) if replay>=len(rows) else {round(index*(len(rows)-1)/max(1,replay-1)) for index in range(replay)}
     for index,row in enumerate(rows):
         if digest(folder/row["evidence_file"])!=row["evidence_sha256"]:
@@ -152,6 +152,7 @@ def verify(folder,repo,replay):
             if digest(folder/row["certificate_file"])!=row["certificate_sha256"]:
                 problems.append(f"{row['image_id']}: certificate file differs from its recorded hash")
             certificate=json.loads((folder/row["certificate_file"]).read_text())
+            lps.append(sum(entry.get("kind")=="lp_dual" for component in certificate["components"] for entry in component["upper"] if isinstance(entry,dict)))
             result=check_certificate(certificate)
             checked+=1
             if not result["valid"]:
@@ -169,7 +170,8 @@ def verify(folder,repo,replay):
                 same=same and (again["certificate"]["lower_grid"],again["certificate"]["upper_grid"])==(certificate["lower_grid"],certificate["upper_grid"])
             if not same:
                 problems.append(f"{row['image_id']}: a new run of the solver on the stored evidence gives another result")
-    print(json.dumps({"images":len(rows),"certificates_checked":checked,"images_solved_again":replayed,"problems":len(problems)}))
+    print(json.dumps({"images":len(rows),"certificates_checked":checked,"images_solved_again":replayed,"problems":len(problems),
+                      "lps_per_image":dict(zip(("median","p99","maximum"),quantiles(lps,(.5,.99,1.)))) if lps else None}))
     for problem in problems[:50]:
         print(problem)
     return 1 if problems else 0

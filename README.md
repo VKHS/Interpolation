@@ -183,6 +183,7 @@ The replica has about 18 candidates per image. `scale_test/solver_stress_SYNTHET
 | components per image, mean | 112 | 82 |
 | largest component: median, 99th percentile | 27, 196 | 30, 256 |
 | components solved by enumeration | 96.3% | 85.7% |
+| LPs per image: median, 99th percentile | 87, 233 | 297, 375 |
 | images with a split component | 23 (1.0%) | 16 (13.3%) |
 | status: rounded optimum | 973 (41.1%) | 27 (22.5%) |
 | status: certified within the gate | 1,184 (50.0%) | 76 (63.3%) |
@@ -195,6 +196,8 @@ The replica has about 18 candidates per image. `scale_test/solver_stress_SYNTHET
 | stops of a safeguard | 0 | 0 |
 | processor time of the solver per image in seconds: mean, median, 99th percentile, maximum | 2.42, 1.44, 22.5, 35.2 | 10.03, 5.38, 38.7, 40.3 |
 | certificate files, evidence files | 2,370, 2,370 | 116, 120 |
+
+Candidates, components and linked pairs follow the workload that Table F3 of the paper reports. The number of LPs does not: Table F3 gives a median of 6 LPs per image and 64 at the 99th percentile, and both sets need many more, so their times are not the times of the paper's workload. LPs are counted as the job counts them, from the stored certificates; `--verify` prints the count.
 
 Every stored certificate was checked again with the upstream independent checker, and 36 images were solved again from their stored evidence with the same result. The offline optimum was computed for the first 60 images with differing bounds of each half of `paper` and for the first 40 of `hard`. Four offline problems of `paper`, three of them on images with a split component, ended at the limit of 30 seconds of elapsed time on a shared processor, about 10 seconds of processor time; these rows carry the incumbent and no proof. The four fallbacks of `hard` are the images with a value that is not finite: the solver answers them with its local rule and the reason `Quality and affinity must be finite.` Times are processor time of one thread on the CPU of the replica, an Intel Xeon at 2.1 GHz. In the timing protocol of the paper the allocation and checking stages run on one CPU core as well, so these times are of the same kind as the stage times of Table F3; `check_diagnostics.py --mode timing` compares the times of a measured run with that table.
 
