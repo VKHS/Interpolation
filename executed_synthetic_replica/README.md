@@ -2,7 +2,7 @@
 
 **Project maintainer: Abdolvahab Khalili Sadaghiani (VKHS).** This collection records actual execution of `tables/dialdet_tables_arrhenius.sh` on synthetic candidates. The complete artifact branch includes trained encoder checkpoints and solver-generated certificates. Every value was computed by the code. Synthetic describes the inputs, not the fact of execution. No real dataset images, detector exports or annotations underlie these runs; their numerical outputs are not measured benchmark results of the paper. See [research project and artifact provenance](../AUTHORSHIP_AND_PROVENANCE.md).
 
-Made by `run_SYNTHETIC_replica.py` from Dial-Det commit `3957adb` with `upstream_overlay/` applied: sixteen settings, five encoder seeds, 30 epochs, 514 commands, about two hours on a two-core CPU (Intel Xeon, 2.1 GHz). The job folder holds 54,157 files and 4.78 GB. **This folder is a reading copy of 28 MB; the complete folder is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**, with every checkpoint, certificate and evidence array and the text of every tensor value. Recorded paths start with `/SYNTHETIC/`, the folder of the run.
+Made by `run_SYNTHETIC_replica.py` from Dial-Det commit `3957adb` with `upstream_overlay/` applied: sixteen settings, five encoder seeds, 30 epochs, 514 commands, about two hours on a two-core CPU (Intel Xeon, 2.1 GHz). The job folder holds 54,157 files including 743 staging copies in `minimal/` (53,414 excluding those copies) and 4.78 GB. **This folder is a reading copy of approximately 21.2 MB of tracked file contents (28 MB of allocated disk space was reported originally); the complete folder is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**, with every checkpoint, certificate and evidence array and the text of every tensor value. Recorded paths start with `/SYNTHETIC/`, the folder of the run.
 
 The log holds five calls of the job script: stages 1 and 2, stopped once in the fifth setting and continued (finished runs kept, the unfinished fold trained again); the other stages up to the tables; the ledger; the pack stage. The provenance file of the risk report was written between stage 2 and the other stages, with the hash of the deployed encoder.
 
@@ -22,7 +22,7 @@ The log holds five calls of the job script: stages 1 and 2, stopped once in the 
 | the 24 risk rules: calibration losses, development scores of the official toolkit, the risk report | `job/runs/risk/` |
 | identities and orderings checked by `tools/dial_values.py`, values for the text | `job/ledger/LEDGER.md`, `job/ledger/values.tex` |
 | what goes into the minimal zip | `job/minimal.list` |
-| every file of the job folder, also those not copied here | `FILES.json` |
+| individual-file and grouped-folder inventory, including records not copied here | `FILES.json` |
 | how the replica was made and what the script added | `SYNTHETIC_ONLY.json` |
 | the job script as it ran | `job_SYNTHETIC_cpu.sh` |
 | the eight checks of `check_job.py --rehearsal` on the complete folder, all exit code 0 | `validation_reports/diagnostics_*.json`, `tables_comparison.json` |

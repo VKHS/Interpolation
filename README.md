@@ -10,6 +10,8 @@ The manuscript-derived numerical targets, the executed synthetic replica and the
 
 **Use the executed reference collection, not the historical tagged fixture, for software-validation inspection.** See [artifact release notes and immutable version references](ARTIFACT_RELEASE_NOTES.md) for the proposed `executed-reference-v1.0` release, the exact source and artifact commits, archive hashes, reported verification and limitations. The existing `synthetic-benchmark-v1.0` release is a superseded analytical I/O and schema fixture, not an executed solver benchmark. The new release notes do not themselves create a tag or publish a release.
 
+See [consistency and release status](CONSISTENCY_STATUS.md) for inventory conventions, manuscript-alignment limitations and licence scope.
+
 ## Contents
 
 - `check_job.py`: runs every check of this workspace on one job folder and prints one summary.
@@ -20,9 +22,9 @@ The manuscript-derived numerical targets, the executed synthetic replica and the
 - `diagnostics_reference_bundle.zip`: the bundle folder as one file. `build_bundle_zip.py` rebuilds it, and the tests fail when it differs from the folder.
 - `upstream_overlay/` and `apply_upstream_fixes.py`: corrected Dial-Det sources for the pinned commit, and the script that copies them into a separate clean checkout.
 - `run_SYNTHETIC_replica.py`: runs the job script of a checkout, all thirteen stages, on synthetic candidates on a CPU.
-- Branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full): the complete job folder that this script produced from the overlay, 54,157 files with all checkpoints, certificates and evidence arrays, a readable form of every binary file, and the full solver test with every certificate.
+- Branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full): the complete job folder that this script produced from the overlay, 54,157 files including 743 staging copies in `minimal/` (53,414 excluding those copies) with all checkpoints, certificates and evidence arrays, a readable form of every binary file, and the full solver test with every certificate.
 - Branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive): the two archives of the pack stage, the full one in parts.
-- `executed_synthetic_replica/`: reading copy of that job folder on `main`, with the log, the reports of the checks and a list of every file the job wrote.
+- `executed_synthetic_replica/`: reading copy of that job folder on `main`, with the log, the reports of the checks and an inventory of individual files and grouped per-image folders.
 - `run_SYNTHETIC_fixture.py`: a three-second run tree of the focal diagnostics without PyTorch, for rehearsing the checks.
 - `check_certificates.py`: runs the independent certificate checker of a checkout on every certificate file of a job folder, the risk collection included.
 - `export_artifacts.py`: writes readable descriptions of the binary files of a job folder: metadata, tensor inventory and tensor statistics of every checkpoint, history and SHA-256 list of every training folder, JSON copies of the evidence arrays.
@@ -33,7 +35,7 @@ The manuscript-derived numerical targets, the executed synthetic replica and the
 
 ## What a correct run looks like
 
-`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `executed_synthetic_replica/job/` shows that folder, and `executed_synthetic_replica/FILES.json` lists every file of it with its size.
+`tables/dialdet_tables_arrhenius.sh` in Dial-Det chains thirteen stages in one job folder. `executed_synthetic_replica/job/` shows that folder, and `executed_synthetic_replica/FILES.json` lists individual files and grouped per-image folders, with counts and sizes.
 
 | Stage | Written below the job folder | Used for |
 |---|---|---|
@@ -90,7 +92,7 @@ Seen on the replica and left as they are:
 
 The job script of the overlaid source was run on synthetic candidates: sixteen settings, five encoder seeds, 30 epochs, all thirteen stages, the same commands as on Arrhenius, the risk report included. Every candidate box, score, feature and role list is synthetic, the encoders are trained on those candidates on a CPU, and no number in it is related to a number of the paper. It shows the form of every output and proves that the stages fit together; it shows nothing about detection quality.
 
-**The complete result is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**: every file of the job folder as the job wrote it (54,157 files, 4.78 GB), with all 480 checkpoints, all 38,352 certificates, all 5,392 evidence arrays and the 25 array files of the comparison decoders, the inputs, the logs, and a readable form of every binary file. The two archives of the pack stage are on the branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive).
+**The complete result is on the branch [`synthetic-replica-full`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-full)**: every file of the job folder as the job wrote it (54,157 files including 743 staging copies in `minimal/` (53,414 excluding those copies), 4.78 GB), with all 480 checkpoints, all 38,352 certificates, all 5,392 evidence arrays and the 25 array files of the comparison decoders, the inputs, the logs, and a readable form of every binary file. The two archives of the pack stage are on the branch [`synthetic-replica-archive`](https://github.com/VKHS/Interpolation/tree/synthetic-replica-archive).
 
 ```bash
 git clone --depth 1 --branch synthetic-replica-full https://github.com/VKHS/Interpolation.git SYNTHETIC_COLLECTION
@@ -99,11 +101,11 @@ git clone --single-branch https://github.com/VKHS/Interpolation.git      # main 
 
 The branch holds 68,158 files with the readable forms and the solver test; a shallow clone of it downloads about 4 GB and unpacks to 13.6 GB. `SHA256SUMS` on the branch lists every file, and a clone works as a job folder: `python check_job.py SYNTHETIC_COLLECTION/base/outputs/dialdet_tables/tables --rehearsal --path-map /SYNTHETIC/replica=$PWD/SYNTHETIC_COLLECTION`.
 
-`executed_synthetic_replica/` on `main` is a reading copy of the same run, 28 MB:
+`executed_synthetic_replica/` on `main` is a reading copy of the same run, approximately 21.2 MB of tracked file contents (28 MB of allocated disk space was reported originally):
 
 - `executed_synthetic_replica/job/`: the job folder. It holds every file of the job's minimal zip, all of `tables/`, `ledger/` with its six figures and `manifests/`, and every text file of one example run of each kind, with the first three files of each per-image folder.
 - `executed_synthetic_replica/readable/`: `CHECKPOINTS.json`, the list of all 480 checkpoints with size, SHA-256 and parameter count, and for the example runs the metadata, the tensor inventory with a hash per tensor and the tensor statistics of each checkpoint, and JSON copies of the first three evidence arrays of each folder. The text of every tensor value and the copies of all evidence arrays are on the branch.
-- `executed_synthetic_replica/FILES.json`: every file the job wrote, with its size and whether it is in the minimal zip and in this copy.
+- `executed_synthetic_replica/FILES.json`: an inventory of 9,000 individually listed files and 778 grouped per-image folders; excludes staging copies in `minimal/`.
 - `executed_synthetic_replica/logs/`: the `.out` and `.err` files of the job.
 - `executed_synthetic_replica/validation_reports/`: the eight reports of `check_job.py --rehearsal` on the complete folder, all with exit code 0, and two reports of upstream `tools/audit_run.py` on it. With the audit's own sample of 25 certificates per folder: 1,380 passed, 527 warnings, 0 failed. With every certificate replayed, 19,152 of 19,152 in 356 folders: again 1,380 passed, 527 warnings, 0 failed. `check_certificates.py` on all 38,352 certificate files of the job, the 19,200 of the risk collection included: every one passes the upstream independent checker. The warnings of the audit are the audit's notice of a synthetic run on 525 stage records and the 14 orderings of the ledger that synthetic data do not follow.
 - `executed_synthetic_replica/SYNTHETIC_ONLY.json`: how the replica was made.
